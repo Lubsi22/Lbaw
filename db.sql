@@ -1,0 +1,140 @@
+-- Types
+
+CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid');
+
+-- Tables
+
+-- Clean Up
+DROP TABLE IF EXISTS review CASCADE;
+DROP TABLE IF EXISTS favorite CASCADE;
+DROP TABLE IF EXISTS scheduled_interview CASCADE;
+DROP TABLE IF EXISTS "application" CASCADE;
+DROP TABLE IF EXISTS "message" CASCADE;
+DROP TABLE IF EXISTS job_offer CASCADE;
+DROP TABLE IF EXISTS employer CASCADE;
+DROP TABLE IF EXISTS job_seeker CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS "admin" CASCADE;
+
+
+-- Admins
+CREATE TABLE admin (
+    idAdmin INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    "password" TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE
+);
+
+-- Users (Job Seekers and Employers)
+CREATE TABLE users (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    "password" TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    phoneNumber VARCHAR NOT NULL UNIQUE
+        CHECK (length(phoneNumber) = 9 AND phoneNumber ~ '^[0-9]+$'),
+    profilePicturePath TEXT,
+    "location" TEXT NOT NULL,
+    isBlocked BOOLEAN DEFAULT FALSE,
+    isDeleted BOOLEAN DEFAULT FALSE   
+);
+
+-- Job Seekers
+CREATE TABLE job_seeker (
+    idJobSeeker INTEGER PRIMARY KEY REFERENCES users(id) ON UPDATE CASCADE, 
+    birthDate DATE NOT NULL CHECK (birthDate <= CURRENT_DATE - INTERVAL '18 years'),
+    "status" TEXT NOT NULL,
+    aboutMe TEXT,
+    personalLinks TEXT[],
+    "resume" TEXT,
+    experience TEXT,
+    education TEXT,
+    certifications TEXT[],
+    languages TEXT[]
+);
+
+-- Employers
+CREATE TABLE employer (
+    idEmployer INTEGER PRIMARY KEY REFERENCES users(id) ON UPDATE CASCADE,
+    aboutUs TEXT NOT NULL,
+    tag TEXT,
+    ceo TEXT NOT NULL,
+    chro TEXT,
+    team TEXT,
+    headquarters TEXT NOT NULL,
+    revenue DOUBLE PRECISION CHECK (revenue > 0.0),
+    activeJobOffers INTEGER CHECK (activeJobOffers >= 0)
+);
+
+-- Job offers
+CREATE TABLE job_offer (
+    idOffer INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tag TEXT,
+    title TEXT NOT NULL,
+    details TEXT NOT NULL,
+    companyContext TEXT,
+    "description" TEXT NOT NULL,
+    listOfRequirements TEXT[] NOT NULL,
+    listOfContacts TEXT[] NOT NULL,
+    salary DOUBLE PRECISION CHECK (salary > 0.0),
+    schedule schedule_types NOT NULL,
+    startDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (startDate >= CURRENT_DATE),
+    endDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (endDate > startDate),
+    idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE 
+);
+
+-- Messages
+CREATE TABLE message (
+    idMessage INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    body TEXT NOT NULL,
+    "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE,  
+    idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE  
+);
+
+-- Applications
+CREATE TABLE application (
+    idApplication INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    briefDescription TEXT NOT NULL,
+    cvImagePath TEXT NOT NULL,
+    "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE SET NULL,         
+    idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE, 
+    idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    
+);
+
+-- Scheduled interviews
+CREATE TABLE scheduled_interview (
+    idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "date" DATE NOT NULL,
+    locationURL TEXT NOT NULL,
+    idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE  
+);
+
+-- Favorites
+CREATE TABLE favorite (
+    idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE,  
+    idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE,
+    "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (idJobSeeker, idOffer)
+);
+
+-- Reviews
+CREATE TABLE review (
+    idReview INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    comment TEXT,
+    "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE,            
+    id INTEGER REFERENCES users(id) ON UPDATE CASCADE,                         
+    idAdmin INTEGER REFERENCES admin(idAdmin) ON UPDATE CASCADE
+);
+
+-- Notifications
+CREATE TABLE notification (
+    idNotification INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    content TEXT NOT NULL,
+    "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    isRead BOOLEAN NOT NULL DEFAULT FALSE,
+    id INTEGER REFERENCES users(id) ON UPDATE CASCADE                     
+);
