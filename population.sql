@@ -23,10 +23,10 @@ VALUES
 (10, 'Continente', 'continente', '$2y$10$zBa9B6qjFIWB548k3yEWLOTPU.rf9QURyibRjOGZdJ4penLaCdBBS', 'hr@continente.pt', '901234567', '/companies/continente.jpg', 'Matosinhos, Portugal');
 
 -- Populate Job Seekers 
-INSERT INTO job_seeker (idJobSeeker, birthDate, "status", aboutMe, personalLinks, "resume", experience, education, certifications, languages) 
+INSERT INTO job_seeker (idJobSeeker, birthDate, aboutMe, personalLinks, "resume", experience, education, certifications, languages) 
 OVERRIDING SYSTEM VALUE
 VALUES
-(1, '1990-05-15', 'Active', 'Software developer with 5+ years of experience in web development', 
+(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', 
  ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'],
  '/cv/joao_cv.pdf',
  'Senior Developer at TechCompany (2018-2023)',
@@ -34,7 +34,7 @@ VALUES
  ARRAY['AWS Certified', 'Scrum Master'],
  ARRAY['Portuguese', 'English']),
 
-(2, '1992-08-22', 'Active', 'Data scientist passionate about machine learning and AI', 
+(2, '1992-08-22', 'Data scientist passionate about machine learning and AI', 
  ARRAY['https://github.com/mariasantos', 'https://linkedin.com/in/mariasantos'],
  '/cv/maria_cv.pdf',
  'Data Analyst at DataCorp (2019-2023)',
@@ -42,13 +42,13 @@ VALUES
  ARRAY['TensorFlow Developer', 'Data Science Specialist'],
  ARRAY['Portuguese', 'English', 'French']),
 
-(3, '2004-12-10', 'Looking', 'Full-stack developer specialized in React and Node.js', 
+(3, '2004-12-10', 'Full-stack developer specialized in React and Node.js', 
  ARRAY['https://github.com/pedrocosta'],
  '/cv/pedro_cv.pdf', NULL,
  'BSc Software Engineering, University of Minho', NULL,
  ARRAY['Portuguese', 'English']),
 
-(4, '1995-03-30', 'Active', 'Recent graduate looking for first opportunity in software development', 
+(4, '1995-03-30', 'Recent graduate looking for first opportunity in software development', 
  ARRAY['https://linkedin.com/in/anaoliveira'],
  '/cv/ana_cv.pdf',
  'Internship at SoftwareHouse (2022)',
@@ -56,7 +56,7 @@ VALUES
  ARRAY['Java Certification'],
  ARRAY['Portuguese', 'English', 'Spanish']),
 
-(5, '2001-07-18', 'Active', 'Network and systems engineer with infrastructure experience', 
+(5, '2001-07-18', 'Network and systems engineer with infrastructure experience', 
  ARRAY['https://linkedin.com/in/carlosfernandes'],
  '/cv/carlos_cv.pdf',
  'Network Engineer at TelecomPT (2016-2023)',
@@ -109,14 +109,14 @@ VALUES
  50000.00, 'Remote', '2026-02-15 09:00:00+00', '2026-04-30 18:00:00+00', 8);
 
 -- Populate Applications
-INSERT INTO application (idApplication, briefDescription, cvImagePath, "timestamp", idOffer, idJobSeeker, idEmployer) 
+INSERT INTO application (idApplication, briefDescription, cvImagePath, "timestamp", "status", idOffer, idJobSeeker, idEmployer) 
 OVERRIDING SYSTEM VALUE
 VALUES
-(1, 'Application for Full-Stack Developer with React and Node.js experience', '/applications/joao_fullstack.pdf', '2024-01-22 10:00:00+00', 1, 1, 6),
-(2, 'Interest in Data Scientist position with machine learning background', '/applications/maria_datascientist.pdf', '2024-01-18 10:00:00+00', 2, 2, 7),
-(3, 'Application for React Frontend Developer with e-commerce portfolio', '/applications/pedro_frontend.pdf', '2024-01-25 10:00:00+00', 3, 3, 8),
-(4, 'First application for Junior Data Analyst position', '/applications/ana_dataanalyst.pdf', '2024-01-30 10:00:00+00', 5, 4, 10),
-(5, 'Application for Systems Engineer with infrastructure experience', '/applications/carlos_systems.pdf', '2024-01-20 10:00:00+00', 4, 5, 9);
+(1, 'Application for Full-Stack Developer with React and Node.js experience', '/applications/joao_fullstack.pdf', '2024-01-22 10:00:00+00', 'Sent', 1, 1, 6),
+(2, 'Interest in Data Scientist position with machine learning background', '/applications/maria_datascientist.pdf', '2024-01-18 10:00:00+00', 'Rejected', 2, 2, 7),
+(3, 'Application for React Frontend Developer with e-commerce portfolio', '/applications/pedro_frontend.pdf', '2024-01-25 10:00:00+00', 'Sent', 3, 3, 8),
+(4, 'First application for Junior Data Analyst position', '/applications/ana_dataanalyst.pdf', '2024-01-30 10:00:00+00', 'Sent', 5, 4, 10),
+(5, 'Application for Systems Engineer with infrastructure experience', '/applications/carlos_systems.pdf', '2024-01-20 10:00:00+00', 'Accepted', 4, 5, 9);
 
 -- Populate Messages 
 INSERT INTO message (idMessage, body, "timestamp", idJobSeeker, idEmployer) 
