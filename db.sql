@@ -144,3 +144,42 @@ CREATE TABLE notification (
     isRead BOOLEAN NOT NULL DEFAULT FALSE,
     id INTEGER REFERENCES users(id) ON UPDATE CASCADE                     
 );
+
+-----------------------------------------
+-- INDEXES
+-----------------------------------------
+
+CREATE INDEX idx_users_email ON users USING BTREE (email);
+
+CREATE INDEX idx_users_location ON users USING BTREE (location);
+
+--CREATE INDEX idx_job_seeker_status ON job_seeker USING BTREE ("status");
+
+CREATE INDEX idx_job_offer_salary ON job_offer USING BTREE (salary);
+
+CREATE INDEX idx_job_offer_schedule ON job_offer USING BTREE (schedule);
+
+CREATE INDEX idx_job_offer_idEmployer ON job_offer USING BTREE (idEmployer);
+
+CREATE INDEX idx_job_offer_dates ON job_offer USING BTREE (startDate, endDate);
+
+CREATE INDEX idx_application_timestamp ON application USING BTREE ("timestamp");
+
+-- FTS INDEXES
+
+CREATE INDEX idx_fts_job_offer ON job_offer USING GIN (
+    to_tsvector('english', coalesce(title, '') || ' ' ||
+                            coalesce(details, '') || ' ' ||
+                            coalesce(description, '') || ' ' ||
+                            coalesce(companyContext, '') || ' ' ||
+                            array_to_string(listOfRequirements, ' ', ''))
+);
+
+CREATE INDEX idx_fts_job_seeker ON job_seeker USING GIN (
+    to_tsvector('english', coalesce(aboutMe, '') || ' ' ||
+                            coalesce("resume", '') || ' ' ||
+                            coalesce(experience, '') || ' ' ||
+                            coalesce(education, '') || ' ' ||
+                            array_to_string(certifications, ' ', '') || ' ' ||
+                            array_to_string(languages, ' ', ''))
+);
