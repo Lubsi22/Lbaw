@@ -1,6 +1,7 @@
 -- Types
 
 CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid');
+CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
 
 -- Tables
 
@@ -44,7 +45,6 @@ CREATE TABLE users (
 CREATE TABLE job_seeker (
     idJobSeeker INTEGER PRIMARY KEY REFERENCES users(id) ON UPDATE CASCADE, 
     birthDate DATE NOT NULL CHECK (birthDate <= CURRENT_DATE - INTERVAL '18 years'),
-    "status" TEXT NOT NULL,
     aboutMe TEXT,
     personalLinks TEXT[],
     "resume" TEXT,
@@ -99,6 +99,7 @@ CREATE TABLE application (
     briefDescription TEXT NOT NULL,
     cvImagePath TEXT NOT NULL,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    "status" status_types NOT NULL,
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE SET NULL,         
     idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE, 
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    
