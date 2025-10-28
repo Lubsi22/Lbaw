@@ -1,12 +1,5 @@
--- Types
-
-CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid');
-CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
-
--- Tables
-
 -- Clean Up
-DROP TABLE IF EXISTS review CASCADE;
+DROP TABLE IF EXISTS report CASCADE;
 DROP TABLE IF EXISTS favorite CASCADE;
 DROP TABLE IF EXISTS scheduled_interview CASCADE;
 DROP TABLE IF EXISTS "application" CASCADE;
@@ -16,7 +9,19 @@ DROP TABLE IF EXISTS employer CASCADE;
 DROP TABLE IF EXISTS job_seeker CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS "admin" CASCADE;
+DROP TYPE IF EXISTS schedule_types CASCADE;
+DROP TYPE IF EXISTS status_types CASCADE;
+DROP TYPE IF EXISTS user_types CASCADE;
 
+
+---------- Types ----------
+
+CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid');
+CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
+CREATE TYPE user_types AS ENUM ('Job Seeker', 'Employer');
+CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
+
+---------- Tables ----------
 
 -- Admins
 CREATE TABLE admin (
@@ -29,6 +34,7 @@ CREATE TABLE admin (
 -- Users (Job Seekers and Employers)
 CREATE TABLE users (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    userType user_types NOT NULL,
     "name" TEXT NOT NULL,
     username TEXT UNIQUE NOT NULL,
     "password" TEXT NOT NULL,
@@ -37,8 +43,7 @@ CREATE TABLE users (
         CHECK (length(phoneNumber) = 9 AND phoneNumber ~ '^[0-9]+$'),
     profilePicturePath TEXT,
     "location" TEXT NOT NULL,
-    isBlocked BOOLEAN DEFAULT FALSE,
-    isDeleted BOOLEAN DEFAULT FALSE   
+    userStatus user_status NOT NULL DEFAULT 'Active',  
 );
 
 -- Job Seekers
@@ -81,6 +86,7 @@ CREATE TABLE job_offer (
     schedule schedule_types NOT NULL,
     startDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (startDate >= CURRENT_DATE),
     endDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (endDate > startDate),
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE 
 );
 
@@ -110,20 +116,20 @@ CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "date" DATE NOT NULL,
     locationURL TEXT NOT NULL,
-    idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE  
+    idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- Favorites
 CREATE TABLE favorite (
-    idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE,  
-    idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE,
+    idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE ON DELETE CASCADE,  
+    idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE CASCADE,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (idJobSeeker, idOffer)
 );
 
--- Reviews
-CREATE TABLE review (
-    idReview INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+-- Reports
+CREATE TABLE report (
+    idReport INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     comment TEXT,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE,            

@@ -1,20 +1,48 @@
---- ==========================================
--- Anonymize User Data on Deletion
--- ==========================================
+---------- Views ----------
 
+-- ==========================================
+-- VIEW: Active Job Offers
+-- ==========================================
+CREATE VIEW active_job_offers AS
+SELECT
+    idOffer,
+    tag,
+    title,
+    details,
+    companyContext,
+    "description",
+    listOfRequirements,
+    listOfContacts,
+    salary,
+    schedule,
+    startDate,
+    endDate,
+    idEmployer
+FROM
+    job_offer
+WHERE
+    endDate > NOW()
+    AND isActive = TRUE;
+
+----------- Triggers -----------
+
+-- ==========================================
+-- Anonymize User Data on Deletion (Soft Delete)
+-- ==========================================
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- Replace personal info with filler data
+    -- Anonymize 'users' data
     UPDATE users
     SET
-        name = 'Deleted User',
+        "name" = 'Deleted User',
         email = CONCAT('deleted+', OLD.id, '@example.com'),
         phoneNumber = '000000000',
-        profilePicturePath = '/profiles/deleted.png'
+        profilePicturePath = '/profiles/deleted.png',
+        userStatus = 'Deleted'
     WHERE id = OLD.id;
 
-    -- Job seeker-specific info
+    -- Anonymize 'job_seeker' data
     UPDATE job_seeker
     SET
         aboutMe = 'This user has been deleted.',
@@ -22,14 +50,14 @@ BEGIN
         resume = '/cv/deleted_cv.pdf'
     WHERE idJobSeeker = OLD.id;
 
-    -- Employer-specific info
+    -- Anonymize 'employer' data
     UPDATE employer
     SET
         aboutUs = 'This account has been deleted.',
         team = NULL
     WHERE idEmployer = OLD.id;
 
-    RETURN OLD;
+    RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -39,26 +67,26 @@ FOR EACH ROW
 EXECUTE FUNCTION anonymize_user();
 
 
---- ==========================================
--- New Application Notification
 -- ==========================================
-
+-- Notify Employer of New Application
+-- ==========================================
 CREATE OR REPLACE FUNCTION notify_employer_new_application()
 RETURNS TRIGGER AS $$
 DECLARE
     employer_id INT;
+    offer_title TEXT;
 BEGIN
-    -- Get the employer of the job offer
-    SELECT idEmployer INTO employer_id
+    SELECT idEmployer, title INTO employer_id, offer_title
     FROM job_offer
     WHERE idOffer = NEW.idOffer;
 
-    -- Insert notification for employer
-    INSERT INTO notification(content, id)
-    VALUES (
-        'You have received a new application for ' || NEW.title,
-        employer_id
-    );
+    IF employer_id IS NOT NULL THEN
+        INSERT INTO notification(content, id)
+        VALUES (
+            'You have received a new application for "' || offer_title || '"',
+            employer_id
+        );
+    END IF;
 
     RETURN NEW;
 END;
@@ -70,19 +98,19 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_new_application();
 
 
---- ==========================================
--- Application Status Change Notification
 -- ==========================================
-
+-- Notify Job Seeker on Application Status Change
+-- ==========================================
 CREATE OR REPLACE FUNCTION notify_job_seeker_status_change()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- Insert notification for the job seeker
-    INSERT INTO notification(content, id)
-    VALUES (
-        'Your application status has been updated to ' || NEW.status,
-        NEW.idJobSeeker
-    );
+    IF NEW.status IS DISTINCT FROM OLD.status THEN
+        INSERT INTO notification(content, id)
+        VALUES (
+            'Your application status has been updated to ' || NEW.status,
+            NEW.idJobSeeker
+        );
+    END IF;
 
     RETURN NEW;
 END;
@@ -94,61 +122,42 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_status_change();
 
 
---- ==========================================
--- New Message Notification
 -- ==========================================
-
+-- Notify User on New Message 
+-- ==========================================
 CREATE OR REPLACE FUNCTION notify_new_message()
 RETURNS TRIGGER AS $$
 BEGIN
+    -- Notify Job Seeker
     IF NEW.idJobSeeker IS NOT NULL THEN
         INSERT INTO notification(content, id)
-        VALUES ('You have a new message', NEW.idJobSeeker);
+        VALUES ('You received a new message from employer.', NEW.idJobSeeker);
     END IF;
+
+    -- Notify Employer
     IF NEW.idEmployer IS NOT NULL THEN
         INSERT INTO notification(content, id)
-        VALUES ('You have a new message', NEW.idEmployer);
+        VALUES ('You received a new message from job seeker.', NEW.idEmployer);
     END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER new_message_notify
+CREATE TRIGGER trg_notify_message_received
 AFTER INSERT ON message
 FOR EACH ROW
 EXECUTE FUNCTION notify_new_message();
 
 
---- ==========================================
--- Job Offer Expiry Check
 -- ==========================================
-
-CREATE OR REPLACE FUNCTION check_job_offer_expiry()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF NEW.endDate < CURRENT_DATE THEN
-        -- Optional: mark as inactive with a boolean column
-        RAISE NOTICE 'Job Offer % has expired', NEW.idOffer;
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER job_offer_expiry_check
-AFTER UPDATE ON job_offer
-FOR EACH ROW
-EXECUTE FUNCTION check_job_offer_expiry();
-
-
+-- Notify Job Seeker when a favorited job offer is deleted
 -- ==========================================
--- Notify Job Seeker when a favorited job offer is deleted or expired
--- ==========================================
-
 CREATE OR REPLACE FUNCTION notify_job_seeker_fav_offer_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO notification(content, id)
-    SELECT 'A job offer in your favorites has been removed or expired: ' || OLD.title, f.idJobSeeker
+    SELECT 'A job offer in your favorites has been removed: ' || OLD.title, f.idJobSeeker
     FROM favorite f
     WHERE f.idOffer = OLD.idOffer;
     RETURN OLD;
@@ -161,7 +170,10 @@ AFTER DELETE ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_fav_offer_deleted();
 
--- Trigger for UPDATE when endDate passes
+
+-- ==========================================
+-- Notify Job Seeker when a favorited job offer expires
+-- ==========================================
 CREATE OR REPLACE FUNCTION notify_job_seeker_offer_expired()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -181,27 +193,37 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_offer_expired();
 
 -- ==========================================
--- Cleanup Favorites on Job Offer Deletion
+-- Toggle Favorite Job Offer
 -- ==========================================
-
-CREATE OR REPLACE FUNCTION cleanup_favorites_on_offer_delete()
+CREATE OR REPLACE FUNCTION toggle_favorite()
 RETURNS TRIGGER AS $$
 BEGIN
-    DELETE FROM favorite WHERE idOffer = OLD.idOffer;
-    RETURN OLD;
+    IF EXISTS (
+        SELECT 1
+        FROM favorite
+        WHERE idJobSeeker = NEW.idJobSeeker
+          AND idOffer = NEW.idOffer
+    ) THEN
+        DELETE FROM favorite
+        WHERE idJobSeeker = NEW.idJobSeeker
+          AND idOffer = NEW.idOffer;
+
+        RETURN NULL;  
+    ELSE
+        RETURN NEW;
+    END IF;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_cleanup_favorites_on_offer_delete
-AFTER DELETE ON job_offer
+CREATE TRIGGER trg_toggle_favorite
+BEFORE INSERT ON favorite
 FOR EACH ROW
-EXECUTE FUNCTION cleanup_favorites_on_offer_delete();
+EXECUTE FUNCTION toggle_favorite();
 
--- TODO: Check This is needed?
---- ==========================================
+
+-- ==========================================
 -- Cleanup Scheduled Interviews on Application Deletion
 -- ==========================================
-
 CREATE OR REPLACE FUNCTION cleanup_interviews_on_application_delete()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -216,80 +238,78 @@ FOR EACH ROW
 EXECUTE FUNCTION cleanup_interviews_on_application_delete();
 
 
---- ==========================================
--- Notify User on New Review 
 -- ==========================================
-
-CREATE OR REPLACE FUNCTION notify_user_review()
+-- Notify User on Report, Warn and Auto-Block
+-- ==========================================
+CREATE OR REPLACE FUNCTION notify_report_and_handle_block()
 RETURNS TRIGGER AS $$
+DECLARE
+    current_report_count INT;
+    reported_user_id INT := NEW.id;
 BEGIN
+    -- 1. Count the reports
+    SELECT COUNT(*) INTO current_report_count
+    FROM report
+    WHERE id = reported_user_id;
+
+    -- 2. Handle warnings based on total reports
+    IF current_report_count = 0 THEN 
+        INSERT INTO notification(content, id)
+        VALUES ('Warning: You have received 1 report. 3 reports will block your account.', reported_user_id);
+    ELSIF current_report_count = 1 THEN 
+        INSERT INTO notification(content, id)
+        VALUES ('Warning: You have received 2 reports. 1 more report will block your account.', reported_user_id);
+    ELSIF current_report_count = 2 THEN 
+        -- 3. Auto-block if 3 reports
+        UPDATE users
+        SET userStatus = 'Blocked'
+        WHERE id = reported_user_id
+        AND userStatus <> 'Blocked';
+
+    END IF;
+
+    -- 4. Notify user about new report 
     INSERT INTO notification(content, id)
-    VALUES ('You received a new review from admin: ' || NEW.comment, NEW.id);
+    VALUES ('An administrator has submitted a new report concerning your account.', reported_user_id);
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_notify_user_review
-AFTER INSERT ON review
+CREATE TRIGGER trg_notify_report_and_handle_block
+BEFORE INSERT ON report 
 FOR EACH ROW
-EXECUTE FUNCTION notify_user_review();
+EXECUTE FUNCTION notify_report_and_handle_block();
 
 
---- ==========================================
--- Notify User on Account Blocked
 -- ==========================================
-
-CREATE OR REPLACE FUNCTION notify_user_blocked()
+-- Notify User When Account is Blocked
+-- ==========================================
+CREATE OR REPLACE FUNCTION notify_user_blocked_status()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.isBlocked = TRUE AND OLD.isBlocked = FALSE THEN
+    IF NEW.userStatus = 'Blocked' AND OLD.userStatus <> 'Blocked' THEN
         INSERT INTO notification(content, id)
-        VALUES ('Your account has been blocked by admin.', NEW.id);
+        VALUES ('Your account has been blocked by the admin.', NEW.id);
     END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_notify_user_blocked
-AFTER UPDATE OF isBlocked ON users
+CREATE TRIGGER trg_notify_user_blocked_status
+AFTER UPDATE OF userStatus ON users
 FOR EACH ROW
-EXECUTE FUNCTION notify_user_blocked();
+EXECUTE FUNCTION notify_user_blocked_status();
 
 
---- ==========================================
--- Notify on Message Received
 -- ==========================================
-
-CREATE OR REPLACE FUNCTION notify_message_received()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF NEW.idJobSeeker IS NOT NULL THEN
-        INSERT INTO notification(content, id)
-        VALUES ('You received a new message from employer.', NEW.idJobSeeker);
-    END IF;
-
-    IF NEW.idEmployer IS NOT NULL THEN
-        INSERT INTO notification(content, id)
-        VALUES ('You received a new message from job seeker.', NEW.idEmployer);
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_notify_message_received
-AFTER INSERT ON message
-FOR EACH ROW
-EXECUTE FUNCTION notify_message_received();
-
-
---- ==========================================
 -- Notify Employer on Job Offer Expiring Soon
 -- ==========================================
-
 CREATE OR REPLACE FUNCTION notify_employer_offer_expiring()
 RETURNS TRIGGER AS $$
 BEGIN
+    -- Check if the offer is about to enter the 3-day warning window
     IF NEW.endDate <= now() + interval '3 days' AND OLD.endDate > now() + interval '3 days' THEN
         INSERT INTO notification(content, id)
         VALUES ('Your job offer "' || NEW.title || '" is about to expire in less than 3 days.', NEW.idEmployer);
@@ -304,38 +324,34 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_offer_expiring();
 
 
---- ==========================================
--- Reject Applications on Job Offer Expiry
 -- ==========================================
-
+-- Reject Applications on Job Offer Expiry 
+-- ==========================================
 CREATE OR REPLACE FUNCTION reject_applications_on_offer_expiry()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.endDate <= NOW() THEN
-        UPDATE application
-        SET status = 'Rejected'
-        WHERE idOffer = NEW.idOffer
-          AND status = 'Sent';
-
+    IF NEW.endDate <= NOW() AND OLD.endDate > NOW() THEN
+        WITH updated_applications AS (
+            UPDATE application
+            SET status = 'Rejected'
+            WHERE idOffer = NEW.idOffer
+              AND status = 'Sent'
+            RETURNING idJobSeeker
+        )
         INSERT INTO notification(content, id)
-        SELECT 'Your application for "' || NEW.title || '" has been closed as the job offer expired.', a.idJobSeeker
-        FROM application a
-        WHERE a.idOffer = NEW.idOffer;
+        SELECT 
+            'Your application for "' || NEW.title || '" has been closed as the job offer expired.', 
+            ua.idJobSeeker
+        FROM updated_applications ua;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_reject_applications_on_expiry
-AFTER UPDATE OF endDate ON job_offer
-FOR EACH ROW
-EXECUTE FUNCTION reject_applications_on_offer_expiry();
 
-
---- ==========================================
+-- ==========================================
 -- Prevent Duplicate Applications
 -- ==========================================
-
 CREATE OR REPLACE FUNCTION prevent_duplicate_application()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -345,17 +361,14 @@ BEGIN
         WHERE idOffer = NEW.idOffer
           AND idJobSeeker = NEW.idJobSeeker
     ) THEN
-        -- Notify job seeker that they already applied
         INSERT INTO notification(content, id)
         VALUES ('You have already applied to this job offer: ' || NEW.idOffer, NEW.idJobSeeker);
 
-        -- Prevent insertion
         RAISE EXCEPTION 'Duplicate application is not allowed for this job offer.';
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 
 CREATE TRIGGER trg_prevent_duplicate_application
 BEFORE INSERT ON application
@@ -363,25 +376,24 @@ FOR EACH ROW
 EXECUTE FUNCTION prevent_duplicate_application();
 
 
---- ==========================================
--- Automatically Update Active Job Offer Count
 -- ==========================================
-
+-- Update Active Job Offer Count 
+-- ==========================================
 CREATE OR REPLACE FUNCTION update_employer_offer_count()
 RETURNS TRIGGER AS $$
 BEGIN
     UPDATE employer
     SET activeJobOffers = (
         SELECT COUNT(*) 
-        FROM job_offer
-        WHERE idEmployer = COALESCE(NEW.idEmployer, OLD.idEmployer)
-          AND endDate > NOW()
+        FROM active_job_offers AS afo 
+        WHERE afo.idEmployer = COALESCE(NEW.idEmployer, OLD.idEmployer)
     )
     WHERE idEmployer = COALESCE(NEW.idEmployer, OLD.idEmployer);
 
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
 
 CREATE TRIGGER trg_update_employer_offer_count_insert
 AFTER INSERT ON job_offer
@@ -394,48 +406,6 @@ FOR EACH ROW
 EXECUTE FUNCTION update_employer_offer_count();
 
 CREATE TRIGGER trg_update_employer_offer_count_update
-AFTER UPDATE OF endDate ON job_offer
+AFTER UPDATE OF endDate, isActive, idEmployer ON job_offer 
 FOR EACH ROW
 EXECUTE FUNCTION update_employer_offer_count();
-
-
--- TODO: Check if this is correct
--- ==========================================
--- Auto-Block User After 3 Admin Reviews
--- ==========================================
-
-CREATE OR REPLACE FUNCTION auto_block_user_after_three_reviews()
-RETURNS TRIGGER AS $$
-DECLARE
-    review_count INT;
-BEGIN
-    -- Count how many admin reviews this user has
-    SELECT COUNT(*) INTO review_count
-    FROM review
-    WHERE id = NEW.id;
-
-    -- If user reaches 3 or more admin reviews, block them
-    IF review_count >= 3 AND (
-        SELECT isBlocked FROM users WHERE id = NEW.id
-    ) = FALSE THEN
-
-        UPDATE users
-        SET isBlocked = TRUE
-        WHERE id = NEW.id;
-
-        INSERT INTO notification(content, id)
-        VALUES (
-            'Your account has been blocked after receiving 3 admin reviews.',
-            NEW.id
-        );
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_auto_block_user_after_three_reviews
-AFTER INSERT ON review
-FOR EACH ROW
-EXECUTE FUNCTION auto_block_user_after_three_reviews();
-
