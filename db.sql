@@ -1,4 +1,6 @@
 -- Clean Up
+
+DROP TABLE IF EXISTS notification CASCADE;
 DROP TABLE IF EXISTS report CASCADE;
 DROP TABLE IF EXISTS favorite CASCADE;
 DROP TABLE IF EXISTS scheduled_interview CASCADE;
