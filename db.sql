@@ -11,7 +11,7 @@ DROP TABLE IF EXISTS "application" CASCADE;
 DROP TABLE IF EXISTS "message" CASCADE;
 DROP TABLE IF EXISTS job_offer CASCADE;
 DROP TABLE IF EXISTS employer CASCADE;
-DROP TABLE IF EXISTS job_seeker CASCADE;CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
+DROP TABLE IF EXISTS job_seeker CASCADE;
 
 
 ---------- Types ----------
