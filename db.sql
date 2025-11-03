@@ -45,7 +45,7 @@ CREATE TABLE users (
         CHECK (length(phoneNumber) = 9 AND phoneNumber ~ '^[0-9]+$'),
     profilePicturePath TEXT,
     "location" TEXT NOT NULL,
-    userStatus user_status NOT NULL DEFAULT 'Active',  
+    userStatus user_status NOT NULL DEFAULT 'Active'
 );
 
 --* Job Seekers
