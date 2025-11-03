@@ -109,7 +109,7 @@ CREATE TABLE application (
     briefDescription TEXT NOT NULL,
     cvImagePath TEXT NOT NULL,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    "status" status_types NOT NULL,
+    "status" status_types NOT NULL DEFAULT 'Sent',
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE SET NULL,         
     idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE, 
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    
@@ -118,7 +118,7 @@ CREATE TABLE application (
 --* Scheduled interviews
 CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "date" DATE NOT NULL,
+    "date" DATE NOT NULL CHECK ("date" >= CURRENT_DATE),
     locationURL TEXT NOT NULL,
     idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
