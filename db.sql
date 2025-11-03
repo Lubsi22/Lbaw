@@ -240,7 +240,7 @@ WHERE
 
 ----------- Triggers -----------
 
---* TR01: Anonymize User Data on Deletion (Soft Delete)
+--* TR01: Anonymize User Data on Deletion 
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
