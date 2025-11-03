@@ -151,39 +151,66 @@ CREATE TABLE notification (
 );
 
 
+----------  FTS HELPER FUNCTIONS  ----------
+
+
+CREATE OR REPLACE FUNCTION job_offer_tsvector(
+    title TEXT, 
+    details TEXT, 
+    description TEXT, 
+    companyContext TEXT, 
+    listOfRequirements TEXT[]
+)
+RETURNS tsvector AS $$
+BEGIN
+    RETURN to_tsvector('english', coalesce(title, '') || ' ' ||
+                                coalesce(details, '') || ' ' ||
+                                coalesce(description, '') || ' ' ||
+                                coalesce(companyContext, '') || ' ' ||
+                                array_to_string(listOfRequirements, ' ', ''));
+END;
+$$ LANGUAGE plpgsql IMMUTABLE;
+
+
+CREATE OR REPLACE FUNCTION job_seeker_tsvector(
+    aboutMe TEXT,
+    resume TEXT,
+    experience TEXT,
+    education TEXT,
+    certifications TEXT[],
+    languages TEXT[]
+)
+RETURNS tsvector AS $$
+BEGIN
+    RETURN to_tsvector('english', coalesce(aboutMe, '') || ' ' ||
+                                coalesce(resume, '') || ' ' ||
+                                coalesce(experience, '') || ' ' ||
+                                coalesce(education, '') || ' ' ||
+                                array_to_string(certifications, ' ', '') || ' ' ||
+                                array_to_string(languages, ' ', ''));
+END;
+$$ LANGUAGE plpgsql IMMUTABLE;
+
+
 ----------  INDEXES  ----------
 
-
 CREATE INDEX idx_users_email ON users USING BTREE (email);
-
 CREATE INDEX idx_users_location ON users USING BTREE (location);
-
 CREATE INDEX idx_job_offer_salary ON job_offer USING BTREE (salary);
-
 CREATE INDEX idx_job_offer_schedule ON job_offer USING BTREE (schedule);
-
 CREATE INDEX idx_job_offer_idEmployer ON job_offer USING BTREE (idEmployer);
-
 CREATE INDEX idx_job_offer_dates ON job_offer USING BTREE (startDate, endDate);
-
 CREATE INDEX idx_application_timestamp ON application USING BTREE ("timestamp");
 
+
 CREATE INDEX idx_fts_job_offer ON job_offer USING GIN (
-    to_tsvector('english', coalesce(title, '') || ' ' ||
-                            coalesce(details, '') || ' ' ||
-                            coalesce(description, '') || ' ' ||
-                            coalesce(companyContext, '') || ' ' ||
-                            array_to_string(listOfRequirements, ' ', ''))
+    job_offer_tsvector(title, details, description, companyContext, listOfRequirements)
 );
 
 CREATE INDEX idx_fts_job_seeker ON job_seeker USING GIN (
-    to_tsvector('english', coalesce(aboutMe, '') || ' ' ||
-                            coalesce("resume", '') || ' ' ||
-                            coalesce(experience, '') || ' ' ||
-                            coalesce(education, '') || ' ' ||
-                            array_to_string(certifications, ' ', '') || ' ' ||
-                            array_to_string(languages, ' ', ''))
+    job_seeker_tsvector(aboutMe, resume, experience, education, certifications, languages)
 );
+
 
 
 ---------- Views ----------
