@@ -36,7 +36,7 @@ CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
 
 ---------- Tables ----------
 
--- Admins
+--* Admins
 CREATE TABLE admin (
     idAdmin INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE admin (
     email TEXT NOT NULL UNIQUE
 );
 
--- Users (Job Seekers and Employers)
+--* Users (Job Seekers and Employers)
 CREATE TABLE users (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     userType user_types NOT NULL,
@@ -59,7 +59,7 @@ CREATE TABLE users (
     userStatus user_status NOT NULL DEFAULT 'Active',  
 );
 
--- Job Seekers
+--* Job Seekers
 CREATE TABLE job_seeker (
     idJobSeeker INTEGER PRIMARY KEY REFERENCES users(id) ON UPDATE CASCADE, 
     birthDate DATE NOT NULL CHECK (birthDate <= CURRENT_DATE - INTERVAL '18 years'),
@@ -72,7 +72,7 @@ CREATE TABLE job_seeker (
     languages TEXT[]
 );
 
--- Employers
+--* Employers
 CREATE TABLE employer (
     idEmployer INTEGER PRIMARY KEY REFERENCES users(id) ON UPDATE CASCADE,
     aboutUs TEXT NOT NULL,
@@ -85,7 +85,7 @@ CREATE TABLE employer (
     activeJobOffers INTEGER CHECK (activeJobOffers >= 0)
 );
 
--- Job offers
+--* Job offers
 CREATE TABLE job_offer (
     idOffer INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     tag TEXT,
@@ -103,7 +103,7 @@ CREATE TABLE job_offer (
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE 
 );
 
--- Messages
+--* Messages
 CREATE TABLE message (
     idMessage INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     body TEXT NOT NULL,
@@ -112,7 +112,7 @@ CREATE TABLE message (
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE  
 );
 
--- Applications
+--* Applications
 CREATE TABLE application (
     idApplication INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     briefDescription TEXT NOT NULL,
@@ -124,7 +124,7 @@ CREATE TABLE application (
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    
 );
 
--- Scheduled interviews
+--* Scheduled interviews
 CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "date" DATE NOT NULL,
@@ -132,7 +132,7 @@ CREATE TABLE scheduled_interview (
     idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
--- Favorites
+--* Favorites
 CREATE TABLE favorite (
     idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE ON DELETE CASCADE,  
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE CASCADE,
@@ -140,7 +140,7 @@ CREATE TABLE favorite (
     PRIMARY KEY (idJobSeeker, idOffer)
 );
 
--- Reports
+--* Reports
 CREATE TABLE report (
     idReport INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     comment TEXT,
@@ -150,7 +150,7 @@ CREATE TABLE report (
     idAdmin INTEGER REFERENCES admin(idAdmin) ON UPDATE CASCADE
 );
 
--- Notifications
+--* Notifications
 CREATE TABLE notification (
     idNotification INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     content TEXT NOT NULL,
@@ -159,15 +159,13 @@ CREATE TABLE notification (
     id INTEGER REFERENCES users(id) ON UPDATE CASCADE                     
 );
 
------------------------------------------
--- INDEXES
------------------------------------------
+
+----------  INDEXES  ----------
+
 
 CREATE INDEX idx_users_email ON users USING BTREE (email);
 
 CREATE INDEX idx_users_location ON users USING BTREE (location);
-
---CREATE INDEX idx_job_seeker_status ON job_seeker USING BTREE ("status");
 
 CREATE INDEX idx_job_offer_salary ON job_offer USING BTREE (salary);
 
@@ -178,8 +176,6 @@ CREATE INDEX idx_job_offer_idEmployer ON job_offer USING BTREE (idEmployer);
 CREATE INDEX idx_job_offer_dates ON job_offer USING BTREE (startDate, endDate);
 
 CREATE INDEX idx_application_timestamp ON application USING BTREE ("timestamp");
-
--- FTS INDEXES
 
 CREATE INDEX idx_fts_job_offer ON job_offer USING GIN (
     to_tsvector('english', coalesce(title, '') || ' ' ||
@@ -201,9 +197,7 @@ CREATE INDEX idx_fts_job_seeker ON job_seeker USING GIN (
 
 ---------- Views ----------
 
--- ==========================================
--- VIEW: Active Job Offers
--- ==========================================
+--* Active Job Offers
 CREATE VIEW active_job_offers AS
 SELECT
     idOffer,
@@ -225,11 +219,10 @@ WHERE
     endDate > NOW()
     AND isActive = TRUE;
 
+
 ----------- Triggers -----------
 
--- ==========================================
--- Anonymize User Data on Deletion (Soft Delete)
--- ==========================================
+--* Anonymize User Data on Deletion (Soft Delete)
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -268,9 +261,7 @@ FOR EACH ROW
 EXECUTE FUNCTION anonymize_user();
 
 
--- ==========================================
--- Notify Employer of New Application
--- ==========================================
+--* Notify Employer of New Application
 CREATE OR REPLACE FUNCTION notify_employer_new_application()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -299,9 +290,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_new_application();
 
 
--- ==========================================
--- Notify Job Seeker on Application Status Change
--- ==========================================
+--* Notify Job Seeker on Application Status Change
 CREATE OR REPLACE FUNCTION notify_job_seeker_status_change()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -323,9 +312,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_status_change();
 
 
--- ==========================================
--- Notify User on New Message 
--- ==========================================
+--* Notify User on New Message 
 CREATE OR REPLACE FUNCTION notify_new_message()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -351,9 +338,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_new_message();
 
 
--- ==========================================
--- Notify Job Seeker when a favorited job offer is deleted
--- ==========================================
+--* Notify Job Seeker when a favorited job offer is deleted
 CREATE OR REPLACE FUNCTION notify_job_seeker_fav_offer_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -372,9 +357,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_fav_offer_deleted();
 
 
--- ==========================================
--- Notify Job Seeker when a favorited job offer expires
--- ==========================================
+--* Notify Job Seeker when a favorited job offer expires
 CREATE OR REPLACE FUNCTION notify_job_seeker_offer_expired()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -393,9 +376,7 @@ AFTER UPDATE OF endDate ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_offer_expired();
 
--- ==========================================
--- Toggle Favorite Job Offer
--- ==========================================
+--* Toggle Favorite Job Offer
 CREATE OR REPLACE FUNCTION toggle_favorite()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -422,9 +403,7 @@ FOR EACH ROW
 EXECUTE FUNCTION toggle_favorite();
 
 
--- ==========================================
--- Notify User on Report, Warn and Auto-Block
--- ==========================================
+--* Notify User on Report, Warn and Auto-Block
 CREATE OR REPLACE FUNCTION notify_report_and_handle_block()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -467,9 +446,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_report_and_handle_block();
 
 
--- ==========================================
--- Notify User When Account is Blocked
--- ==========================================
+--* Notify User When Account is Blocked
 CREATE OR REPLACE FUNCTION notify_user_blocked_status()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -488,9 +465,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_user_blocked_status();
 
 
--- ==========================================
--- Notify Employer on Job Offer Expiring Soon
--- ==========================================
+--* Notify Employer on Job Offer Expiring Soon
 CREATE OR REPLACE FUNCTION notify_employer_offer_expiring()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -509,9 +484,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_offer_expiring();
 
 
--- ==========================================
--- Reject Applications on Job Offer Expiry 
--- ==========================================
+--* Reject Applications on Job Offer Expiry 
 CREATE OR REPLACE FUNCTION reject_applications_on_offer_expiry()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -539,9 +512,7 @@ FOR EACH ROW
 EXECUTE FUNCTION reject_applications_on_offer_expiry();
 
 
--- ==========================================
--- Prevent Duplicate Applications & Self-Applications
--- ==========================================
+--* Prevent Duplicate Applications & Self-Applications
 CREATE OR REPLACE FUNCTION prevent_duplicate_application()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -585,9 +556,7 @@ FOR EACH ROW
 EXECUTE FUNCTION prevent_duplicate_application();
 
 
--- ==========================================
--- Update Active Job Offer Count 
--- ==========================================
+--* Update Active Job Offer Count 
 CREATE OR REPLACE FUNCTION update_employer_offer_count()
 RETURNS TRIGGER AS $$
 BEGIN
