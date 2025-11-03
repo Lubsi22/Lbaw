@@ -222,23 +222,6 @@ EXECUTE FUNCTION toggle_favorite();
 
 
 -- ==========================================
--- Cleanup Scheduled Interviews on Application Deletion
--- ==========================================
-CREATE OR REPLACE FUNCTION cleanup_interviews_on_application_delete()
-RETURNS TRIGGER AS $$
-BEGIN
-    DELETE FROM scheduled_interview WHERE idApplication = OLD.idApplication;
-    RETURN OLD;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_cleanup_interviews_on_application_delete
-AFTER DELETE ON application
-FOR EACH ROW
-EXECUTE FUNCTION cleanup_interviews_on_application_delete();
-
-
--- ==========================================
 -- Notify User on Report, Warn and Auto-Block
 -- ==========================================
 CREATE OR REPLACE FUNCTION notify_report_and_handle_block()
@@ -259,8 +242,9 @@ BEGIN
     ELSIF current_report_count = 1 THEN 
         INSERT INTO notification(content, id)
         VALUES ('Warning: You have received 2 reports. 1 more report will block your account.', reported_user_id);
-    ELSIF current_report_count = 2 THEN 
-        -- 3. Auto-block if 3 reports
+    
+    ELSIF current_report_count >= 2 THEN 
+        -- 3. Auto-block if 3 or more reports
         UPDATE users
         SET userStatus = 'Blocked'
         WHERE id = reported_user_id
@@ -348,24 +332,48 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+CREATE TRIGGER trg_reject_applications_on_offer_expiry
+AFTER UPDATE OF endDate ON job_offer
+FOR EACH ROW
+EXECUTE FUNCTION reject_applications_on_offer_expiry();
+
 
 -- ==========================================
--- Prevent Duplicate Applications
+-- Prevent Duplicate Applications & Self-Applications
 -- ==========================================
 CREATE OR REPLACE FUNCTION prevent_duplicate_application()
 RETURNS TRIGGER AS $$
+DECLARE
+    offer_title TEXT;
+    offer_employer_id INT;
 BEGIN
+
+    SELECT idEmployer, title INTO offer_employer_id, offer_title
+    FROM job_offer
+    WHERE idOffer = NEW.idOffer;
+
+    -- Check 1: Prevent self-application 
+    IF NEW.idJobSeeker = offer_employer_id THEN
+        RAISE EXCEPTION 'Employers cannot apply to their own job offers.';
+    END IF;
+
+    -- Check 2: Prevent duplicate application 
     IF EXISTS (
         SELECT 1
         FROM application
         WHERE idOffer = NEW.idOffer
           AND idJobSeeker = NEW.idJobSeeker
     ) THEN
-        INSERT INTO notification(content, id)
-        VALUES ('You have already applied to this job offer: ' || NEW.idOffer, NEW.idJobSeeker);
 
-        RAISE EXCEPTION 'Duplicate application is not allowed for this job offer.';
+        INSERT INTO notification(content, id)
+        VALUES (
+            'You have already applied to this job offer: "' || COALESCE(offer_title, 'Unknown Offer') || '"', 
+            NEW.idJobSeeker
+        );
+
+        RETURN NULL;
     END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
