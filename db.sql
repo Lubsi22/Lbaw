@@ -1,15 +1,7 @@
--- Types
-
 -- Clean Up
+
 DROP TYPE IF EXISTS schedule_types CASCADE;
 DROP TYPE IF EXISTS status_types CASCADE;
-
-CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid');
-CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
-
--- Tables
-
--- Clean Up
 
 DROP TABLE IF EXISTS notification CASCADE;
 DROP TABLE IF EXISTS report CASCADE;
@@ -19,12 +11,7 @@ DROP TABLE IF EXISTS "application" CASCADE;
 DROP TABLE IF EXISTS "message" CASCADE;
 DROP TABLE IF EXISTS job_offer CASCADE;
 DROP TABLE IF EXISTS employer CASCADE;
-DROP TABLE IF EXISTS job_seeker CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS "admin" CASCADE;
-DROP TYPE IF EXISTS schedule_types CASCADE;
-DROP TYPE IF EXISTS status_types CASCADE;
-DROP TYPE IF EXISTS user_types CASCADE;
+DROP TABLE IF EXISTS job_seeker CASCADE;CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
 
 
 ---------- Types ----------
