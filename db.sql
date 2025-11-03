@@ -215,7 +215,7 @@ CREATE INDEX idx_fts_job_seeker ON job_seeker USING GIN (
 
 ---------- Views ----------
 
---* Active Job Offers
+--* V01: Active Job Offers
 CREATE VIEW active_job_offers AS
 SELECT
     idOffer,
@@ -240,7 +240,7 @@ WHERE
 
 ----------- Triggers -----------
 
---* Anonymize User Data on Deletion (Soft Delete)
+--* TR01: Anonymize User Data on Deletion (Soft Delete)
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -278,8 +278,7 @@ BEFORE DELETE ON users
 FOR EACH ROW
 EXECUTE FUNCTION anonymize_user();
 
-
---* Notify Employer of New Application
+--* TR02: Notify Employer of New Application
 CREATE OR REPLACE FUNCTION notify_employer_new_application()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -308,7 +307,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_new_application();
 
 
---* Notify Job Seeker on Application Status Change
+--* TR03: Notify Job Seeker on Application Status Change
 CREATE OR REPLACE FUNCTION notify_job_seeker_status_change()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -330,7 +329,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_status_change();
 
 
---* Notify User on New Message 
+--* TR04: Notify User on New Message 
 CREATE OR REPLACE FUNCTION notify_new_message()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -356,7 +355,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_new_message();
 
 
---* Notify Job Seeker when a favorited job offer is deleted
+--* TR05: Notify Job Seeker when a favorited job offer is deleted
 CREATE OR REPLACE FUNCTION notify_job_seeker_fav_offer_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -375,7 +374,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_fav_offer_deleted();
 
 
---* Notify Job Seeker when a favorited job offer expires
+--* TR06: Notify Job Seeker when a favorited job offer expires
 CREATE OR REPLACE FUNCTION notify_job_seeker_offer_expired()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -394,7 +393,7 @@ AFTER UPDATE OF endDate ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_offer_expired();
 
---* Toggle Favorite Job Offer
+--* TR07: Toggle Favorite Job Offer
 CREATE OR REPLACE FUNCTION toggle_favorite()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -421,7 +420,7 @@ FOR EACH ROW
 EXECUTE FUNCTION toggle_favorite();
 
 
---* Notify User on Report, Warn and Auto-Block
+--* TR08: Notify User on Report, Warn and Auto-Block
 CREATE OR REPLACE FUNCTION notify_report_and_handle_block()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -464,7 +463,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_report_and_handle_block();
 
 
---* Notify User When Account is Blocked
+--* TR09: Notify User When Account is Blocked
 CREATE OR REPLACE FUNCTION notify_user_blocked_status()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -483,7 +482,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_user_blocked_status();
 
 
---* Notify Employer on Job Offer Expiring Soon
+--* TR10: Notify Employer on Job Offer Expiring Soon
 CREATE OR REPLACE FUNCTION notify_employer_offer_expiring()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -502,7 +501,7 @@ FOR EACH ROW
 EXECUTE FUNCTION notify_employer_offer_expiring();
 
 
---* Reject Applications on Job Offer Expiry 
+--* TR11: Reject Applications on Job Offer Expiry 
 CREATE OR REPLACE FUNCTION reject_applications_on_offer_expiry()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -530,7 +529,7 @@ FOR EACH ROW
 EXECUTE FUNCTION reject_applications_on_offer_expiry();
 
 
---* Prevent Duplicate Applications & Self-Applications
+--* TR12: Prevent Duplicate Applications & Self-Applications
 CREATE OR REPLACE FUNCTION prevent_duplicate_application()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -574,7 +573,7 @@ FOR EACH ROW
 EXECUTE FUNCTION prevent_duplicate_application();
 
 
---* Update Active Job Offer Count 
+--* TR13: Update Active Job Offer Count 
 CREATE OR REPLACE FUNCTION update_employer_offer_count()
 RETURNS TRIGGER AS $$
 BEGIN
