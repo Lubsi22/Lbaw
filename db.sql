@@ -22,7 +22,10 @@ DROP INDEX IF EXISTS idx_job_offer_salary;
 DROP INDEX IF EXISTS idx_job_offer_schedule;
 DROP INDEX IF EXISTS idx_job_offer_idEmployer;
 DROP INDEX IF EXISTS idx_job_offer_dates;
+DROP INDEX IF EXISTS idx_application_idJobSeeker;
+DROP INDEX IF EXISTS idx_application_idOffer;
 DROP INDEX IF EXISTS idx_application_timestamp;
+DROP INDEX IF EXISTS idx_notification_idUser;
 
 DROP INDEX IF EXISTS idx_fts_job_offer;
 DROP INDEX IF EXISTS idx_fts_job_seeker;
@@ -226,7 +229,10 @@ CREATE INDEX idx_job_offer_salary ON job_offer USING BTREE (salary);
 CREATE INDEX idx_job_offer_schedule ON job_offer USING BTREE (schedule);
 CREATE INDEX idx_job_offer_idEmployer ON job_offer USING BTREE (idEmployer);
 CREATE INDEX idx_job_offer_dates ON job_offer USING BTREE (startDate, endDate);
+CREATE INDEX idx_application_idJobSeeker ON application USING BTREE (idJobSeeker);
+CREATE INDEX idx_application_idOffer ON application USING BTREE (idOffer);
 CREATE INDEX idx_application_timestamp ON application USING BTREE ("timestamp");
+CREATE INDEX idx_notification_idUser ON notification USING BTREE (id);
 
 
 CREATE INDEX idx_fts_job_offer_weighted ON job_offer USING GIN (
