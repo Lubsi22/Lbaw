@@ -17,6 +17,24 @@ DROP TABLE IF EXISTS job_seeker CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS "admin" CASCADE;
 
+DROP INDEX IF EXISTS idx_users_email;
+DROP INDEX IF EXISTS idx_users_location;
+DROP INDEX IF EXISTS idx_job_offer_salary;
+DROP INDEX IF EXISTS idx_job_offer_schedule;
+DROP INDEX IF EXISTS idx_job_offer_idEmployer;
+DROP INDEX IF EXISTS idx_job_offer_dates;
+DROP INDEX IF EXISTS idx_application_timestamp;
+
+DROP INDEX IF EXISTS idx_fts_job_offer;
+DROP INDEX IF EXISTS idx_fts_job_seeker;
+DROP INDEX IF EXISTS idx_fts_job_offer_weighted;
+DROP INDEX IF EXISTS idx_fts_job_seeker_weighted;
+
+DROP FUNCTION IF EXISTS job_offer_tsvector(TEXT, TEXT, TEXT, TEXT, TEXT[]);
+DROP FUNCTION IF EXISTS job_seeker_tsvector(TEXT, TEXT, TEXT, TEXT, TEXT[], TEXT[]);
+DROP FUNCTION IF EXISTS job_offer_weighted_tsvector(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT[], TEXT[]);
+DROP FUNCTION IF EXISTS job_seeker_weighted_tsvector(TEXT, TEXT, TEXT, TEXT, TEXT[], TEXT[], TEXT[]);
+
 
 ---------- Types ----------
 
@@ -109,7 +127,7 @@ CREATE TABLE application (
     briefDescription TEXT NOT NULL,
     cvImagePath TEXT NOT NULL,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-    "status" status_types NOT NULL DEFAULT 'Sent',
+    "status" status_types NOT NULL,
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE SET NULL,         
     idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE, 
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    
@@ -118,7 +136,7 @@ CREATE TABLE application (
 --* Scheduled interviews
 CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "date" DATE NOT NULL CHECK ("date" >= CURRENT_DATE),
+    "date" DATE NOT NULL,
     locationURL TEXT NOT NULL,
     idApplication INTEGER REFERENCES application(idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
@@ -154,40 +172,50 @@ CREATE TABLE notification (
 ----------  FTS HELPER FUNCTIONS  ----------
 
 
-CREATE OR REPLACE FUNCTION job_offer_tsvector(
+CREATE OR REPLACE FUNCTION job_offer_weighted_tsvector(
     title TEXT, 
+    tag TEXT,
     details TEXT, 
     description TEXT, 
     companyContext TEXT, 
-    listOfRequirements TEXT[]
+    listOfRequirements TEXT[],
+    listOfContacts TEXT[] 
 )
 RETURNS tsvector AS $$
 BEGIN
-    RETURN to_tsvector('english', coalesce(title, '') || ' ' ||
-                                coalesce(details, '') || ' ' ||
-                                coalesce(description, '') || ' ' ||
-                                coalesce(companyContext, '') || ' ' ||
-                                array_to_string(listOfRequirements, ' ', ''));
+    RETURN (
+        setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
+        setweight(to_tsvector('english', coalesce(tag, '')), 'B') ||
+        setweight(to_tsvector('english', array_to_string(listOfRequirements, ' ', '')), 'B') ||
+        setweight(to_tsvector('english', coalesce(description, '')), 'C') ||
+        setweight(to_tsvector('english', coalesce(details, '')), 'D') ||
+        setweight(to_tsvector('english', coalesce(companyContext, '')), 'D') ||
+        setweight(to_tsvector('english', array_to_string(listOfContacts, ' ', '')), 'D') -- Corrigido: Agora inclui os contactos
+    );
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
 
 
-CREATE OR REPLACE FUNCTION job_seeker_tsvector(
+CREATE OR REPLACE FUNCTION job_seeker_weighted_tsvector(
     aboutMe TEXT,
     resume TEXT,
     experience TEXT,
     education TEXT,
     certifications TEXT[],
-    languages TEXT[]
+    languages TEXT[],
+    personalLinks TEXT[] 
 )
 RETURNS tsvector AS $$
 BEGIN
-    RETURN to_tsvector('english', coalesce(aboutMe, '') || ' ' ||
-                                coalesce(resume, '') || ' ' ||
-                                coalesce(experience, '') || ' ' ||
-                                coalesce(education, '') || ' ' ||
-                                array_to_string(certifications, ' ', '') || ' ' ||
-                                array_to_string(languages, ' ', ''));
+    RETURN (
+        setweight(to_tsvector('english', coalesce(experience, '')), 'A') ||
+        setweight(to_tsvector('english', coalesce(education, '')), 'B') ||
+        setweight(to_tsvector('english', array_to_string(certifications, ' ', '')), 'B') ||
+        setweight(to_tsvector('english', coalesce(aboutMe, '')), 'C') ||
+        setweight(to_tsvector('english', coalesce(resume, '')), 'D') ||
+        setweight(to_tsvector('english', array_to_string(languages, ' ', '')), 'D') ||
+        setweight(to_tsvector('english', array_to_string(personalLinks, ' ', '')), 'D')
+    );
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
 
@@ -203,14 +231,13 @@ CREATE INDEX idx_job_offer_dates ON job_offer USING BTREE (startDate, endDate);
 CREATE INDEX idx_application_timestamp ON application USING BTREE ("timestamp");
 
 
-CREATE INDEX idx_fts_job_offer ON job_offer USING GIN (
-    job_offer_tsvector(title, details, description, companyContext, listOfRequirements)
+CREATE INDEX idx_fts_job_offer_weighted ON job_offer USING GIN (
+    job_offer_weighted_tsvector(title, tag, details, description, companyContext, listOfRequirements, listOfContacts)
 );
 
-CREATE INDEX idx_fts_job_seeker ON job_seeker USING GIN (
-    job_seeker_tsvector(aboutMe, resume, experience, education, certifications, languages)
+CREATE INDEX idx_fts_job_seeker_weighted ON job_seeker USING GIN (
+    job_seeker_weighted_tsvector(aboutMe, resume, experience, education, certifications, languages, personalLinks)
 );
-
 
 
 ---------- Views ----------
@@ -240,7 +267,7 @@ WHERE
 
 ----------- Triggers -----------
 
---* TR01: Anonymize User Data on Deletion 
+--* TR01: Anonymize User Data on Deletion (Soft Delete)
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
