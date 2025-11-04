@@ -17,7 +17,6 @@ DROP TABLE IF EXISTS job_seeker CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS "admin" CASCADE;
 
-DROP INDEX IF EXISTS idx_users_email;
 DROP INDEX IF EXISTS idx_users_location;
 DROP INDEX IF EXISTS idx_job_offer_salary;
 DROP INDEX IF EXISTS idx_job_offer_schedule;
@@ -222,7 +221,6 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 
 ----------  INDEXES  ----------
 
-CREATE INDEX idx_users_email ON users USING BTREE (email);
 CREATE INDEX idx_users_location ON users USING BTREE (location);
 CREATE INDEX idx_job_offer_salary ON job_offer USING BTREE (salary);
 CREATE INDEX idx_job_offer_schedule ON job_offer USING BTREE (schedule);
