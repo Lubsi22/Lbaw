@@ -1,0 +1,25 @@
+openapi: 3.0.0
+
+info:
+  version: '1.0'
+  title: 'LBAW Job Board Web API'
+  description: 'Web Resources Specification (A7) for Job Board'
+
+servers:
+- url: http://lbaw.fe.up.pt
+  description: Production server
+
+externalDocs:
+  description: Find more info here.
+  url: https://web.fe.up.pt/~ssn/wiki/teach/lbaw/medialib/a07
+
+tags:
+  - name: 'M01: Authentication and Individual Profile'
+  - name: 'M02: Job Listings and Search'
+  - name: 'M03: Job Seeker Actions'
+  - name: 'M04: Employer Actions'
+  - name: 'M05: Messages and Notifications'
+  - name: 'M06: User Administration'
+  - name: 'M07: Static pages'
+
+paths:
