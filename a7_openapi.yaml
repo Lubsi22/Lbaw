@@ -23,16 +23,6 @@ tags:
   - name: 'M07: Static pages'
 
 paths:
-  /Homepage:
-    get:
-      operationId:  R201
-      summary: 'R201: Homepage Job Listings'
-      description: 'Retrieve Job Listings from DB. Access: PUB'
-      tags:
-        - 'M02: Job Listings and Search'
-      responses:
-        '200':
-          description: 'Ok - Show Homepage UI'
   
   /Login:
     get:
@@ -169,7 +159,49 @@ paths:
           description: 'Ok - Show User Profile UI'
 
 
+  /Homepage:
+    get:
+      operationId:  R201
+      summary: 'R201: Homepage Job Listings'
+      description: 'Retrieve Job Listings from DB. Access: PUB'
+      tags:
+        - 'M02: Job Listings and Search'
+      responses:
+        '200':
+          description: 'Ok - Show Homepage UI'
+  
+  /Jobs:
+    get:
+      operationId: R202
+      summary: 'R202: Filter Job list'
+      description: 'Search Job by name or filter by condition (e.g Location, salary...). Access: PUB'
+      tags:
+        - 'M02: Job Listings and Search'
+      parameters:
+        - in: query
+          name: query
+          description: 'String to use for full-text Search'
+          schema:
+            type: string
+          required: false
 
+        - in: query
+          name: Location
+          description: 'Location of the Job'
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: salary
+          description: 'Integer corresponding to the minimum salary'
+          schema:
+            type: integer
+            minimum: 0
+          required: false
+      responses:
+        '200':
+          description: 'Ok - Show Jobs that fit the filters.'
 
   
       
