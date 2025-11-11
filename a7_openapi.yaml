@@ -23,3 +23,153 @@ tags:
   - name: 'M07: Static pages'
 
 paths:
+  /Homepage:
+    get:
+      operationId:  R201
+      summary: 'R201: Homepage Job Listings'
+      description: 'Retrieve Job Listings from DB. Access: PUB'
+      tags:
+        - 'M02: Job Listings and Search'
+      responses:
+        '200':
+          description: 'Ok - Show Homepage UI'
+  
+  /Login:
+    get:
+      operationId:  R101
+      summary: 'R101: Login Form'
+      description: 'Provide Login Form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok - Show Log-In UI'
+    
+    post:
+      operationId:  R102
+      summary: 'R102: Login Action'
+      description: 'Process Login form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile' 
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: 
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect after processing the login credentials.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                  302Success: 
+                    description: 'Successful authentication. Redirect to Homepage.'
+                    value: '/Homepage'
+                  302Error:
+                    description: 'Failed authentication. Redirect to Login form.'
+                    value: '/Login'
+  
+  /Register:
+    get:
+      operationId:  R103
+      summary: 'R103: Register Form'
+      description: 'Provide new user registration form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'       
+      responses:
+        '200':
+          description: 'Ok - Show Resgiter Form UI'
+    post:
+      operationId:  R104
+      summary: 'R104: Register Action'
+      description: 'Process the new User Registration form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'       
+      
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - name
+                - username
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect after processing the new user information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to Homepage.'
+                  value: '/Homepage'
+                302Error:
+                  description: 'Failed authentication. Redirect to login form.'
+                  value: '/Login'
+  
+  /Logout:
+    post:
+      operationId: R105
+      summary: 'R105 - Logout Actions'
+      description: 'Logout the current authenticated user. Access: USR, ADM'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description:  'Redirect after processing logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful logout. Redirect to Homepage.'
+                  value: '/Homepage'
+
+  /Users/{id}:
+    get:
+      operationId: R106
+      summary: 'R106 - View User Profile'
+      description: 'Show the Individual User Profile. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show User Profile UI'
+
+
+
+
+  
+      
