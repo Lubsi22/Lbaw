@@ -388,7 +388,7 @@ paths:
   /Admin/Users/{id}:
     get:
       operationId: R603
-      summary: 'R603: View User Details (Admin)'
+      summary: 'R603: View User Details'
       description: 'View detailed information about a specific user by id. Access: ADM'
       tags:
         - 'M06: User Administration'
