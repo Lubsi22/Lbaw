@@ -342,6 +342,109 @@ paths:
           description: 'Ok - Show Employer Profile UI'
 
   
+  /Notifications:
+    get:
+      operationId: R501
+      summary: 'R501: View Notifications'
+      description: 'Show a list of all notifications for the authenticated user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      responses:
+        '200':
+          description: 'Ok - Show Notifications List UI'
+
+  /Notifications/{id}/Read:
+    post:
+      operationId: R502
+      summary: 'R502: Mark Notification as Read'
+      description: 'Mark a specific notification as read. Access: USR, OWN'
+      tags:
+        - 'M05: Messages and Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'The ID of the notification to mark as read'
+      responses:
+        '302':
+          description: 'Redirect after marking as read.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful. Redirect back to Notifications list.'
+                  value: '/Notifications'
+
+  /Messages:
+    get:
+      operationId: R503
+      summary: 'R503: View Chat Inbox'
+      description: 'Show a list of all chat conversations for the user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      responses:
+        '200':
+          description: 'Ok - Show Chat Inbox UI'
+
+  /Messages/{id}:
+    get:
+      operationId: R504
+      summary: 'R504: View Chat History'
+      description: 'Show the chat history with a specific user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'The ID of the *other user* in the conversation'
+      responses:
+        '200':
+          description: 'Ok - Show Specific Chat UI'
+    
+    post:
+      operationId: R505
+      summary: 'R505: Send Chat Message'
+      description: 'Send a new chat message to a specific user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'The ID of the *receiver user* to send the message to'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: 
+                content: 
+                  type: string
+              required:
+                - content
+      responses:
+        '302':
+          description: 'Redirect after sending the message.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Message sent. Redirect back to the chat.'
+                  value: '/Messages/{id}'
+
+
   /Admin/Dashboard:
     get:
       operationId: R601
