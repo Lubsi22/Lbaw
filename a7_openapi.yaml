@@ -86,7 +86,6 @@ paths:
       description: 'Process the new User Registration form submission. Access: PUB'
       tags:
         - 'M01: Authentication and Individual Profile'       
-      
       requestBody:
         required: true
         content:
@@ -102,11 +101,21 @@ paths:
                   type: string
                 password:
                   type: string
+                phone:
+                  type: string
+                location:
+                  type: string
+                accountType:
+                  type: string
+                  enum: [JS, EMP] 
               required:
                 - name
                 - username
                 - email
                 - password
+                - phone
+                - location
+                - accountType
       responses:
         '302':
           description: 'Redirect after processing the new user information.'
@@ -126,7 +135,7 @@ paths:
     post:
       operationId: R105
       summary: 'R105 - Logout Actions'
-      description: 'Logout the current authenticated user. Access: USR, ADM'
+      description: 'Logout the current authenticated user. Access: USR'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
@@ -192,7 +201,6 @@ paths:
               required:
                 - name
                 - username
-                - password
                 - email
                 - phone
                 - location
@@ -206,7 +214,7 @@ paths:
               examples:
                 302Success:
                   description: 'Successful edit. Redirect to Own Profile.'
-                  value: '/Users/{id}'
+                  value: '/Profile'
                 302Error:
                   description: 'Failed edit. Redirect to Edit Own Profile form.'
                   value: '/Profile/Edit'
@@ -253,23 +261,6 @@ paths:
                   302Error:
                     description: 'Failed request. Redirect to Password Recovery form.'
                     value: '/Password/Recover'
-
-  /Users/{id}:
-    get:
-      operationId: R111
-      summary: 'R111 - View User Profile'
-      description: 'Show the Individual User Profile. Access: USR'
-      tags:
-        - 'M01: Authentication and Individual Profile'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-      responses:
-        '200':
-          description: 'Ok - Show User Profile UI'
 
 
   /Homepage:
@@ -332,6 +323,23 @@ paths:
       responses:
         '200':
           description: 'Ok - Show Job Details UI'
+
+  /Employers/{id}:
+    get:
+      operationId: R204
+      summary: 'R204: View Employer Profile'
+      description: 'View detailed information about a specific employer by id. Access: PUB'
+      tags:
+        - 'M02: Job Listings and Search'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show Employer Profile UI'
 
   
   /Admin/Dashboard:
