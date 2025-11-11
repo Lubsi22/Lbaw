@@ -140,11 +140,124 @@ paths:
                 302Success:
                   description: 'Successful logout. Redirect to Homepage.'
                   value: '/Homepage'
+  /Profile:
+    get:
+      operationId: R106
+      summary: 'R106 - View Own Profile'
+      description: 'Show the Authenticated User Profile. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok - Show Own Profile UI'
+  
+  /Profile/Edit:
+    get:
+      operationId: R107
+      summary: 'R107 - Edit Own Profile Form'
+      description: 'Provide form to edit the Authenticated User Profile. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok - Show Edit Own Profile Form UI'
+    
+    post:
+      operationId: R108
+      summary: 'R108 - Edit Own Profile Action'
+      description: 'Process the Authenticated User Profile edit form submission. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                username:
+                  type: string
+                password:
+                  type: string
+                email:
+                  type: string
+                phone:
+                  type: string
+                picture:
+                  type: string
+                location: 
+                  type: string
+              required:
+                - name
+                - username
+                - password
+                - email
+                - phone
+                - location
+      responses:
+        '302':
+          description: 'Redirect after processing the profile edit.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful edit. Redirect to Own Profile.'
+                  value: '/Users/{id}'
+                302Error:
+                  description: 'Failed edit. Redirect to Edit Own Profile form.'
+                  value: '/Profile/Edit'
+
+  /Password/Recover:
+    get:
+      operationId: R109
+      summary: 'R109 - Password Recovery Form'
+      description: 'Provide Password Recovery form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok - Show Password Recovery Form UI'
+    
+    post:
+      operationId: R110
+      summary: 'R110 - Password Recovery Action'
+      description: 'Process Password Recovery form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required:
+                - email
+      responses:
+        '302':
+          description: 'Redirect after processing the password recovery request.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                  302Success: 
+                    description: 'Successful request. Redirect to Login.'
+                    value: '/Login'
+                  302Error:
+                    description: 'Failed request. Redirect to Password Recovery form.'
+                    value: '/Password/Recover'
 
   /Users/{id}:
     get:
-      operationId: R106
-      summary: 'R106 - View User Profile'
+      operationId: R111
+      summary: 'R111 - View User Profile'
       description: 'Show the Individual User Profile. Access: USR'
       tags:
         - 'M01: Authentication and Individual Profile'
@@ -202,6 +315,180 @@ paths:
       responses:
         '200':
           description: 'Ok - Show Jobs that fit the filters.'
+  
+  /Jobs/{id}:
+    get:
+      operationId: R203
+      summary: 'R203: View Job Details'
+      description: 'View detailed information about a specific job posting. Access: PUB'
+      tags:
+        - 'M02: Job Listings and Search'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show Job Details UI'
 
   
-      
+  /Admin/Dashboard:
+    get:
+      operationId: R601
+      summary: 'R601: Admin Dashboard'
+      description: 'Show Admin Dashboard. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      responses:
+        '200':
+          description: 'Ok - Show Admin Dashboard UI'
+  
+  /Admin/Users:
+    get:
+      operationId: R602
+      summary: 'R602: View/Search Users List'
+      description: 'View and search users. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      parameters:
+        - in: query
+          name: search
+          description: 'String for searching user by username or email'
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: role
+          description: 'Filter users by role (employer, job seeker)'
+          schema:
+            type: string
+          required: false
+
+        - in: query
+          name: status
+          description: 'Filter users by status (active, blocked, deleted)'
+          schema:
+            type: string
+          required: false
+      responses:
+        '200':
+          description: 'Ok - Show User List UI'
+  
+  /Admin/Users/{id}:
+    get:
+      operationId: R603
+      summary: 'R603: View User Details (Admin)'
+      description: 'View detailed information about a specific user by id. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show User Details UI'
+    
+    delete:
+      operationId: R604
+      summary: 'R604: Delete User'
+      description: 'Delete a specific user account. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect after deleting the user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful deletion. Redirect to Users List.'
+                  value: '/Admin/Users'
+
+  /Admin/Users/{id}/Block:
+    post:
+      operationId: R605
+      summary: 'R605: Block User'
+      description: 'Block a specific user account. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect after blocking the user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful block. Redirect to Users List.'
+                  value: '/Admin/Users'
+
+  /Admin/Users/{id}/Unblock:
+    post:
+      operationId: R606
+      summary: 'R606: Unblock User'
+      description: 'Unblock a specific user account. Access: ADM'
+      tags:
+        - 'M06: User Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect after unblocking the user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful unblock. Redirect to Users List.'
+                  value: '/Admin/Users'
+
+  
+  /About:
+    get:
+      operationId: R701
+      summary: 'R701: About Us Page'
+      description: 'Show About Us page. Access: PUB'
+      tags:
+        - 'M07: Static pages'
+      responses:
+        '200':
+          description: 'Ok - Show About Us Page UI'
+
+  /Contacts:
+    get:
+      operationId: R702
+      summary: 'R702: Contacts Page'
+      description: 'Show Contacts page. Access: PUB'
+      tags:
+        - 'M07: Static pages'
+      responses:
+        '200':
+          description: 'Ok - Show Contacts Page UI'
+
+  
