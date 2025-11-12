@@ -341,6 +341,127 @@ paths:
         '200':
           description: 'Ok - Show Employer Profile UI'
 
+  /Jobs/{id}/Application:
+    post:
+      operationId: R301
+      summary: 'R301 - Apply to Job'
+      description: 'Apply to Job in the page i am in. Access: JS'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Applied to a Job.'
+        '409':
+          description:  'Already Applied to this Job.'
+
+
+  /Job_Seeker/Applications:
+    get:
+      operationId: R302
+      summary: 'R302: View Applications'
+      description: 'View the User own applications. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Applications UI.'
+
+  /Job_Seeker/Applications/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: R303
+      summary: 'R303: View Job Page'
+      description: 'View the Page of this Application. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Job Applied Page.'
+        '404': 
+          description: 'Not Found.'
+        '403':
+          description: 'Forbidden'
+    delete:
+      operationId: R304
+      summary: 'R304: Delete Application'
+      description: 'Delete the user Application to this Job. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Succefully Deleted Application.'
+  
+  /Jobs/{id}/Favorite:
+    post:
+      operationId: R305
+      summary: 'R305 - Save Job'
+      description: 'Save Job to Favorites. Access: JS'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Saved Job to Favorites.'
+        '409':
+          description:  'Already Saved this Job.'
+
+
+  /Job_Seeker/Favorites:
+    get:
+      operationId: R306
+      summary: 'R306: View Favorites'
+      description: 'View all Favorites the user has. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Favorites UI'
+
+  /Job_Seeker/Favorites/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: R307
+      summary: 'R307: View Job Page'
+      description: 'View the Page of this Favorite. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Job Favorite Page.'
+        '404': 
+          description: 'Not Found.'
+        '403':
+          description: 'Forbidden'
+    delete:
+      operationId: R308
+      summary: 'R308: Delete Favorite'
+      description: 'Delete this Favorite Job saved by the User. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Succefully Deleted Favorite Job.'
   
   /Notifications:
     get:
