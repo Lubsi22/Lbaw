@@ -341,6 +341,258 @@ paths:
         '200':
           description: 'Ok - Show Employer Profile UI'
 
+
+  /JobSeeker/Applications:
+    get:
+      operationId: R301
+      summary: 'R301: View My Applications'
+      description: 'View all applications submitted by the authenticated job seeker. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: query
+          name: status
+          description: 'Filter applications by status (Sent, Accepted, Rejected)'
+          schema:
+            type: string
+            enum: [Sent, Accepted, Rejected]
+          required: false
+      responses:
+        '200':
+          description: 'Ok - Show My Applications UI'
+
+  /JobSeeker/Applications/{id}:
+    get:
+      operationId: R302
+      summary: 'R302: View Application Details'
+      description: 'View detailed information about a specific application. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show Application Details UI'
+    
+    delete:
+      operationId: R303
+      summary: 'R303: Withdraw Application'
+      description: 'Withdraw a submitted application. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect after withdrawing the application.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successfully withdrawn. Redirect to My Applications.'
+                  value: '/JobSeeker/Applications'
+
+  /Jobs/{id}/Apply:
+    get:
+      operationId: R304
+      summary: 'R304: Job Application Form'
+      description: 'Provide form to apply for a specific job. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show Job Application Form UI'
+    
+    post:
+      operationId: R305
+      summary: 'R305: Submit Job Application'
+      description: 'Process job application form submission. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                briefDescription:
+                  type: string
+                  description: 'Brief description or cover letter for the application'
+                cvFile:
+                  type: string
+                  format: binary
+                  description: 'CV/Resume file upload'
+              required:
+                - briefDescription
+                - cvFile
+      responses:
+        '302':
+          description: 'Redirect after processing the application.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful application. Redirect to My Applications.'
+                  value: '/JobSeeker/Applications'
+                302Error:
+                  description: 'Failed application. Redirect to Application form.'
+                  value: '/Jobs/{id}/Apply'
+#
+#  /JobSeeker/Favorites:
+#    get:
+#      operationId: R306
+#      summary: 'R306: View Favorited Jobs'
+#      description: 'View all job offers favorited by the authenticated job seeker. Access: JS'
+#      tags:
+#        - 'M03: Job Seeker Actions'
+#      responses:
+#        '200':
+#          description: 'Ok - Show Favorited Jobs UI'
+#
+#  /Jobs/{id}/Favorite:
+#    post:
+#      operationId: R307
+#      summary: 'R307: Toggle Favorite Job'
+#      description: 'Add or remove a job offer from favorites. Access: JS'
+#      tags:
+#        - 'M03: Job Seeker Actions'
+#      parameters:
+#        - in: path
+#          name: id
+#          schema:
+#            type: integer
+#          required: true
+#      responses:
+#        '302':
+#          description: 'Redirect after toggling favorite status.'
+#          headers:
+#            Location:
+#              schema:
+#                type: string
+#              examples:
+#                302Success:
+#                  description: 'Successfully toggled. Redirect to previous page.'
+#                  value: '/Jobs/{id}'
+#
+#  /JobSeeker/Profile/Edit:
+#    get:
+#      operationId: R308
+#      summary: 'R308: Edit Job Seeker Profile Form'
+#      description: 'Provide form to edit job seeker specific profile information. Access: JS'
+#      tags:
+#        - 'M03: Job Seeker Actions'
+#      responses:
+#        '200':
+#          description: 'Ok - Show Edit Job Seeker Profile Form UI'
+#    
+#    post:
+#      operationId: R309
+#      summary: 'R309: Edit Job Seeker Profile Action'
+#      description: 'Process job seeker profile edit form submission. Access: JS'
+#      tags:
+#        - 'M03: Job Seeker Actions'
+#      requestBody:
+#        required: true
+#        content:
+#          multipart/form-data:
+#            schema:
+#              type: object
+#              properties:
+#                aboutMe:
+#                  type: string
+#                birthDate:
+#                  type: string
+#                  format: date
+#                experience:
+#                  type: string
+#                education:
+#                  type: string
+#                certifications:
+#                  type: array
+#                  items:
+#                    type: string
+#                languages:
+#                  type: array
+#                  items:
+#                    type: string
+#                personalLinks:
+#                  type: array
+#                  items:
+#                    type: string
+#                resumeFile:
+#                  type: string
+#                  format: binary
+#                  description: 'Resume file upload'
+#              required:
+#                - birthDate
+#      responses:
+#        '302':
+#          description: 'Redirect after processing the profile edit.'
+#          headers:
+#            Location:
+#              schema:
+#                type: string
+#              examples:
+#                302Success:
+#                  description: 'Successful edit. Redirect to Profile.'
+#                  value: '/Profile'
+#                302Error:
+#                  description: 'Failed edit. Redirect to Edit form.'
+#                  value: '/JobSeeker/Profile/Edit'
+
+  /JobSeeker/Interviews:
+    get:
+      operationId: R310
+      summary: 'R310: View Scheduled Interviews'
+      description: 'View all scheduled interviews for the authenticated job seeker. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Scheduled Interviews UI'
+
+  /JobSeeker/Interviews/{id}:
+    get:
+      operationId: R311
+      summary: 'R311: View Interview Details'
+      description: 'View detailed information about a specific scheduled interview. Access: JS'
+      tags:
+        - 'M03: Job Seeker Actions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok - Show Interview Details UI'
+
   
   /Admin/Dashboard:
     get:
