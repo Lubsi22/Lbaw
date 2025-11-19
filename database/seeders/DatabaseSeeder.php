@@ -17,8 +17,10 @@ class DatabaseSeeder extends Seeder
         $schema = env('DB_SCHEMA');
 
         // Load the raw SQL file
-        $path = base_path('database/thingy-seed.sql');
-        $sql = file_get_contents($path);
+        $dbSqlPath = base_path('database/db.sql');
+        $popSqlPath = base_path('database/population.sql');
+        $dbSql = file_get_contents($dbSqlPath);
+        $popSql = file_get_contents($popSqlPath);
 
         // If DB_SCHEMA is set, expose it to the SQL script
         // (the script reads it via current_setting('app.schema', true))
@@ -27,7 +29,15 @@ class DatabaseSeeder extends Seeder
         }
 
         // Run the SQL script
-        DB::unprepared($sql);
+        DB::transaction(function () use ($dbSql, $popSql) {
+            if ($dbSql !== null && trim($dbSql) !== '') {
+                DB::unprepared($dbSql);
+            }
+
+            if ($popSql !== null && trim($popSql) !== '') {
+                DB::unprepared($popSql);
+            }
+        });
 
         // Show a message in the Artisan console
         $this->command?->info('Database seeded using schema: ' . ($schema ?? 'thingy (default)'));

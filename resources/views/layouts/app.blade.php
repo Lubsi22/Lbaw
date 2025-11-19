@@ -8,7 +8,6 @@
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
         <!-- Styles -->
-        <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
         <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">

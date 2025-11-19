@@ -52,7 +52,7 @@ class LoginController extends Controller
  
         // Authentication failed: return back with an error message.
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+            'password' => 'Credential Wrong.',
+        ])->onlyInput('password');
     }
 }
