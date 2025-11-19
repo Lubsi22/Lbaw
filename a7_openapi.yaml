@@ -462,7 +462,7 @@ paths:
         '204':
           description: 'Succefully Deleted Favorite Job.'
   
-    /Employer/Jobs:
+  /Employer/Jobs:
     get:
       operationId: R401
       summary: 'R401: View Employer Job Listings'
