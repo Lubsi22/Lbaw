@@ -7,11 +7,11 @@
                 @csrf
 
                 <div class="field">
-                    <label for="email">E-mail</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" , placeholder="Username" required
-                        autofocus inputmode="email" autocomplete="email">
-                    @error('email')
-                        <span id="email-error" class="error" role="alert">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="username" value="{{ old('username') }}" , placeholder="Username" required
+                        autofocus inputmode="text" autocomplete="username">
+                    @error('username')
+                        <span id="username-error" class="error" role="alert">
                             {{ $message }}
                         </span>
                     @enderror
