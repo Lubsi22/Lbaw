@@ -341,259 +341,231 @@ paths:
         '200':
           description: 'Ok - Show Employer Profile UI'
 
-
-  /JobSeeker/Applications:
-    get:
+  /Jobs/{id}/Application:
+    post:
       operationId: R301
-      summary: 'R301: View My Applications'
-      description: 'View all applications submitted by the authenticated job seeker. Access: JS'
+      summary: 'R301 - Apply to Job'
+      description: 'Apply to Job in the page i am in. Access: JS'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
       tags:
         - 'M03: Job Seeker Actions'
-      parameters:
-        - in: query
-          name: status
-          description: 'Filter applications by status (Sent, Accepted, Rejected)'
-          schema:
-            type: string
-            enum: [Sent, Accepted, Rejected]
-          required: false
       responses:
-        '200':
-          description: 'Ok - Show My Applications UI'
+        '204':
+          description: 'Applied to a Job.'
+        '409':
+          description:  'Already Applied to this Job.'
 
-  /JobSeeker/Applications/{id}:
+
+  /Job_Seeker/Applications:
     get:
       operationId: R302
-      summary: 'R302: View Application Details'
-      description: 'View detailed information about a specific application. Access: JS'
+      summary: 'R302: View Applications'
+      description: 'View the User own applications. Access: OWN'
       tags:
         - 'M03: Job Seeker Actions'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
       responses:
         '200':
-          description: 'Ok - Show Application Details UI'
-    
-    delete:
+          description: 'Ok - Show Applications UI.'
+
+  /Job_Seeker/Applications/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
       operationId: R303
-      summary: 'R303: Withdraw Application'
-      description: 'Withdraw a submitted application. Access: JS'
+      summary: 'R303: View Job Page'
+      description: 'View the Page of this Application. Access: OWN'
       tags:
         - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Job Applied Page.'
+        '404': 
+          description: 'Not Found.'
+        '403':
+          description: 'Forbidden'
+    delete:
+      operationId: R304
+      summary: 'R304: Delete Application'
+      description: 'Delete the user Application to this Job. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Succefully Deleted Application.'
+  
+  /Jobs/{id}/Favorite:
+    post:
+      operationId: R305
+      summary: 'R305 - Save Job'
+      description: 'Save Job to Favorites. Access: JS'
       parameters:
         - in: path
           name: id
           schema:
             type: integer
           required: true
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Saved Job to Favorites.'
+        '409':
+          description:  'Already Saved this Job.'
+
+
+  /Job_Seeker/Favorites:
+    get:
+      operationId: R306
+      summary: 'R306: View Favorites'
+      description: 'View all Favorites the user has. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Favorites UI'
+
+  /Job_Seeker/Favorites/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: R307
+      summary: 'R307: View Job Page'
+      description: 'View the Page of this Favorite. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '200':
+          description: 'Ok - Show Job Favorite Page.'
+        '404': 
+          description: 'Not Found.'
+        '403':
+          description: 'Forbidden'
+    delete:
+      operationId: R308
+      summary: 'R308: Delete Favorite'
+      description: 'Delete this Favorite Job saved by the User. Access: OWN'
+      tags:
+        - 'M03: Job Seeker Actions'
+      responses:
+        '204':
+          description: 'Succefully Deleted Favorite Job.'
+  
+  /Notifications:
+    get:
+      operationId: R501
+      summary: 'R501: View Notifications'
+      description: 'Show a list of all notifications for the authenticated user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      responses:
+        '200':
+          description: 'Ok - Show Notifications List UI'
+
+  /Notifications/{id}/Read:
+    post:
+      operationId: R502
+      summary: 'R502: Mark Notification as Read'
+      description: 'Mark a specific notification as read. Access: USR, OWN'
+      tags:
+        - 'M05: Messages and Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'The ID of the notification to mark as read'
       responses:
         '302':
-          description: 'Redirect after withdrawing the application.'
+          description: 'Redirect after marking as read.'
           headers:
             Location:
               schema:
                 type: string
               examples:
                 302Success:
-                  description: 'Successfully withdrawn. Redirect to My Applications.'
-                  value: '/JobSeeker/Applications'
+                  description: 'Successful. Redirect back to Notifications list.'
+                  value: '/Notifications'
 
-  /Jobs/{id}/Apply:
+  /Messages:
     get:
-      operationId: R304
-      summary: 'R304: Job Application Form'
-      description: 'Provide form to apply for a specific job. Access: JS'
+      operationId: R503
+      summary: 'R503: View Chat Inbox'
+      description: 'Show a list of all chat conversations for the user. Access: USR'
       tags:
-        - 'M03: Job Seeker Actions'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
+        - 'M05: Messages and Notifications'
       responses:
         '200':
-          description: 'Ok - Show Job Application Form UI'
-    
-    post:
-      operationId: R305
-      summary: 'R305: Submit Job Application'
-      description: 'Process job application form submission. Access: JS'
+          description: 'Ok - Show Chat Inbox UI'
+
+  /Messages/{id}:
+    get:
+      operationId: R504
+      summary: 'R504: View Chat History'
+      description: 'Show the chat history with a specific user. Access: USR'
       tags:
-        - 'M03: Job Seeker Actions'
+        - 'M05: Messages and Notifications'
       parameters:
         - in: path
           name: id
           schema:
             type: integer
           required: true
+          description: 'The ID of the *other user* in the conversation'
+      responses:
+        '200':
+          description: 'Ok - Show Specific Chat UI'
+    
+    post:
+      operationId: R505
+      summary: 'R505: Send Chat Message'
+      description: 'Send a new chat message to a specific user. Access: USR'
+      tags:
+        - 'M05: Messages and Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'The ID of the *receiver user* to send the message to'
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/x-www-form-urlencoded:
             schema:
               type: object
-              properties:
-                briefDescription:
+              properties: 
+                content: 
                   type: string
-                  description: 'Brief description or cover letter for the application'
-                cvFile:
-                  type: string
-                  format: binary
-                  description: 'CV/Resume file upload'
               required:
-                - briefDescription
-                - cvFile
+                - content
       responses:
         '302':
-          description: 'Redirect after processing the application.'
+          description: 'Redirect after sending the message.'
           headers:
             Location:
               schema:
                 type: string
               examples:
                 302Success:
-                  description: 'Successful application. Redirect to My Applications.'
-                  value: '/JobSeeker/Applications'
-                302Error:
-                  description: 'Failed application. Redirect to Application form.'
-                  value: '/Jobs/{id}/Apply'
-#
-#  /JobSeeker/Favorites:
-#    get:
-#      operationId: R306
-#      summary: 'R306: View Favorited Jobs'
-#      description: 'View all job offers favorited by the authenticated job seeker. Access: JS'
-#      tags:
-#        - 'M03: Job Seeker Actions'
-#      responses:
-#        '200':
-#          description: 'Ok - Show Favorited Jobs UI'
-#
-#  /Jobs/{id}/Favorite:
-#    post:
-#      operationId: R307
-#      summary: 'R307: Toggle Favorite Job'
-#      description: 'Add or remove a job offer from favorites. Access: JS'
-#      tags:
-#        - 'M03: Job Seeker Actions'
-#      parameters:
-#        - in: path
-#          name: id
-#          schema:
-#            type: integer
-#          required: true
-#      responses:
-#        '302':
-#          description: 'Redirect after toggling favorite status.'
-#          headers:
-#            Location:
-#              schema:
-#                type: string
-#              examples:
-#                302Success:
-#                  description: 'Successfully toggled. Redirect to previous page.'
-#                  value: '/Jobs/{id}'
-#
-#  /JobSeeker/Profile/Edit:
-#    get:
-#      operationId: R308
-#      summary: 'R308: Edit Job Seeker Profile Form'
-#      description: 'Provide form to edit job seeker specific profile information. Access: JS'
-#      tags:
-#        - 'M03: Job Seeker Actions'
-#      responses:
-#        '200':
-#          description: 'Ok - Show Edit Job Seeker Profile Form UI'
-#    
-#    post:
-#      operationId: R309
-#      summary: 'R309: Edit Job Seeker Profile Action'
-#      description: 'Process job seeker profile edit form submission. Access: JS'
-#      tags:
-#        - 'M03: Job Seeker Actions'
-#      requestBody:
-#        required: true
-#        content:
-#          multipart/form-data:
-#            schema:
-#              type: object
-#              properties:
-#                aboutMe:
-#                  type: string
-#                birthDate:
-#                  type: string
-#                  format: date
-#                experience:
-#                  type: string
-#                education:
-#                  type: string
-#                certifications:
-#                  type: array
-#                  items:
-#                    type: string
-#                languages:
-#                  type: array
-#                  items:
-#                    type: string
-#                personalLinks:
-#                  type: array
-#                  items:
-#                    type: string
-#                resumeFile:
-#                  type: string
-#                  format: binary
-#                  description: 'Resume file upload'
-#              required:
-#                - birthDate
-#      responses:
-#        '302':
-#          description: 'Redirect after processing the profile edit.'
-#          headers:
-#            Location:
-#              schema:
-#                type: string
-#              examples:
-#                302Success:
-#                  description: 'Successful edit. Redirect to Profile.'
-#                  value: '/Profile'
-#                302Error:
-#                  description: 'Failed edit. Redirect to Edit form.'
-#                  value: '/JobSeeker/Profile/Edit'
+                  description: 'Message sent. Redirect back to the chat.'
+                  value: '/Messages/{id}'
 
-  /JobSeeker/Interviews:
-    get:
-      operationId: R310
-      summary: 'R310: View Scheduled Interviews'
-      description: 'View all scheduled interviews for the authenticated job seeker. Access: JS'
-      tags:
-        - 'M03: Job Seeker Actions'
-      responses:
-        '200':
-          description: 'Ok - Show Scheduled Interviews UI'
 
-  /JobSeeker/Interviews/{id}:
-    get:
-      operationId: R311
-      summary: 'R311: View Interview Details'
-      description: 'View detailed information about a specific scheduled interview. Access: JS'
-      tags:
-        - 'M03: Job Seeker Actions'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-      responses:
-        '200':
-          description: 'Ok - Show Interview Details UI'
-
-  
   /Admin/Dashboard:
     get:
       operationId: R601
