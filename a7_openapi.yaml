@@ -149,6 +149,9 @@ paths:
                 302Success:
                   description: 'Successful logout. Redirect to Homepage.'
                   value: '/Homepage'
+                302Error: 
+                  description: 'Failed logout. Redirect to current page.'
+                  value: '/{current_page}'
   /Profile:
     get:
       operationId: R106
@@ -355,10 +358,19 @@ paths:
       tags:
         - 'M03: Job Seeker Actions'
       responses:
-        '204':
-          description: 'Applied to a Job.'
-        '409':
-          description:  'Already Applied to this Job.'
+        '302':
+          description: 'Redirect after applying.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Success. Redirect to My Applications.'
+                  value: '/Job_Seeker/Applications'
+                302Error:
+                  description: 'Failed/Already applied. Redirect back to Job.'
+                  value: '/Jobs/{id}'
 
 
   /Job_Seeker/Applications:
@@ -399,8 +411,19 @@ paths:
       tags:
         - 'M03: Job Seeker Actions'
       responses:
-        '204':
-          description: 'Succefully Deleted Application.'
+        '302':
+          description: 'Redirect after deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful deletion. Redirect to Applications.'
+                  value: '/Job_Seeker/Applications'
+                302Error:
+                  description: 'Failed deletion. Redirect to Application Page.'
+                  value: '/Job_Seeker/Applications/{id}'
   
   /Jobs/{id}/Favorite:
     post:
@@ -416,10 +439,19 @@ paths:
       tags:
         - 'M03: Job Seeker Actions'
       responses:
-        '204':
-          description: 'Saved Job to Favorites.'
-        '409':
-          description:  'Already Saved this Job.'
+        '302':
+          description: 'Redirect after saving.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Success. Redirect to Favorites.'
+                  value: '/Job_Seeker/Favorites'
+                302Error:
+                  description: 'Failed. Redirect back to Job.'
+                  value: '/Jobs/{id}'
 
   /Job_Seeker/Favorites:
     get:
@@ -459,9 +491,20 @@ paths:
       tags:
         - 'M03: Job Seeker Actions'
       responses:
-        '204':
-          description: 'Succefully Deleted Favorite Job.'
-  
+        '302':
+          description: 'Redirect after deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Success. Redirect to Favorites.'
+                  value: '/Job_Seeker/Favorites'
+                302Error:
+                  description: 'Failed. Redirect to Favorite Page.'
+                  value: '/Job_Seeker/Favorites/{id}'
+
   /Employer/Jobs:
     get:
       operationId: R401
@@ -605,6 +648,9 @@ paths:
                 302Success:
                   description: 'Successful deletion. Redirect to Employer Job Listings.'
                   value: '/Employer/Jobs'
+                302Error: 
+                  description: 'Deletion failed. Redirect back to Job Details.'
+                  value: '/Employer/Jobs/{id}'
 
   /Employer/Jobs/{id}/Applications:
     get:
@@ -664,6 +710,9 @@ paths:
                 302Success:
                   description: 'Successful acceptance. Redirect to job applications.'
                   value: '/Employer/Jobs/{jobId}/Applications'
+                302Error: 
+                  description: 'Rejection failed. Redirect to Application Details.'
+                  value: '/Employer/Applications/{id}'
 
   /Employer/Applications/{id}/Reject:
     post:
@@ -770,6 +819,9 @@ paths:
                 302Success:
                   description: 'Successful. Redirect back to Notifications list.'
                   value: '/Notifications'
+                302Error:
+                  description: 'Failed. Redirect back to Notifications list.'
+                  value: '/Notifications'
 
   /Messages:
     get:
@@ -834,6 +886,9 @@ paths:
               examples:
                 302Success:
                   description: 'Message sent. Redirect back to the chat.'
+                  value: '/Messages/{id}'
+                302Error: 
+                  description: 'Failed to send. Redirect back to the chat.'
                   value: '/Messages/{id}'
 
 
@@ -920,6 +975,9 @@ paths:
                 302Success:
                   description: 'Successful deletion. Redirect to Users List.'
                   value: '/Admin/Users'
+                302Error: 
+                  description: 'Deletion failed. Redirect to User Details.'
+                  value: '/Admin/Users/{id}'
 
   /Admin/Users/{id}/Block:
     post:
@@ -945,6 +1003,9 @@ paths:
                 302Success:
                   description: 'Successful block. Redirect to Users List.'
                   value: '/Admin/Users'
+                302Error: 
+                  description: 'Block failed. Redirect to User Details.'
+                  value: '/Admin/Users/{id}'
 
   /Admin/Users/{id}/Unblock:
     post:
@@ -970,6 +1031,9 @@ paths:
                 302Success:
                   description: 'Successful unblock. Redirect to Users List.'
                   value: '/Admin/Users'
+                302Error: 
+                  description: 'Unblock failed. Redirect to User Details.'
+                  value: '/Admin/Users/{id}'
 
   
   /About:
