@@ -38,10 +38,8 @@ blockquote *:last-child {
 }
 
 .button,
-button,
 input[type='button'],
-input[type='reset'],
-input[type='submit'] {
+input[type='reset'] {
   background-color: #9b4dca;
   border: 0.1rem solid #9b4dca;
   border-radius: .4rem;
@@ -66,9 +64,7 @@ button:hover,
 input[type='button']:focus,
 input[type='button']:hover,
 input[type='reset']:focus,
-input[type='reset']:hover,
-input[type='submit']:focus,
-input[type='submit']:hover {
+input[type='reset']:hover {
   background-color: #606c76;
   border-color: #606c76;
   color: #fff;
@@ -90,9 +86,7 @@ button[disabled]:hover,
 input[type='button'][disabled]:focus,
 input[type='button'][disabled]:hover,
 input[type='reset'][disabled]:focus,
-input[type='reset'][disabled]:hover,
-input[type='submit'][disabled]:focus,
-input[type='submit'][disabled]:hover {
+input[type='reset'][disabled]:hover{
   background-color: #9b4dca;
   border-color: #9b4dca;
 }
@@ -100,8 +94,7 @@ input[type='submit'][disabled]:hover {
 .button.button-outline,
 button.button-outline,
 input[type='button'].button-outline,
-input[type='reset'].button-outline,
-input[type='submit'].button-outline {
+input[type='reset'].button-outline {
   background-color: transparent;
   color: #9b4dca;
 }
@@ -112,9 +105,7 @@ button.button-outline:hover,
 input[type='button'].button-outline:focus,
 input[type='button'].button-outline:hover,
 input[type='reset'].button-outline:focus,
-input[type='reset'].button-outline:hover,
-input[type='submit'].button-outline:focus,
-input[type='submit'].button-outline:hover {
+input[type='reset'].button-outline:hover{
   background-color: transparent;
   border-color: #606c76;
   color: #606c76;
@@ -126,9 +117,7 @@ button.button-outline[disabled]:hover,
 input[type='button'].button-outline[disabled]:focus,
 input[type='button'].button-outline[disabled]:hover,
 input[type='reset'].button-outline[disabled]:focus,
-input[type='reset'].button-outline[disabled]:hover,
-input[type='submit'].button-outline[disabled]:focus,
-input[type='submit'].button-outline[disabled]:hover {
+input[type='reset'].button-outline[disabled]:hover{
   border-color: inherit;
   color: #9b4dca;
 }
@@ -149,9 +138,7 @@ button.button-clear:hover,
 input[type='button'].button-clear:focus,
 input[type='button'].button-clear:hover,
 input[type='reset'].button-clear:focus,
-input[type='reset'].button-clear:hover,
-input[type='submit'].button-clear:focus,
-input[type='submit'].button-clear:hover {
+input[type='reset'].button-clear:hover{
   background-color: transparent;
   border-color: transparent;
   color: #606c76;
@@ -163,9 +150,7 @@ button.button-clear[disabled]:hover,
 input[type='button'].button-clear[disabled]:focus,
 input[type='button'].button-clear[disabled]:hover,
 input[type='reset'].button-clear[disabled]:focus,
-input[type='reset'].button-clear[disabled]:hover,
-input[type='submit'].button-clear[disabled]:focus,
-input[type='submit'].button-clear[disabled]:hover {
+input[type='reset'].button-clear[disabled]:hover{
   color: #9b4dca;
 }
 
@@ -201,10 +186,8 @@ input[type='color'],
 input[type='date'],
 input[type='datetime'],
 input[type='datetime-local'],
-input[type='email'],
 input[type='month'],
 input[type='number'],
-input[type='password'],
 input[type='search'],
 input[type='tel'],
 input[type='text'],

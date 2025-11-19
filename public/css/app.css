@@ -1,25 +1,21 @@
+html, body {
+    height: 100%;
+}
+
 body {
     background-color: #ffffff;
-    color: #9b4dca;
-  }
-  main > header {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    background-color: #d2afe7;
-    padding: 1em;
-    margin: 1em;
-  }
-  main > header h1 {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     margin: 0;
   }
-  main > header a.button {
-    margin: 1em;
-    justify-self: center;
+  main {
+    display: flex;
+    flex-direction: column;
+    flex:1;
   }
-  main > header span {
-    margin: 1em;
-    justify-self: center;
+  #content{
+    flex:1;
   }
   #cards {
     display: grid;
@@ -79,6 +75,7 @@ body {
     background-color: white;
     margin: 0;
   }
+
   #content label {
     font-weight: normal;
   }
@@ -140,23 +137,5 @@ body {
    * Override milligram colors
    * Some styles might be missing
    **/
-  button {
-    background-color: #9b4dca;
-    border-color: #9b4dca;
-  }
-  a.button {
-    background-color: #9b4dca;
-    border-color: #9b4dca;
-  }
-  a.button.button-outline {
-    color: #9b4dca;
-  }
-  a {
-    color: #9b4dca;
-  }
-  input[type=text]:focus,
-  input[type=email]:focus,
-  input[type=password]:focus {
-    border-color: #9b4dca;
-  }
+  
   

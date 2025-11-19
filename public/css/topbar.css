@@ -1,0 +1,77 @@
+main > header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    padding: 5px;
+    margin: 5px;
+  }
+ 
+.topbar {
+    background-color: white;
+}
+
+.topbar .logo a {
+    font-size: 36px;
+    font-weight: 600;
+    color: #255D8E;
+    text-decoration: none;
+}
+
+.topbar .menu {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.topbar .menu a {
+    font-size: 20px;
+    color: #222;
+    text-decoration: none;
+}
+
+.topbar .menu .messages {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+.topbar .menu .notifications {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+}
+
+.profile .arrow {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    background: none;
+    padding: 0;
+    margin: 0;
+}
+
+.siteLicence {
+    height: 40px;
+    background-color: #859BAE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    
+}
+
+.siteLicence p {
+    color: white;
+    margin: 0;
+}

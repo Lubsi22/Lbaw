@@ -1,50 +1,45 @@
 @extends('layouts.app')
 
 @section('content')
-<form method="POST" action="{{ route('login') }}">
-    @csrf
+    <div class="authPage">
+        <div class="auth-form">
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
 
-    <label for="email">E-mail</label>
-    <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
-        required
-        autofocus
-        inputmode="email"
-        autocomplete="email"
-    >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="username" value="{{ old('username') }}" , placeholder="Username" required
+                        autofocus inputmode="text" autocomplete="username">
+                    @error('username')
+                        <span id="username-error" class="error" role="alert">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
 
-    <label for="password" >Password</label>
-    <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autocomplete="current-password"
-    >
-    @error('password')
-        <span id="password-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" , placeholder="Password" required
+                        autocomplete="current-password">
+                    @error('password')
+                        <span id="password-error" class="error" role="alert">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
 
-    <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-        Remember me
-    </label>
+                <button class="buttons" type="submit">Login</button>
 
-    <button type="submit">Login</button>
-    <a class="button button-outline" href="{{ route('register') }}">Register</a>
+                <div class="divider">
+                    <span>or</span>
+                </div>
 
-    @if (session('status'))
-        <p class="success" role="status">{{ session('status') }}</p>
-    @endif
-</form>
+                <a class="buttons" href="{{ route('register') }}">Sign-Up</a>
+
+                @if (session('status'))
+                    <p class="success" role="status">{{ session('status') }}</p>
+                @endif
+            </form>
+        </div>
+    </div>
 @endsection

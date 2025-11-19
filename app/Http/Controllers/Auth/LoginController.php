@@ -37,7 +37,7 @@ class LoginController extends Controller
     {
         // Validate the request data.
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string', 'max: 255'],
             'password' => ['required'],
         ]);
  
@@ -52,7 +52,7 @@ class LoginController extends Controller
  
         // Authentication failed: return back with an error message.
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+            'password' => 'Credential Wrong.',
+        ])->onlyInput('password');
     }
 }
