@@ -43,6 +43,7 @@ Route::controller(LogoutController::class)->group(function () {
 });
 
 Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
+    Route::get('/register', 'showRoleSelectionForm')->name('register');
+    Route::get('/register/form', 'showRegistrationForm')->name('register.form');
     Route::post('/register', 'register');
 });

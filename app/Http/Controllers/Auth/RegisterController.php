@@ -11,52 +11,75 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 use App\Models\User;
+use App\Models\Job_Seeker;
+use App\Models\Employer;
 
-class RegisterController extends Controller
-{
+class RegisterController extends Controller {
     /**
-     * Show the user registration form.
+     * Show the initial user role selection form
      */
-    public function showRegistrationForm(): View
-    {
-        // Render the registration view.
-        return view('auth.register');
+    public function showRoleSelectionForm(): View {
+        return view('auth.role-select');
     }
 
     /**
-     * Handle a new user registration request.
-     *
-     * This method:
-     * - Validates the registration input data.
-     * - Creates a new user with a hashed password.
-     * - Logs the user in automatically after registration.
-     * - Regenerates the session to prevent fixation attacks.
-     * - Redirects the user to the cards page with a success message.
+     * Show the user registration form for the selected role
      */
-    public function register(Request $request)
-    {
-        // Validate registration input.
+    public function showRegistrationForm(Request $request): View {
+        // Validate the role passed from the selection step
+        $validated = $request->validate([
+            'role' => 'required|in:seeker,employer',
+        ]);
+
+        $role = $validated['role'];
+
+        // Render the registration view, passing the selected role
+        return view('auth.register', compact('role'));
+    }
+
+    public function register(Request $request) {
+
+        // Registration inputs
         $request->validate([
-            'name' => 'required|string|max:250',
+            'role' => 'required|in:seeker,employer',
+            'name' => 'required_if:role,seeker|string|max:250',
+            'company_name' => 'required_if:role,employer|string|max:250',
+            'username' => 'required|string|max:150|unique:users',
             'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            'password' => 'required|min:8|max:255|confirmed',
         ]);
 
-        // Create the new user.
-        User::create([
-            'name' => $request->name,
+        // Use company_name as the stored user.name for employers, otherwise use personal name
+        $storedName = $request->role === 'employer' ? $request->company_name : $request->name;
+
+        // Create new user and set userType from the selected role
+        $user = User::create([
+            'name' => $storedName,
+            'username' => $request->username,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
+            'userType' => $request->role,
         ]);
 
-        // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        // Create minimal role-specific related record (Job_Seeker or Employer)
+        if ($request->role === 'seeker') {
+            Job_Seeker::create([
+                'idJobSeeker' => $user->id,
+            ]);
+        } else {
+            Employer::create([
+                'idEmployer' => $user->id,
+                'tag' => $request->company_name ?: null,
+            ]);
+        }
 
-        // Regenerate session for security (protection against session fixation).
+        // Log the user in directly
+        Auth::login($user);
+
+        // Regenerate session for security (protection against session fixation)
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
+        // Redirect to cards page with a success message
         return redirect()->route('cards.index')
             ->withSuccess('You have successfully registered & logged in!');
     }
