@@ -12,6 +12,9 @@ use App\Http\Controllers\Auth\LogoutController;
 // Home
 Route::redirect('/', '/login');
 
+// Static pages
+Route::view('/about', 'pages.about')->name('about');
+
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');

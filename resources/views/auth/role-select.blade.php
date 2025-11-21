@@ -1,28 +1,38 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="roleSelectionPage" id="rs-page">
+    <h2>Choose Your Role</h2>
+    <p>Please select the account type you wish to create</p>
 
-<h2>Choose Your Role</h2>
-<p>Please select the account type you wish to create.</p>
+    <form method="GET" action="{{ route('register.form') }}">
+      @csrf
 
-<form method="GET" action="{{ route('register.form') }}">
-  @csrf
+      <div class="role-selection">
 
-  <div class="role-selection">
-    <input type="radio" id="role-seeker" name="role" value="seeker"
-      {{ old('role', 'seeker') == 'seeker' ? 'checked' : '' }}>
-    <label for="role-seeker">Job Seeker</label>
+        {{-- Job Seeker Radio Group --}}
+        <input type="radio" id="role-seeker" name="role" value="seeker"
+          {{ $currentRole === 'seeker' ? 'checked' : '' }}>
+        <label for="role-seeker">
+          Job Seeker
+        </label>
 
-    <input type="radio" id="role-employer" name="role" value="employer"
-      {{ old('role') == 'employer' ? 'checked' : '' }}>
-    <label for="role-employer">Employer</label>
-    @error('role')
-    <span class="error" role="alert">{{ $message }}</span>
-    @enderror
-  </div>
+        {{-- Employer Radio Group --}}
+        <input type="radio" id="role-employer" name="role" value="employer"
+          {{ $currentRole === 'employer' ? 'checked' : '' }}>
+        <label for="role-employer">
+          Employer
+        </label>
 
-  <a class="button button-outline" href="{{ route('login') }}">Back</a>
-  <button type="submit">Next</button>
-</form>
+        @error('role')
+        <span class="error" role="alert">{{ $message }}</span>
+        @enderror
+      </div>
 
+      <div class="form-navigation" id="rs-options">
+        <a class="button button--outline" href="{{ route('login') }}">Go Back</a>
+        <button class="button" type="submit">Next</button>
+      </div>
+    </form>
+</div>
 @endsection

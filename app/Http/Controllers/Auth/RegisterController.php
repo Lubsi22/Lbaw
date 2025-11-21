@@ -19,7 +19,8 @@ class RegisterController extends Controller {
      * Show the initial user role selection form
      */
     public function showRoleSelectionForm(): View {
-        return view('auth.role-select');
+        $currentRole = session('user_role', 'seeker');
+        return view('auth.role-select', compact('currentRole'));
     }
 
     /**
@@ -32,6 +33,8 @@ class RegisterController extends Controller {
         ]);
 
         $role = $validated['role'];
+
+        session(['user_role' => $role]);
 
         // Render the registration view, passing the selected role
         return view('auth.register', compact('role'));
