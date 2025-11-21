@@ -4,6 +4,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,18 @@ class ProfileController extends Controller{
     public function show(){
 
         $user = Auth::user();
+
+        if($user -> usertype == 'Job Seeker'){
+            return $this->showJobSeeker($user);
+        }
+
+        if($user -> usertype == 'Employer'){
+            return $this->showEmployer($user);
+        }
+    }
+
+
+    private function showJobSeeker(User $user){
 
         $profileP = $user -> profilepicturepath;
 
@@ -36,7 +49,7 @@ class ProfileController extends Controller{
         }
 
 
-        return view('pages.profile', [
+        return view('profile.job_seeker', [
             'user' => $user,
             'profileP' => $profileP,
             'jobSeeker' => $jobSeeker,
@@ -51,5 +64,20 @@ class ProfileController extends Controller{
 
     }
 
+    private function showEmployer(User $user)
+    {   
+        $profileP = $user -> profilepicturepath;
+
+        $employer = $user->employer;
+
+        $job_offers = $employer->jobOffers;
+
+        return view('profile.employer', [
+            'user' => $user,
+            'employer' => $employer,
+            'profileP' => $profileP,
+            'job_offers' => $job_offers,
+        ]);
+    }
 
 }

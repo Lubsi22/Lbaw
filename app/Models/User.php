@@ -76,7 +76,7 @@ class User extends Authenticatable
 
     public function employer(): HasOne
     {
-        return $this->hasOne(Employer::class, 'idEmployer', 'id');
+        return $this->hasOne(Employer::class, 'idemployer', 'id');
     }
 
 

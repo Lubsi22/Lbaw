@@ -2,7 +2,7 @@
 
 @push('styles')
 
-<link rel="stylesheet" href="{{ asset('css/profile.css') }}">
+<link rel="stylesheet" href="{{ asset('css/profileJS.css') }}">
 
 @endpush
 

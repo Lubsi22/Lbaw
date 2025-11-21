@@ -1,0 +1,228 @@
+*,
+*:after,
+*:before {
+  box-sizing: inherit;
+}
+
+html {
+  box-sizing: border-box;
+  font-size: 80%;
+}
+
+.profilePage {
+    padding-left: 20px;
+    margin: 0;
+    font-family: 'Roboto', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+    color: #222222;
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-header h1 {
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 2.4rem;
+}
+
+.profile-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+    flex: 1;
+    overflow: hidden;
+}
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    padding-right: 1rem;
+}
+
+.profile-card {
+    background: white;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: white;
+    margin-bottom: 0;
+    
+}
+
+.profile-text-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.name {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+    color: #222222;
+}
+
+.username {
+    margin-top: 4px;
+    font-size: 16px;
+    color: #222222;
+    margin-bottom: 12px;
+}
+
+.basic-info {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 14px;
+    margin-top: 4px;
+    color: #222222;
+    flex-wrap: wrap;
+    justify-content: start;
+}
+
+section {
+    background: white;
+    padding-left: 1.8rem;
+    padding-right: 1.8rem;
+    color: #222222;
+    font-size: 18px;
+}
+
+section h3 {
+    font-size: 22px;
+    margin-bottom: 1.2rem;
+    font-weight: 600;
+    color: #222222;
+    padding-bottom: 0.8rem;
+}
+
+
+.about-section p {
+    line-height: 1.6;
+    font-size: 18px;
+    color: #222222;
+}
+
+
+.contacts-section dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.8rem 1.2rem;
+}
+
+.contacts-section dt {
+    font-weight: 500;
+    color: #222222;
+}
+
+.contacts-section dd {
+    margin: 0;
+    color: #222222;
+}
+
+.contacts-section ul{
+    list-style: none;
+    padding: 0;
+}
+
+.contacts-section a{
+    color: #222222;;
+    text-decoration: none;
+}
+
+
+.Mid-column {
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+    overflow-y: auto;   
+    padding-right: 0.5rem;
+    padding-left: 20rem;
+    color: #222222;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    max-height: 100vh;
+    overflow-y: auto;   
+    color: #222222;
+    margin: 0;
+
+    align-items: center;
+}
+
+.card {
+    display: block;
+
+    text-decoration: none;
+    color: #222222;
+    font-size: 18px;
+    
+    
+    padding: 1rem;
+    margin-bottom: 1rem; 
+    
+    border-radius: 8px;
+
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card p {
+    margin: 0;
+    padding: 0;
+}
+
+.inner-card {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+    .profile-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .right-column, .left-column {
+        height: auto;
+        overflow: visible;
+        padding-right: 0;
+        padding-left: 0;
+    }
+    
+    .profilePage {
+        height: auto;
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-card {
+        padding: 1.5rem;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    
+    section {
+        padding: 1.5rem;
+    }
+    
+    .basic-info {
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+}
