@@ -20,7 +20,7 @@
         <main>
             <header class="topbar">
                 <div class="logo">
-                    <a href="{{ route('cards.index') }}">JobLens</a>
+                    <a href="{{ route('profile.show') }}">JobLens</a>
                 </div>
                 
                 <nav class="menu">
@@ -37,12 +37,14 @@
                     </a>
 
                     <div class="profile">
-                        <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
+                        <a href="{{ url('/profile') }}">
+                            <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
+                        </a>
                         <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}">
                     </div>
                 </nav>
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+                    <a class="button" href="{{ url('/logout') }}"> Logout </a>
                 @endauth
             </header>
 
@@ -50,9 +52,9 @@
                 @yield('content')
             </section>
 
-            <section class="siteLicence">
+            <footer class="siteLicence">
                 <p> © 2025 JobLens. All rights reserved. </p>
-            </section>
+            </footer>
         </main>
     </body>
 </html>

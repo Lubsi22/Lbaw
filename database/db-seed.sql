@@ -83,8 +83,8 @@ CREATE TABLE job_seeker (
     aboutMe TEXT,
     personalLinks TEXT[],
     "resume" TEXT,
-    experience TEXT,
-    education TEXT,
+    experience TEXT[],
+    education TEXT[],
     certifications TEXT[],
     languages TEXT[]
 );
@@ -207,8 +207,8 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 CREATE OR REPLACE FUNCTION job_seeker_weighted_tsvector(
     aboutMe TEXT,
     resume TEXT,
-    experience TEXT,
-    education TEXT,
+    experience TEXT[],
+    education TEXT[],
     certifications TEXT[],
     languages TEXT[],
     personalLinks TEXT[] 
@@ -216,8 +216,8 @@ CREATE OR REPLACE FUNCTION job_seeker_weighted_tsvector(
 RETURNS tsvector AS $$
 BEGIN
     RETURN (
-        setweight(to_tsvector('english', coalesce(experience, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(education, '')), 'B') ||
+        setweight(to_tsvector('english', array_to_string(experience, '')), 'A') ||
+        setweight(to_tsvector('english', array_to_string(education, '')), 'B') ||
         setweight(to_tsvector('english', array_to_string(certifications, ' ', '')), 'B') ||
         setweight(to_tsvector('english', coalesce(aboutMe, '')), 'C') ||
         setweight(to_tsvector('english', coalesce(resume, '')), 'D') ||
@@ -726,42 +726,41 @@ VALUES
 --* Populate Job Seekers (35)
 INSERT INTO job_seeker (idJobSeeker, birthDate, aboutMe, personalLinks, "resume", experience, education, certifications, languages) 
 VALUES
-(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], '/cv/joao_cv.pdf', 'Senior Developer at TechCompany (2018-2023)', 'MSc Computer Engineering, University of Porto', ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
-(2, '1992-08-22', 'Data scientist passionate about machine learning and AI', ARRAY['https://github.com/mariasantos', 'https://linkedin.com/in/mariasantos'], '/cv/maria_cv.pdf', 'Data Analyst at DataCorp (2019-2023)', 'PhD in Data Science, University of Lisbon', ARRAY['TensorFlow Developer', 'Data Science Specialist'], ARRAY['Portuguese', 'English', 'French']),
-(3, '2004-12-10', 'Full-stack developer specialized in React and Node.js', ARRAY['https://github.com/pedrocosta'], '/cv/pedro_cv.pdf', NULL, 'BSc Software Engineering, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(4, '1995-03-30', 'Recent graduate looking for first opportunity in software development', ARRAY['https://linkedin.com/in/anaoliveira'], '/cv/ana_cv.pdf', 'Internship at SoftwareHouse (2022)', 'BSc Computer Science, University of Coimbra', ARRAY['Java Certification'], ARRAY['Portuguese', 'English', 'Spanish']),
-(5, '2001-07-18', 'Network and systems engineer with infrastructure experience', ARRAY['https://linkedin.com/in/carlosfernandes'], '/cv/carlos_cv.pdf', 'Network Engineer at TelecomPT (2016-2023)', 'MSc Electrical Engineering, University of Algarve', ARRAY['CCNA', 'CISSP'], ARRAY['Portuguese', 'English', 'German']),
-(6, '1998-02-10', 'Backend developer focused on Go and Python.', ARRAY['https://github.com/ruialmeida', 'https://linkedin.com/in/ruialmeida'], '/cv/rui_cv.pdf', 'Junior Developer at StartupX (2020-2023)', 'BSc Computer Engineering, University of Aveiro', ARRAY['Go Certified'], ARRAY['Portuguese', 'English']),
-(7, '1993-06-25', 'UX/UI Designer with 6 years of experience in mobile apps.', ARRAY['https://dribbble.com/sofiap', 'https://linkedin.com/in/sofiapereira'], '/cv/sofia_cv.pdf', 'Lead Designer at Design Studio (2017-2023)', 'MSc Design, University of Porto', ARRAY['Figma Pro', 'Adobe XD'], ARRAY['Portuguese', 'English', 'Spanish']),
-(8, '2000-01-05', 'DevOps engineer with a passion for cloud automation.', ARRAY['https://github.com/brunom'], '/cv/bruno_cv.pdf', 'SysAdmin at IT Firm (2019-2021)', 'BSc Informatics, University of Lisbon', NULL, ARRAY['Portuguese', 'English']),
-(9, '1997-11-12', 'Digital Marketing specialist, focused on SEO and SEM.', ARRAY['https://linkedin.com/in/catarinalopes'], '/cv/catarina_cv.pdf', 'Marketing Intern (2021)', 'MSc Marketing, ISCTE', ARRAY['Google Analytics IQ', 'HubSpot Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
-(10, '1999-09-09', 'QA Tester with experience in automated testing.', ARRAY['https://github.com/diogog', 'https://linkedin.com/in/diogogoncalves'], '/cv/diogo_cv.pdf', 'QA at Gaming Co (2020-2023)', 'BSc Informatics, University of Viseu', ARRAY['ISTQB Certified'], ARRAY['Portuguese', 'English']),
-(11, '1991-01-20', 'Product Manager with agile methodology experience.', ARRAY['https://linkedin.com/in/inessousa'], '/cv/ines_cv.pdf', 'Product Owner at Fintech (2019-2023)', 'MSc Management, Nova SBE', ARRAY['CSPO'], ARRAY['Portuguese', 'English']),
-(12, '1996-04-14', 'Mobile developer (iOS and Android).', ARRAY['https://github.com/miguelf'], '/cv/miguel_cv.pdf', 'Mobile Dev at AppHouse (2020-2023)', 'BSc Computer Engineering, FEUP', ARRAY['Flutter Certified'], ARRAY['Portuguese', 'English']),
-(13, '2003-08-30', 'Junior Frontend Developer (React).', ARRAY['https://github.com/larapinto'], '/cv/lara_cv.pdf', NULL, 'BSc Informatics, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(14, '1994-07-07', 'Scrum Master with a background in development.', ARRAY['https://linkedin.com/in/tiagoramos'], '/cv/tiago_cv.pdf', 'Scrum Master at BigCorp (2021-2023)', 'MSc Software Engineering, University of Coimbra', ARRAY['CSM', 'PSM I'], ARRAY['Portuguese', 'English', 'Spanish']),
-(15, '1999-12-01', 'Graphic Designer and Illustrator.', ARRAY['https://behance.net/beatrizlima'], '/cv/beatriz_cv.pdf', 'Freelance Designer (2020-2023)', 'BSc Design, University of Algarve', ARRAY['Adobe Creative Suite'], ARRAY['Portuguese', 'English']),
-(16, '1993-02-11', 'Senior Java Developer.', ARRAY['https://github.com/vascodias'], '/cv/vasco_cv.pdf', 'Java Developer at Bank (2017-2023)', 'MSc Informatics, IST', ARRAY['OCP Java 11'], ARRAY['Portuguese', 'English']),
-(17, '1998-05-22', 'Data Analyst (Python, SQL, Tableau).', ARRAY['https://linkedin.com/in/carolinareis'], '/cv/carolina_cv.pdf', 'BI Analyst at Retailer (2020-2023)', 'MSc Data Science, FEP', NULL, ARRAY['Portuguese', 'English', 'French']),
-(18, '2002-10-10', 'Full-stack developer (Laravel/Vue).', ARRAY['https://github.com/fabion'], '/cv/fabio_cv.pdf', 'Junior Dev at WebAgency (2022-2023)', 'BSc Informatics, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(19, '1995-11-03', 'Social Media Manager.', ARRAY['https://linkedin.com/in/marianaazevedo'], '/cv/mariana_cv.pdf', 'Community Manager (2019-2023)', 'BSc Communication, University of Coimbra', ARRAY['Meta Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
-(20, '2000-06-15', 'Cybersecurity analyst.', ARRAY['https://linkedin.com/in/davidmota'], '/cv/david_cv.pdf', 'SOC Analyst Intern (2022)', 'MSc Cybersecurity, University of Algarve', ARRAY['CompTIA Security+'], ARRAY['Portuguese', 'English']),
-(21, '1992-03-18', 'Cloud Engineer (AWS/Azure).', ARRAY['https://github.com/evagomes'], '/cv/eva_cv.pdf', 'SysAdmin (2017-2021)', 'MSc Informatics, IST', ARRAY['AWS Solutions Architect'], ARRAY['Portuguese', 'English']),
-(22, '1997-09-02', 'Project Manager (PMP).', ARRAY['https://linkedin.com/in/sergiomeireles'], '/cv/sergio_cv.pdf', 'Project Coordinator at Tech (2019-2023)', 'MSc Engineering, FEUP', ARRAY['PMP', 'PRINCE2'], ARRAY['Portuguese', 'English']),
-(23, '2001-04-12', 'Junior Data Scientist (Python).', ARRAY['https://github.com/soraiaa'], '/cv/soraia_cv.pdf', NULL, 'MSc Data Science, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(24, '1990-12-25', 'Senior Frontend (Angular).', ARRAY['https://github.com/renatoc'], '/cv/renato_cv.pdf', 'Angular Dev at SoftwareHouse (2015-2023)', 'BSc Computer Science, University of Coimbra', NULL, ARRAY['Portuguese', 'English', 'Spanish']),
-(25, '1996-01-30', 'HR Specialist.', ARRAY['https://linkedin.com/in/patriciamorais'], '/cv/patricia_cv.pdf', 'Tech Recruiter (2019-2023)', 'MSc Human Resources, University of Algarve', NULL, ARRAY['Portuguese', 'English']),
-(26, '1994-08-17', 'Full-stack (React/Python).', ARRAY['https://github.com/marcoleite'], '/cv/marco_cv.pdf', 'Developer at Startup (2018-2023)', 'MSc Informatics, IST', NULL, ARRAY['Portuguese', 'English']),
-(27, '1999-03-05', 'UX Researcher.', ARRAY['https://linkedin.com/in/taniacastro'], '/cv/tania_cv.pdf', 'UX Intern (2021)', 'MSc HCI, FEP', NULL, ARRAY['Portuguese', 'English']),
-(28, '2003-11-11', 'Junior Backend (Node.js).', ARRAY['https://github.com/ricardoj'], '/cv/ricardo_cv.pdf', NULL, 'BSc Informatics, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(29, '1997-02-08', 'Content Writer & SEO.', ARRAY['https://linkedin.com/in/helenafaria'], '/cv/helena_cv.pdf', 'Freelancer (2020-2023)', 'BSc Communication, University of Coimbra', ARRAY['Semrush Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
-(30, '1991-07-19', 'Database Administrator (PostgreSQL).', ARRAY['https://linkedin.com/in/gilbertopires'], '/cv/gilberto_cv.pdf', 'DBA at Corp (2016-2023)', 'MSc Informatics, University of Algarve', ARRAY['PostgreSQL Certified'], ARRAY['Portuguese', 'English']),
-(31, '1995-05-01', 'QA Manual Tester.', ARRAY['https://linkedin.com/in/danielamarques'], '/cv/daniela_cv.pdf', 'QA Tester (2019-2023)', 'BSc Management, IST', NULL, ARRAY['Portuguese', 'English']),
-(32, '2000-10-20', 'Mobile Developer (React Native).', ARRAY['https://github.com/vitorabreu'], '/cv/vitor_cv.pdf', 'Junior Dev (2021-2023)', 'MSc Computer Engineering, FEUP', NULL, ARRAY['Portuguese', 'English']),
-(33, '1998-06-28', 'UI Designer.', ARRAY['https://dribbble.com/elsam'], '/cv/elsa_cv.pdf', 'Web Designer (2020-2023)', 'BSc Design, University of Minho', NULL, ARRAY['Portuguese', 'English']),
-(34, '1993-09-15', 'Senior Full-stack (Ruby on Rails).', ARRAY['https://github.com/nelsons'], '/cv/nelson_cv.pdf', 'RoR Developer (2016-2023)', 'BSc Computer Science, University of Coimbra', NULL, ARRAY['Portuguese', 'English', 'Spanish']),
-(35, '1996-12-03', 'Financial Analyst.', ARRAY['https://linkedin.com/in/saraviana'], '/cv/sara_cv.pdf', 'Auditor at Big4 (2018-2022)', 'MSc Finance, University of Algarve', ARRAY['CFA Level II'], ARRAY['Portuguese', 'English']);
-
+(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], 'cv/joao_cv.pdf', ARRAY['Senior Developer at TechCompany (2018-2023)'], ARRAY['MSc Computer Engineering, University of Porto'], ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
+(2, '1992-08-22', 'Data scientist passionate about machine learning and AI', ARRAY['https://github.com/mariasantos', 'https://linkedin.com/in/mariasantos'], '/cv/maria_cv.pdf', ARRAY['Data Analyst at DataCorp (2019-2023)'], ARRAY['PhD in Data Science, University of Lisbon'], ARRAY['TensorFlow Developer', 'Data Science Specialist'], ARRAY['Portuguese', 'English', 'French']),
+(3, '2004-12-10', 'Full-stack developer specialized in React and Node.js', ARRAY['https://github.com/pedrocosta'], '/cv/pedro_cv.pdf', NULL, ARRAY['BSc Software Engineering, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(4, '1995-03-30', 'Recent graduate looking for first opportunity in software development', ARRAY['https://linkedin.com/in/anaoliveira'], '/cv/ana_cv.pdf', ARRAY['Internship at SoftwareHouse (2022)'], ARRAY['BSc Computer Science, University of Coimbra'], ARRAY['Java Certification'], ARRAY['Portuguese', 'English', 'Spanish']),
+(5, '2001-07-18', 'Network and systems engineer with infrastructure experience', ARRAY['https://linkedin.com/in/carlosfernandes'], '/cv/carlos_cv.pdf', ARRAY['Network Engineer at TelecomPT (2016-2023)'], ARRAY['MSc Electrical Engineering, University of Algarve'], ARRAY['CCNA', 'CISSP'], ARRAY['Portuguese', 'English', 'German']),
+(6, '1998-02-10', 'Backend developer focused on Go and Python.', ARRAY['https://github.com/ruialmeida', 'https://linkedin.com/in/ruialmeida'], '/cv/rui_cv.pdf', ARRAY['Junior Developer at StartupX (2020-2023)'], ARRAY['BSc Computer Engineering, University of Aveiro'], ARRAY['Go Certified'], ARRAY['Portuguese', 'English']),
+(7, '1993-06-25', 'UX/UI Designer with 6 years of experience in mobile apps.', ARRAY['https://dribbble.com/sofiap', 'https://linkedin.com/in/sofiapereira'], '/cv/sofia_cv.pdf', ARRAY['Lead Designer at Design Studio (2017-2023)'], ARRAY['MSc Design, University of Porto'], ARRAY['Figma Pro', 'Adobe XD'], ARRAY['Portuguese', 'English', 'Spanish']),
+(8, '2000-01-05', 'DevOps engineer with a passion for cloud automation.', ARRAY['https://github.com/brunom'], '/cv/bruno_cv.pdf', ARRAY['SysAdmin at IT Firm (2019-2021)'], ARRAY['BSc Informatics, University of Lisbon'], NULL, ARRAY['Portuguese', 'English']),
+(9, '1997-11-12', 'Digital Marketing specialist, focused on SEO and SEM.', ARRAY['https://linkedin.com/in/catarinalopes'], '/cv/catarina_cv.pdf', ARRAY['Marketing Intern (2021)'], ARRAY['MSc Marketing, ISCTE'], ARRAY['Google Analytics IQ', 'HubSpot Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
+(10, '1999-09-09', 'QA Tester with experience in automated testing.', ARRAY['https://github.com/diogog', 'https://linkedin.com/in/diogogoncalves'], '/cv/diogo_cv.pdf', ARRAY['QA at Gaming Co (2020-2023)'], ARRAY['BSc Informatics, University of Viseu'], ARRAY['ISTQB Certified'], ARRAY['Portuguese', 'English']),
+(11, '1991-01-20', 'Product Manager with agile methodology experience.', ARRAY['https://linkedin.com/in/inessousa'], '/cv/ines_cv.pdf', ARRAY['Product Owner at Fintech (2019-2023)'], ARRAY['MSc Management, Nova SBE'], ARRAY['CSPO'], ARRAY['Portuguese', 'English']),
+(12, '1996-04-14', 'Mobile developer (iOS and Android).', ARRAY['https://github.com/miguelf'], '/cv/miguel_cv.pdf', ARRAY['Mobile Dev at AppHouse (2020-2023)'], ARRAY['BSc Computer Engineering, FEUP'], ARRAY['Flutter Certified'], ARRAY['Portuguese', 'English']),
+(13, '2003-08-30', 'Junior Frontend Developer (React).', ARRAY['https://github.com/larapinto'], '/cv/lara_cv.pdf', NULL, ARRAY['BSc Informatics, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(14, '1994-07-07', 'Scrum Master with a background in development.', ARRAY['https://linkedin.com/in/tiagoramos'], '/cv/tiago_cv.pdf', ARRAY['Scrum Master at BigCorp (2021-2023)'], ARRAY['MSc Software Engineering, University of Coimbra'], ARRAY['CSM', 'PSM I'], ARRAY['Portuguese', 'English', 'Spanish']),
+(15, '1999-12-01', 'Graphic Designer and Illustrator.', ARRAY['https://behance.net/beatrizlima'], '/cv/beatriz_cv.pdf', ARRAY['Freelance Designer (2020-2023)'], ARRAY['BSc Design, University of Algarve'], ARRAY['Adobe Creative Suite'], ARRAY['Portuguese', 'English']),
+(16, '1993-02-11', 'Senior Java Developer.', ARRAY['https://github.com/vascodias'], '/cv/vasco_cv.pdf', ARRAY['Java Developer at Bank (2017-2023)'], ARRAY['MSc Informatics, IST'], ARRAY['OCP Java 11'], ARRAY['Portuguese', 'English']),
+(17, '1998-05-22', 'Data Analyst (Python, SQL, Tableau).', ARRAY['https://linkedin.com/in/carolinareis'], '/cv/carolina_cv.pdf', ARRAY['BI Analyst at Retailer (2020-2023)'], ARRAY['MSc Data Science, FEP'], NULL, ARRAY['Portuguese', 'English', 'French']),
+(18, '2002-10-10', 'Full-stack developer (Laravel/Vue).', ARRAY['https://github.com/fabion'], '/cv/fabio_cv.pdf', ARRAY['Junior Dev at WebAgency (2022-2023)'], ARRAY['BSc Informatics, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(19, '1995-11-03', 'Social Media Manager.', ARRAY['https://linkedin.com/in/marianaazevedo'], '/cv/mariana_cv.pdf', ARRAY['Community Manager (2019-2023)'], ARRAY['BSc Communication, University of Coimbra'], ARRAY['Meta Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
+(20, '2000-06-15', 'Cybersecurity analyst.', ARRAY['https://linkedin.com/in/davidmota'], '/cv/david_cv.pdf', ARRAY['SOC Analyst Intern (2022)'], ARRAY['MSc Cybersecurity, University of Algarve'], ARRAY['CompTIA Security+'], ARRAY['Portuguese', 'English']),
+(21, '1992-03-18', 'Cloud Engineer (AWS/Azure).', ARRAY['https://github.com/evagomes'], '/cv/eva_cv.pdf', ARRAY['SysAdmin (2017-2021)'], ARRAY['MSc Informatics, IST'], ARRAY['AWS Solutions Architect'], ARRAY['Portuguese', 'English']),
+(22, '1997-09-02', 'Project Manager (PMP).', ARRAY['https://linkedin.com/in/sergiomeireles'], '/cv/sergio_cv.pdf', ARRAY['Project Coordinator at Tech (2019-2023)'], ARRAY['MSc Engineering, FEUP'], ARRAY['PMP', 'PRINCE2'], ARRAY['Portuguese', 'English']),
+(23, '2001-04-12', 'Junior Data Scientist (Python).', ARRAY['https://github.com/soraiaa'], '/cv/soraia_cv.pdf', NULL, ARRAY['MSc Data Science, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(24, '1990-12-25', 'Senior Frontend (Angular).', ARRAY['https://github.com/renatoc'], '/cv/renato_cv.pdf', ARRAY['Angular Dev at SoftwareHouse (2015-2023)'], ARRAY['BSc Computer Science, University of Coimbra'], NULL, ARRAY['Portuguese', 'English', 'Spanish']),
+(25, '1996-01-30', 'HR Specialist.', ARRAY['https://linkedin.com/in/patriciamorais'], '/cv/patricia_cv.pdf', ARRAY['Tech Recruiter (2019-2023)'], ARRAY['MSc Human Resources, University of Algarve'], NULL, ARRAY['Portuguese', 'English']),
+(26, '1994-08-17', 'Full-stack (React/Python).', ARRAY['https://github.com/marcoleite'], '/cv/marco_cv.pdf', ARRAY['Developer at Startup (2018-2023)'], ARRAY['MSc Informatics, IST'], NULL, ARRAY['Portuguese', 'English']),
+(27, '1999-03-05', 'UX Researcher.', ARRAY['https://linkedin.com/in/taniacastro'], '/cv/tania_cv.pdf', ARRAY['UX Intern (2021)'], ARRAY['MSc HCI, FEP'], NULL, ARRAY['Portuguese', 'English']),
+(28, '2003-11-11', 'Junior Backend (Node.js).', ARRAY['https://github.com/ricardoj'], '/cv/ricardo_cv.pdf', NULL, ARRAY['BSc Informatics, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(29, '1997-02-08', 'Content Writer & SEO.', ARRAY['https://linkedin.com/in/helenafaria'], '/cv/helena_cv.pdf', ARRAY['Freelancer (2020-2023)'], ARRAY['BSc Communication, University of Coimbra'], ARRAY['Semrush Certified'], ARRAY['Portuguese', 'English', 'Spanish']),
+(30, '1991-07-19', 'Database Administrator (PostgreSQL).', ARRAY['https://linkedin.com/in/gilbertopires'], '/cv/gilberto_cv.pdf', ARRAY['DBA at Corp (2016-2023)'], ARRAY['MSc Informatics, University of Algarve'], ARRAY['PostgreSQL Certified'], ARRAY['Portuguese', 'English']),
+(31, '1995-05-01', 'QA Manual Tester.', ARRAY['https://linkedin.com/in/danielamarques'], '/cv/daniela_cv.pdf', ARRAY['QA Tester (2019-2023)'], ARRAY['BSc Management, IST'], NULL, ARRAY['Portuguese', 'English']),
+(32, '2000-10-20', 'Mobile Developer (React Native).', ARRAY['https://github.com/vitorabreu'], '/cv/vitor_cv.pdf', ARRAY['Junior Dev (2021-2023)'], ARRAY['MSc Computer Engineering, FEUP'], NULL, ARRAY['Portuguese', 'English']),
+(33, '1998-06-28', 'UI Designer.', ARRAY['https://dribbble.com/elsam'], '/cv/elsa_cv.pdf', ARRAY['Web Designer (2020-2023)'], ARRAY['BSc Design, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
+(34, '1993-09-15', 'Senior Full-stack (Ruby on Rails).', ARRAY['https://github.com/nelsons'], '/cv/nelson_cv.pdf', ARRAY['RoR Developer (2016-2023)'], ARRAY['BSc Computer Science, University of Coimbra'], NULL, ARRAY['Portuguese', 'English', 'Spanish']),
+(35, '1996-12-03', 'Financial Analyst.', ARRAY['https://linkedin.com/in/saraviana'], '/cv/sara_cv.pdf', ARRAY['Auditor at Big4 (2018-2022)'], ARRAY['MSc Finance, University of Algarve'], ARRAY['CFA Level II'], ARRAY['Portuguese', 'English']);
 --* Populate Employers (15)
 INSERT INTO employer (idEmployer, aboutUs, tag, ceo, chro, team, headquarters, revenue, activeJobOffers) 
 VALUES

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CardController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use Symfony\Component\HttpKernel\Profiler\Profile;
 
 // Home
 Route::redirect('/', '/login');
@@ -18,6 +20,10 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
+Route::middleware('auth')->controller(ProfileController::class)->group(function () {
+    Route::get('/profile', 'show')->name('profile.show');
+    
+});
 
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {

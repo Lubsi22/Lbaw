@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 
 // Import Eloquent relationship classes.
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -30,9 +31,9 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
-        'userType',
-        'phoneNumber',
-        'profilePicturePath',
+        'usertype',
+        'phonenumber',
+        'profilepicturepath',
         'location',
         'userStatus',
     ];
@@ -70,7 +71,7 @@ class User extends Authenticatable
      */
     public function jobSeeker(): HasOne
     {
-        return $this->hasOne(Job_Seeker::class, 'idJobSeeker', 'id');
+        return $this->hasOne(Job_Seeker::class, 'idjobseeker', 'id');
     }
 
     public function employer(): HasOne
