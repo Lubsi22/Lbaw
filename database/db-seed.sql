@@ -671,7 +671,7 @@ INSERT INTO users (id, "name", username, "password", email, phoneNumber, profile
 OVERRIDING SYSTEM VALUE 
 VALUES
 --* Job Seekers (1-35)
-(1, 'João Silva', 'joaosilva', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'joao.silva@email.pt', '912345678', '/profiles/joao.jpg', 'Lisboa, Portugal', 'Job Seeker'),
+(1, 'João Silva', 'joaosilva', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'joao.silva@email.pt', '912345678', 'profiles/joao.jpg', 'Lisboa, Portugal', 'Job Seeker'),
 (2, 'Maria Santos', 'mariasantos', '$2y$10$zqidG5cinR3MIOYUG6Tave3MT2VXuE5Jt9/4kLhLdXreNeFvZhxFy', 'maria.santos@email.pt', '923456789', '/profiles/maria.png', 'Porto, Portugal', 'Job Seeker'),
 (3, 'Pedro Costa', 'pedrocosta', '$2y$10$XpYqbpRlU8UHzrr8dBqgf.7nrJ60zr511M4V/Xyougrbp7EMG1w8i', 'pedro.costa@email.pt', '934567890', NULL, 'Braga, Portugal', 'Job Seeker'),
 (4, 'Ana Oliveira', 'anaoliveira', '$2y$10$eTHzwQVZmbRnz9MEmcdgQ.FSkSj3O472Kk4ih2Zz1DgkDNhBhpL.W', 'ana.oliveira@email.pt', '945678901', '/profiles/ana.png', 'Coimbra, Portugal', 'Job Seeker'),

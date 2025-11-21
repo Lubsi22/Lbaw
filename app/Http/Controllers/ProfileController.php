@@ -16,7 +16,7 @@ class ProfileController extends Controller{
 
         $user = Auth::user();
 
-        $user->loadMissing('jobSeeker');
+        $profileP = $user -> profilepicturepath;
 
         $jobSeeker = $user->jobSeeker;
 
@@ -38,6 +38,7 @@ class ProfileController extends Controller{
 
         return view('pages.profile', [
             'user' => $user,
+            'profileP' => $profileP,
             'jobSeeker' => $jobSeeker,
             'age' => $age,
             'links' => $links,

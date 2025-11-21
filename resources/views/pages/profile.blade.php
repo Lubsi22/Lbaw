@@ -16,7 +16,13 @@
     <div class="profile-container">
         <div class="left-column">
             <div class="profile-card">
-                <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
+                @if($profileP)
+                    <img class="avatar" 
+                    src="{{Storage::url($profileP) }}">
+                @else
+                    <img class="avatar" 
+                    src="{{asset('images/Profile_Icon') }}">
+                @endif
                 <div class="profile-text-container">
                     <h2 class="name">{{ $user->name ?? 'Name' }}</h2>
                     <p class="username">@ {{ $user->username ?? 'Username' }}</p>
@@ -59,7 +65,7 @@
                     @if ($resume)
                     <ul>
                          <li>
-                            <a href="{{ asset($resume) }}"target="_blank"><img src="images/Frame.png" alt="">  Curriculum</a>
+                            <a href="{{ Storage::url($resume) }}"target="_blank"><img src="images/Frame.png" alt="">  Curriculum</a>
                         </li>
                     </ul>
                     @else
