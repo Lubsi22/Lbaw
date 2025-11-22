@@ -93,6 +93,9 @@
                     </a>
                 @endforeach
             </ul>
+
+            <a href="{{ route('job-offers.create') }}" class="create-job-offer-btn">Create New Job Offer</a>
+
         </div>
 
     </div>

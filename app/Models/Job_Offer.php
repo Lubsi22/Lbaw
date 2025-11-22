@@ -14,7 +14,7 @@ class Job_Offer extends Model{
     use HasFactory, Notifiable;
 
     protected $table = 'job_offer';
-    protected $primaryKey = 'idOffer';
+    protected $primaryKey = 'idoffer';
     public $timestamps = false;
     public $incrementing = true;
 
@@ -25,22 +25,22 @@ class Job_Offer extends Model{
         'details',
         'companycontext',
         'description',
-        'listOfRequirements',
-        'listOfContacts',
+        'listofrequirements',
+        'listofcontacts',
         'salary',
         'schedule',
-        'startDate',
-        'endDate',
-        'isActive',
+        'startdate',
+        'enddate',
+        'isactive',
         'idemployer'
     ];
 
     protected function casts(): array {
         return [
             'salary' => 'float',
-            'isActive' => 'boolean',
-            'startDate' => 'datetime',
-            'endDate' => 'datetime',
+            'isactive' => 'boolean',
+            'startdate' => 'datetime',
+            'enddate' => 'datetime',
         ];
     }
 

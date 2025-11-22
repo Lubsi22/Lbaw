@@ -9,6 +9,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\JobOfferController;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 
 // Home
@@ -23,6 +24,11 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
     
+});
+
+Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
+    Route::get('/job-offers/create', 'create')->name('job-offers.create');
+    Route::post('/job-offers', 'store')->name('job-offers.store');
 });
 
 // API (authentication required)
