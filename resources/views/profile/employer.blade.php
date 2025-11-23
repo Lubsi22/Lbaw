@@ -84,13 +84,20 @@
             <h3>Active Job Offers</h3>
             <ul>
                 @foreach($job_offers as $job_offer)
-                    <a href="#" class = "card">
-                        <p>{{$job_offer->title}}</p>
-                        <div class ="inner-card">
-                            <p>Tag: {{ $job_offer -> tag }} </p>
-                            <p>Salary: {{ $job_offer -> salary }}€</p>
-                        </div>
-                    </a>
+                    <li class="job-offer-item">
+                        <a href="#" class="card">
+                            <p>{{$job_offer->title}}</p>
+                            <div class="inner-card">
+                                <p>Tag: {{ $job_offer -> tag }} </p>
+                                <p>Salary: {{ $job_offer -> salary }}€</p>
+                            </div>
+                        </a>
+                        <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </li>
                 @endforeach
             </ul>
 
