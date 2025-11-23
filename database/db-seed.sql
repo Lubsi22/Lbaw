@@ -815,6 +815,9 @@ VALUES
 (29, 'Marketing', 'Events Coordinator', 'Organize international tech events', 'WebSummit', 'Events Team', ARRAY['2+ years Event Planning', 'Logistics', 'English C2', 'Excel'], ARRAY['recruitment@websummit.pt'], 30000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 43),
 (30, 'Technology', 'Solution Architect', 'Design solutions with Low-Code platform', 'Outsystems', 'Solutions Team', ARRAY['Outsystems Architect', 'Enterprise Architecture', 'Pre-Sales', 'English'], ARRAY['hr@outsystems.pt'], 75000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-20 18:00:00+00', 45);
 
+-- Reset the job_offer ID sequence to the max ID + 1
+SELECT setval('job_offer_idoffer_seq', (SELECT COALESCE(MAX(idOffer), 0) + 1 FROM job_offer));
+
 --* Populate Applications (40)
 INSERT INTO application (idApplication, briefDescription, cvImagePath, "timestamp", "status", idOffer, idJobSeeker, idEmployer) 
 OVERRIDING SYSTEM VALUE
