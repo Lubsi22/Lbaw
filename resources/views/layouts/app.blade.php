@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
     <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/Admin.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/Admin-auth.css') }}">
+
 
     @stack('styles')
 

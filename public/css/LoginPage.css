@@ -57,6 +57,7 @@ body {
     display: none; 
 }
 
+.auth-form input[type="text"],
 .auth-form input[type="username"],
 .auth-form input[type="password"] {
     width: 100%;
