@@ -67,4 +67,23 @@ class JobOfferController extends Controller
 
         return redirect()->route('profile.show')->with('success', 'Job offer created successfully!');
     }
+
+    public function destroy($id)
+    {
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = Job_Offer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        $jobOffer->delete();
+
+        return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
+    }
 }

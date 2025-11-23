@@ -133,6 +133,11 @@ section h3 {
     padding: 0;
 }
 
+.right-column ul {
+    list-style: none;
+    padding: 0;
+}
+
 .contacts-section a{
     color: #222222;;
     text-decoration: none;
@@ -225,4 +230,29 @@ section h3 {
         flex-direction: column;
         gap: 0.3rem;
     }
+}
+
+.job-offer-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.delete-form {
+    margin-left: auto;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.delete-btn:hover {
+    background-color: #c82333;
 }
