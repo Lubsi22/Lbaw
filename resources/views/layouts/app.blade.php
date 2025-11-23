@@ -9,6 +9,7 @@
         <!-- Styles -->
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
         <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
         @stack('styles')
 
