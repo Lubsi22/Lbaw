@@ -28,7 +28,7 @@
     @endphp
     <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
             <div class="logo">
-                <a href="{{ route('cards.index') }}">JobLens</a>
+                <a href="{{ route('pages.cards') }}">JobLens</a>
             </div>
 
             @auth
@@ -37,7 +37,7 @@
                     @if (Auth::user()->userType === 'seeker')
                         {{-- JOB SEEKER Navigation --}}
                         <a href="#">Dashboard (Seeker)</a>
-                        <a href="#">Jobs (Browse)</a>
+                        <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                         <a href="#">Favorites</a>
                     @elseif (Auth::user()->userType === 'employer')
                         {{-- EMPLOYER Navigation --}}
@@ -65,7 +65,7 @@
                 @else
                     <nav class="menu">
                             {{-- Simple navigation for guests --}}
-                            <a href="#">Browse Jobs</a>
+                            <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                             <a href="{{ route('about') }}">About Us</a>
                             <a href="#">Contact Us</a>
                     </nav>    

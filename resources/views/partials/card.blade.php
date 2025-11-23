@@ -1,22 +1,63 @@
-<article class="card" data-id="{{ $card->id }}">
-    <header>
-        <h2>
-            {{-- Link to the card detail page --}}
-            <a href="{{ route('cards.show', $card) }}">
-                {{ $card->name }}
-            </a>
-        </h2>
-        {{-- Delete button (JS handles behavior) --}}
-        <a href="#" class="delete">&#10761;</a>
-    </header>
+@once
+    @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/Card.css') }}">
+    @endpush
+@endonce
 
-    <ul>
-        {{-- Render each item belonging to this card --}}
-        @each('partials.item', $card->items, 'item')
-    </ul>
+<article class="job-card">
+    <a href="#" class="card-link"></a>
+    <div class="container">
+        <header class="card-header">
+            <div class="header-content">
+                <div class="job-title-date">
+                    <h2 class="job-title">
+                        {{ $job->title }}
+                    </h2>
+                    <p class="start-date">
+                        {{ \Carbon\Carbon::parse($job->startDate)->format('d/M/Y') }}
+                    </p>
+                </div>
+                {{-- Acrescentar coração --}} 
+            </div>
+        </header>
 
-    {{-- Inline form to create a new item for this card --}}
-    <form class="new_item">
-        <input type="text" name="description" placeholder="new item">
-    </form>
+        <div class="company-section">
+            <div class="company-logo">
+                @if($job->employer->user->profilePicturePath)
+                    <img class="logo" src="{{Storage::url($job->employer->user->profilePicturePath) }}" alt="Company Logo"> 
+                @else
+                    <img class="logo" src="{{asset('images/defaultCompany.png') }}" alt="Default Company Logo"> 
+                @endif
+            </div>
+
+            <div class="company-info">
+                <div class="company-name">
+                    {{ $job->employer->user->name }}
+                </div>
+                <div class="company-location-schedule">
+                    <div class="company-location">
+                        {{ $job->employer->user->location }}
+                    </div>
+                    <span class="separator"> - </span>
+                    <div class="company-schedule">
+                        {{ $job->schedule }}
+                    </div>
+                </div>              
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <div class="job-description">
+                {{ Str::limit($job->description, 100) }}
+            </div>
+
+            <div class="salary">
+                @if($job->salary)
+                    {{ number_format($job->salary, 2, ',', '.') }} €
+                @else
+                    To be Determined
+                @endif
+            </div>
+        </div>
+    </div>
 </article>

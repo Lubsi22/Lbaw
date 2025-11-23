@@ -1,0 +1,94 @@
+.job-card {
+    min-width: 0;
+    width: 100%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.job-card .container {
+    background-color: #E5ECF2;
+    width: 100%;
+    border-radius: 20px;
+    height: 100%;
+    padding: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+}
+
+.job-card:hover .container {
+    background-color: #D7DEE4;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.class-header {
+
+}
+
+.header-content {
+
+}
+
+.job-title-date {
+
+}
+
+.job-title {
+
+}
+
+.start-date {
+
+}
+
+.company-section {
+
+}
+
+.company-logo {
+
+}
+
+.logo {
+
+}
+
+.company-info {
+
+}
+
+.company-name {
+
+}
+
+.company-location-schedule {
+
+}
+
+.company-location {
+
+}
+
+.separator {
+
+}
+
+.company-schedule {
+
+}
+
+.card-body {
+
+}
+
+.job-description {
+
+}
+
+.salary {
+
+}
+
+
