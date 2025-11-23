@@ -52,10 +52,16 @@ class Job_Offer extends Model{
 
     public function __get($key)
     {
-        $value = $this->getAttributes()[$key] ?? parent::__get($key);
+        if (in_array($key, ['listofrequirements', 'listofcontacts'])) {
+            $value = $this->getAttributes()[$key] ?? null;
 
-        if (is_string($value) && str_starts_with($value, '{') && str_ends_with($value, '}')) {
-            return $this->parsePgArray($value);
+            if ($value === null) {
+                return [];
+            }
+
+            if (is_string($value) && str_starts_with($value, '{') && str_ends_with($value, '}')) {
+                return $this->parsePgArray($value);
+            }
         }
 
         return parent::__get($key);

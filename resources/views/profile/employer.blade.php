@@ -85,7 +85,7 @@
             <ul>
                 @foreach($job_offers as $job_offer)
                     <li class="job-offer-item">
-                        <a href="#" class="card">
+                        <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="card">
                             <p>{{$job_offer->title}}</p>
                             <div class="inner-card">
                                 <p>Tag: {{ $job_offer -> tag }} </p>

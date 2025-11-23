@@ -68,6 +68,12 @@ class JobOfferController extends Controller
         return redirect()->route('profile.show')->with('success', 'Job offer created successfully!');
     }
 
+    public function show($id)
+    {
+        $job_offer = Job_Offer::findOrFail($id);
+        return view('pages.job-offers.show', compact('job_offer'));
+    }
+
     public function destroy($id)
     {
         $user = Auth::user();
