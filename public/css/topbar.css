@@ -88,6 +88,8 @@ main > header {
 .dropdown a:hover {
     background-color: #f1f1f1;
 }
+
+.siteLicence {
     height: 40px;
     background-color: #859BAE;
     display: flex;
