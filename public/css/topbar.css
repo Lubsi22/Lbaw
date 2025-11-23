@@ -44,6 +44,7 @@ main > header {
     display: flex;
     align-items: center;
     gap: 6px;
+    position: relative;
 }
 
 .profile .avatar {
@@ -59,9 +60,34 @@ main > header {
     background: none;
     padding: 0;
     margin: 0;
+    cursor: pointer;
 }
 
-.siteLicence {
+.dropdown {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 120px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+    top: 100%;
+    right: 0;
+}
+
+.dropdown.show {
+    display: block;
+}
+
+.dropdown a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown a:hover {
+    background-color: #f1f1f1;
+}
     height: 40px;
     background-color: #859BAE;
     display: flex;

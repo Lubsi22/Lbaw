@@ -15,6 +15,25 @@
 
         <!-- Scripts -->
         <script src="{{ asset('js/app.js') }}" defer></script>
+        <script>
+            function toggleDropdown() {
+                const dropdown = document.getElementById('profileDropdown');
+                dropdown.classList.toggle('show');
+            }
+
+            // Close the dropdown if clicked outside
+            window.onclick = function(event) {
+                if (!event.target.matches('.arrow')) {
+                    const dropdowns = document.getElementsByClassName('dropdown');
+                    for (let i = 0; i < dropdowns.length; i++) {
+                        const openDropdown = dropdowns[i];
+                        if (openDropdown.classList.contains('show')) {
+                            openDropdown.classList.remove('show');
+                        }
+                    }
+                }
+            }
+        </script>
         @stack('scripts')
     </head>
     <body>
@@ -41,12 +60,13 @@
                         <a href="{{ url('/profile') }}">
                             <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
                         </a>
-                        <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}">
+                        <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
+                        @auth
+                            <div class="dropdown" id="profileDropdown">
+                                <a class="button" href="{{ url('/logout') }}"> Logout </a>
+                            </div>
+                        @endauth
                     </div>
-                </nav>
-                @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a>
-                @endauth
             </header>
 
             <section id="content">
