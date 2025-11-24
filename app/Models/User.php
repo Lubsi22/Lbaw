@@ -30,9 +30,9 @@ class User extends Authenticatable {
         'username',
         'email',
         'password',
-        'userType',
-        'phoneNumber',
-        'profilePicturePath',
+        'usertype',
+        'phonenumber',
+        'profilepicturepath',
         'location',
         'userStatus',
     ];
@@ -63,12 +63,14 @@ class User extends Authenticatable {
      * Defines a one-to-many relationship:
      * a user can have multiple cards.
      */
-    public function jobSeeker(): \Illuminate\Database\Eloquent\Relations\HasOne {
-        return $this->hasOne(Job_Seeker::class, 'idJobSeeker', 'id');
+    public function jobSeeker(): HasOne
+    {
+        return $this->hasOne(Job_Seeker::class, 'idjobseeker', 'id');
     }
 
-    public function employer(): HasOne {
-        return $this->hasOne(Employer::class, 'idEmployer', 'id');
+    public function employer(): HasOne
+    {
+        return $this->hasOne(Employer::class, 'idemployer', 'id');
     }
 
 
