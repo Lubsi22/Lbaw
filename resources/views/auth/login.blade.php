@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="authentication-page">
     <div class="authPage">
         <div class="auth-form">
             <form method="POST" action="{{ route('login') }}">
@@ -42,4 +43,14 @@
             </form>
         </div>
     </div>
+
+    <div class="search-section">
+        <div class="search-bar">
+            <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
+                <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection

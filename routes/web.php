@@ -73,5 +73,6 @@ Route::controller(RegisterController::class)->group(function () {
 
 Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards', 'index')->name('pages.cards');
+    Route::get('/pages/cards', 'search')->name('pages.cards.search');
 });
 

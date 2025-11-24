@@ -1,8 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Job_Offer;
-use Illuminate\Http\Request;
+use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
@@ -15,11 +14,40 @@ class JobOfferController extends Controller
 
      public function index()
     {
-        // Fetch active job offers from the database and eager-load employer->user
         $cards = JobOffer::where('isactive', true)
             ->with('employer.user')
             ->orderBy('startdate', 'desc')
             ->get();
+
+        return view('pages.cards', compact('cards'));
+    }
+
+    public function search(Request $request)
+    {
+        $q = trim((string) $request->query('query', ''));
+
+        $cardsQuery = JobOffer::with('employer.user')
+            ->where('isactive', true);
+
+        if ($q !== '') {
+            $cardsQuery->where(function ($qb) use ($q) {
+                $tsQuery = $q;
+
+                $qb->whereRaw(
+                    "to_tsvector('english', coalesce(title,'') || ' ' || coalesce(description,'')) @@ plainto_tsquery('english', ?)",
+                    [$tsQuery]
+                )
+                ->orWhere('title', 'ilike', "%{$q}%")
+                ->orWhere('description', 'ilike', "%{$q}%")
+                ->orWhereHas('employer.user', function ($u) use ($q) {
+                    $u->whereRaw("to_tsvector('english', coalesce(name,'')) @@ plainto_tsquery('english', ?)", [$q])
+                        ->orWhere('name', 'ilike', "%{$q}%")
+                        ->orWhere('name', '=', $q);
+                });
+            });
+        }
+
+        $cards = $cardsQuery->orderBy('startdate', 'desc')->get();
 
         return view('pages.cards', compact('cards'));
     }
@@ -36,8 +64,8 @@ class JobOfferController extends Controller
             'listOfContacts' => 'nullable|string',
             'salary' => 'nullable|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
-            'startDate' => 'required|date',
-            'endDate' => 'required|date|after:startDate',
+            'startdate' => 'required|date',
+            'enddate' => 'required|date|after:startDate',
         ]);
 
         if ($validator->fails()) {
@@ -59,7 +87,7 @@ class JobOfferController extends Controller
         $requirements_pg = '{' . implode(',', array_map(fn($r) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $r) . '"', $requirements)) . '}';
         $contacts_pg = '{' . implode(',', array_map(fn($c) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $c) . '"', $contacts)) . '}';
 
-        Job_Offer::create([
+        JobOffer::create([
             'tag' => $request->tag,
             'title' => $request->title,
             'details' => $request->details,
@@ -80,7 +108,7 @@ class JobOfferController extends Controller
 
     public function show($id)
     {
-        $job_offer = Job_Offer::findOrFail($id);
+        $job_offer = JobOffer::findOrFail($id);
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
@@ -92,7 +120,7 @@ class JobOfferController extends Controller
         }
 
         $employer = $user->employer;
-        $jobOffer = Job_Offer::findOrFail($id);
+        $jobOffer = JobOffer::findOrFail($id);
 
         if ($jobOffer->idemployer !== $employer->idemployer) {
             abort(403, 'Unauthorized');
@@ -101,6 +129,5 @@ class JobOfferController extends Controller
         $jobOffer->delete();
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
->>>>>>> app/Http/Controllers/JobOfferController.php
     }
 }
