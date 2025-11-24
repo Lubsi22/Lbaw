@@ -1,0 +1,123 @@
+.job-card {
+    min-width: 0;
+    width: 100%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.job-card .container {
+    background-color: #E5ECF2;
+    width: 100%;
+    border-radius: 20px;
+    height: 100%;
+    padding: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+}
+
+.job-card:hover .container {
+    background-color: #D7DEE4;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.job-title-date {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.job-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #255D8E;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.start-date {
+    font-size: 1rem;
+    color: #222;
+    font-weight: 500;
+    margin: 0;
+}
+
+.company-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.company-logo {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid #255D8E;
+    position: relative;
+    z-index: 2; 
+}
+
+.logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.company-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.company-name {
+    font-size: 1.4rem;
+    font-weight: 550;
+    color: #222;
+    margin-bottom: 1px;
+}
+
+.company-location-schedule {
+    font-size: 1rem;
+    color: #222;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.separator {
+    font-weight: bold;
+    color: #222;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-grow: 1;
+}
+
+.job-description {
+    font-size: 1rem;
+    color: #222;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.salary {
+    font-size: 1.1rem;
+    font-weight: 550;
+    color: #222;
+}

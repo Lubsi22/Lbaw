@@ -1,0 +1,22 @@
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 24px;
+    width: 100%; 
+}
+
+.no-jobs {
+    grid-column: 1 / -1; /* Span all columns */
+    text-align: center;
+    font-size: 18px;
+    color: #222;
+}
+
+@media (max-width: 480px) {
+    .cards-container {
+        grid-template-columns: 1fr; /* 1 coluna apenas */
+        padding: 16px;
+        gap: 16px;
+    }
+}

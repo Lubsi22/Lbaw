@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use App\Models\Job_Offer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +11,17 @@ class JobOfferController extends Controller
     public function create()
     {
         return view('pages.job-offers.create');
+    }
+
+     public function index()
+    {
+        // Fetch active job offers from the database and eager-load employer->user
+        $cards = JobOffer::where('isactive', true)
+            ->with('employer.user')
+            ->orderBy('startdate', 'desc')
+            ->get();
+
+        return view('pages.cards', compact('cards'));
     }
 
     public function store(Request $request)
@@ -91,5 +101,6 @@ class JobOfferController extends Controller
         $jobOffer->delete();
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
+>>>>>>> app/Http/Controllers/JobOfferController.php
     }
 }
