@@ -36,7 +36,7 @@
                     </span>
                 </td>
                 <td>
-                    <a href="{{ url('/admin/users/' . $user->id) }}" style="color: var(--primary-color)">View</a>
+                    <a href="{{ url('/admin/users/' . $user->id) }}" class="btn btn-outline">View</a>
                 </td>
             </tr>
             @endforeach

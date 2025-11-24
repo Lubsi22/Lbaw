@@ -7,14 +7,80 @@ use PDOException;
 
 class Admin {
     private $db;
+    private $schemaPrefix = '';
+    private $adminTable = 'admin';
 
     public function __construct($dbConnection) {
         $this->db = $dbConnection;
+        // Detect which schema contains the `admin` table so queries work
+        // even if the DB schema has changed. If detection fails, we keep
+        // an empty prefix and rely on the current search_path.
+        try {
+            // Prefer explicit env override (e.g. DB_SCHEMA) when provided
+            $envSchema = getenv('DB_SCHEMA');
+            $candidates = ['admin', 'admins', 'administrator'];
+
+            if ($envSchema) {
+                // check if admin table exists in this schema
+                foreach ($candidates as $cand) {
+                    $stmt = $this->db->prepare("SELECT 1 FROM information_schema.tables WHERE table_schema = :schema AND table_name = :tbl LIMIT 1");
+                    $stmt->execute([':schema' => $envSchema, ':tbl' => $cand]);
+                    if ($stmt->fetchColumn()) {
+                        $this->schemaPrefix = $envSchema . '.';
+                        $this->adminTable = $cand;
+                        break;
+                    }
+                }
+            }
+
+            // If not found yet, search for any candidate across schemas
+            if ($this->adminTable === 'admin' && $this->schemaPrefix === '') {
+                $stmt = $this->db->prepare("SELECT table_schema, table_name FROM information_schema.tables WHERE table_name = :tbl LIMIT 1");
+                foreach ($candidates as $cand) {
+                    $stmt->execute([':tbl' => $cand]);
+                    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if ($row) {
+                        $this->schemaPrefix = $row['table_schema'] . '.';
+                        $this->adminTable = $row['table_name'];
+                        break;
+                    }
+                }
+            }
+
+            // As a final fallback, try to inspect search_path and check each schema listed
+            if ($this->schemaPrefix === '' && function_exists('pg_connection_status')) {
+                try {
+                    $sp = $this->db->query("SHOW search_path")->fetchColumn();
+                    if ($sp) {
+                        // split by comma, remove "$user" and public etc
+                        $parts = array_map(function ($p) {
+                            return trim(str_replace('"$user"', '', $p), " \t\n\r\0\x0B\"");
+                        }, explode(',', $sp));
+                        foreach ($parts as $schema) {
+                            foreach ($candidates as $cand) {
+                                $check = $this->db->prepare("SELECT 1 FROM information_schema.tables WHERE table_schema = :schema AND table_name = :tbl LIMIT 1");
+                                $check->execute([':schema' => $schema, ':tbl' => $cand]);
+                                if ($check->fetchColumn()) {
+                                    $this->schemaPrefix = $schema . '.';
+                                    $this->adminTable = $cand;
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                } catch (PDOException $e) {
+                    // ignore and continue with empty prefix
+                }
+            }
+        } catch (PDOException $e) {
+            // keep empty prefix
+            $this->schemaPrefix = '';
+        }
     }
 
     public function checkLogin($identifier, $password) {
         // Allow login via username OR email
-        $query = "SELECT * FROM lbaw2524.admin WHERE username = :id OR email = :id";
+        $query = "SELECT * FROM " . $this->schemaPrefix . $this->adminTable . " WHERE username = :id OR email = :id";
         $stmt = $this->db->prepare($query);
         $stmt->execute([':id' => $identifier]);
         $admin = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -34,8 +100,8 @@ class Admin {
     public function create($username, $email, $password) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
-        $query = "INSERT INTO admin (username, email, password) 
-                  VALUES (:username, :email, :pass) RETURNING idAdmin";
+        $query = "INSERT INTO " . $this->schemaPrefix . $this->adminTable . " (username, email, password) 
+              VALUES (:username, :email, :pass) RETURNING idAdmin";
         $stmt = $this->db->prepare($query);
 
         try {
@@ -44,7 +110,8 @@ class Admin {
                 ':email' => $email,
                 ':pass' => $hash
             ]);
-            return $stmt->fetch(PDO::FETCH_ASSOC)['idadmin'];
+            $res = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $res ? ($res['idadmin'] ?? $res['idAdmin'] ?? null) : false;
         } catch (PDOException $e) {
             return false;
         }
@@ -52,7 +119,7 @@ class Admin {
 
 
     public function getById($id) {
-        $query = "SELECT idAdmin, username, email FROM admin WHERE idAdmin = :id";
+        $query = "SELECT idAdmin, username, email FROM " . $this->schemaPrefix . "admin WHERE idAdmin = :id";
         $stmt = $this->db->prepare($query);
         $stmt->execute([':id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -65,18 +132,19 @@ class Admin {
      */
     public function getAllReports() {
         $query = "SELECT 
-                    r.idReport, 
-                    r.comment, 
-                    r.timestamp, 
-                    r.idOffer,
-                    u.username as user_involved, 
-                    j.title as job_title,
-                    e.idEmployer
-                  FROM report r
-                  JOIN users u ON r.id = u.id
-                  LEFT JOIN job_offer j ON r.idOffer = j.idOffer
-                  LEFT JOIN employer e ON j.idEmployer = e.idEmployer
-                  ORDER BY r.timestamp DESC";
+                                        r.idreport, 
+                                        r.comment, 
+                                        r.title,
+                                        r.timestamp, 
+                                        r.idoffer,
+                                        u.username as user_involved, 
+                                        j.title as job_title,
+                                        e.idemployer
+                                    FROM " . $this->schemaPrefix . "report r
+                                    JOIN " . $this->schemaPrefix . "users u ON r.id = u.id
+                                    LEFT JOIN " . $this->schemaPrefix . "job_offer j ON r.idoffer = j.idoffer
+                                    LEFT JOIN " . $this->schemaPrefix . "employer e ON j.idemployer = e.idemployer
+                                    ORDER BY r.timestamp DESC";
 
         $stmt = $this->db->query($query);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -86,7 +154,7 @@ class Admin {
      * Mark a report as handled by an Admin (assigning idAdmin to the report)
      */
     public function claimReport($reportId, $adminId) {
-        $query = "UPDATE report SET idAdmin = :aid WHERE idReport = :rid";
+        $query = "UPDATE " . $this->schemaPrefix . "report SET idAdmin = :aid WHERE idReport = :rid";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':aid' => $adminId, ':rid' => $reportId]);
     }
@@ -95,7 +163,7 @@ class Admin {
      * Delete a Job Offer (Moderation action)
      */
     public function deleteJobOffer($offerId) {
-        $query = "DELETE FROM job_offer WHERE idOffer = :id";
+        $query = "DELETE FROM " . $this->schemaPrefix . "job_offer WHERE idOffer = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $offerId]);
     }
@@ -104,7 +172,7 @@ class Admin {
      * Block a user manually
      */
     public function blockUser($userId) {
-        $query = "UPDATE users SET userStatus = 'Blocked' WHERE id = :id";
+        $query = "UPDATE " . $this->schemaPrefix . "users SET userstatus = 'Blocked' WHERE id = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $userId]);
     }
@@ -114,7 +182,7 @@ class Admin {
      * Sets status back to 'Active'
      */
     public function activateUser($userId) {
-        $query = "UPDATE users SET userStatus = 'Active' WHERE id = :id";
+        $query = "UPDATE " . $this->schemaPrefix . "users SET userstatus = 'Active' WHERE id = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $userId]);
     }
@@ -123,7 +191,7 @@ class Admin {
      * Delete a User
      */
     public function deleteUser($userId) {
-        $query = "DELETE FROM users WHERE id = :id";
+        $query = "DELETE FROM " . $this->schemaPrefix . "users WHERE id = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $userId]);
     }
@@ -132,26 +200,25 @@ class Admin {
      * Stats for the Admin Dashboard
      */
     public function getDashboardStats() {
-        // Be defensive: some tables/columns may not exist in every deployment.
+        // Be defensive: use explicit schema and lowercase column names.
         try {
-            $totalUsers = (int) $this->db->query("SELECT COUNT(*) FROM users WHERE userStatus = 'Active'")->fetchColumn();
+            $totalUsers = (int) $this->db->query("SELECT COUNT(*) FROM " . $this->schemaPrefix . "users WHERE userstatus = 'Active'")->fetchColumn();
         } catch (PDOException $e) {
-            // Fallback: if the column or table doesn't exist, try counting all users
             try {
-                $totalUsers = (int) $this->db->query("SELECT COUNT(*) FROM users")->fetchColumn();
+                $totalUsers = (int) $this->db->query("SELECT COUNT(*) FROM " . $this->schemaPrefix . "users")->fetchColumn();
             } catch (PDOException $e) {
                 $totalUsers = 0;
             }
         }
 
         try {
-            $activeOffers = (int) $this->db->query("SELECT COUNT(*) FROM job_offer WHERE isActive = TRUE")->fetchColumn();
+            $activeOffers = (int) $this->db->query("SELECT COUNT(*) FROM " . $this->schemaPrefix . "job_offer WHERE isactive = TRUE")->fetchColumn();
         } catch (PDOException $e) {
             $activeOffers = 0;
         }
 
         try {
-            $pendingReports = (int) $this->db->query("SELECT COUNT(*) FROM report WHERE idAdmin IS NULL")->fetchColumn();
+            $pendingReports = (int) $this->db->query("SELECT COUNT(*) FROM " . $this->schemaPrefix . "report WHERE idadmin IS NULL")->fetchColumn();
         } catch (PDOException $e) {
             $pendingReports = 0;
         }
