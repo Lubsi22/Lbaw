@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -40,14 +41,22 @@ class LoginController extends Controller
             'username' => ['required', 'string', 'max: 255'],
             'password' => ['required'],
         ]);
- 
+        
         // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
+        if (Auth::validate($credentials)) {
+
+            $user = User::where('username', $credentials['username'])->first();
             // Regenerate the session ID to prevent session fixation attacks.
-            $request->session()->regenerate();
- 
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('profile.show'));
+            if ($user->userstatus === 'Deleted') {
+            return back()->withErrors([
+                'password' => 'This account has been deleted.',
+            ]);
+        }
+
+            if (Auth::attempt($credentials, $request->filled('remember'))) {
+                $request->session()->regenerate();
+                return redirect()->intended(route('profile.show'));
+            }
         }
  
         // Authentication failed: return back with an error message.

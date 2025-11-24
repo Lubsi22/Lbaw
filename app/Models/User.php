@@ -34,7 +34,7 @@ class User extends Authenticatable {
         'phonenumber',
         'profilepicturepath',
         'location',
-        'userStatus',
+        'userstatus',
     ];
 
     /**

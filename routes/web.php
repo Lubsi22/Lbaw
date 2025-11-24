@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\DeleteController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,10 @@ Route::controller(LoginController::class)->group(function () {
 
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
+});
+
+Route::controller(DeleteController::class)->group(function () {
+    Route::post('/deleteAccount', 'delete') -> name('deleteAccount');
 });
 
 Route::controller(RegisterController::class)->group(function () {

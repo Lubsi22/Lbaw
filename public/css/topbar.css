@@ -85,7 +85,8 @@ main > header.topbar.not-login {
 }
 
 .dropdown.show {
-    display: block;
+    display: flex;
+    flex-direction: column;
 }
 
 .dropdown a {
@@ -95,7 +96,7 @@ main > header.topbar.not-login {
     display: block;
 }
 
-.dropdown a:hover {
+.dropdown .button:hover {
     background-color: #f1f1f1;
 }
 
@@ -115,30 +116,28 @@ main > header.topbar.not-login {
 }
 
 .topbar .button {
-    margin-left: 0;
+    margin: 1rem;
     display: inline-flex; 
     align-items: center;
     justify-content: center;
     min-width: 110px; 
 }
 
-.button
+.dropdown .button
 {
     background-color: #6E8498;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
     border: none;
     border-radius: .5rem;
+    font-family: inherit; 
     box-shadow: none;
-    color: #fff;
     cursor: pointer;
-    display: inline-block;
     font-size: 1.5rem;
     font-weight: 600;
     height: 4rem;
     letter-spacing: .1rem;
     line-height: 2rem;
     padding: 0 1.5rem;
+    justify-content: center;
     text-align: center;
     text-decoration: none;
     text-transform: uppercase;
@@ -148,6 +147,4 @@ main > header.topbar.not-login {
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.button:hover {
-    background-color: #606c76;
-}
+
