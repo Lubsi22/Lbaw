@@ -92,11 +92,14 @@
                                 <p>Salary: {{ $job_offer -> salary }}€</p>
                             </div>
                         </a>
-                        <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="delete-btn">Delete</button>
-                        </form>
+                        <div class="job-offer-actions">
+                            <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="edit-btn">Edit</a>
+                            <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </div>
                     </li>
                 @endforeach
             </ul>

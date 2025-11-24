@@ -33,6 +33,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::put('/job-offers/{id}', 'update')->name('job-offers.update');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
 });
 
