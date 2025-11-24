@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Employer;
 
 class JobOffer extends Model
 {
@@ -27,22 +28,22 @@ class JobOffer extends Model
         'schedule',           // Custom Enum Type
         'startDate',
         'endDate',
-        'isActive',
-        'idEmployer',         // Foreign Key
+        'isactive',           
+        'idemployer',         // Foreign Key
     ];
 
     protected $casts = [
-        'listOfRequirements' => 'array', // Converts Postgres TEXT[] to PHP Array
-        'listOfContacts' => 'array',     // Converts Postgres TEXT[] to PHP Array
+        'listOfRequirements' => 'array', 
+        'listOfContacts' => 'array',    
         'startDate' => 'datetime',
         'endDate' => 'datetime',
-        'isActive' => 'boolean',
+        'isactive' => 'boolean', 
         'salary' => 'float',
     ];
     
     public function employer()
     {
         // belongsTo(RelatedModel, 'foreign_key', 'owner_key')
-        return $this->belongsTo(Employer::class, 'idEmployer', 'idEmployer');
+        return $this->belongsTo(Employer::class, 'idemployer', 'idemployer');
     }
 }

@@ -10,9 +10,9 @@ class JobOfferController extends Controller
     public function index()
     {
         // Fetch active job offers from the database and eager-load employer->user
-        $cards = JobOffer::where('isActive', true)
+        $cards = JobOffer::where('isactive', true)
             ->with('employer.user')
-            ->orderBy('startDate', 'desc')
+            ->orderBy('startdate', 'desc')
             ->get();
 
         return view('pages.cards', compact('cards'));
