@@ -10,11 +10,11 @@
         <header class="card-header">
             <div class="header-content">
                 <div class="job-title-date">
-                    <h2 class="job-title">
+                    <div class="job-title">
                         {{ $job->title }}
-                    </h2>
+                    </div>
                     <p class="start-date">
-                        {{ \Carbon\Carbon::parse($job->startDate)->format('d/M/Y') }}
+                        Start Date: {{ \Carbon\Carbon::parse($job->startDate)->format('d/m/Y') }}
                     </p>
                 </div>
                 {{-- Acrescentar coração --}} 
