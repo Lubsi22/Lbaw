@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Employer;
 
 class JobOffer extends Model
 {
@@ -27,16 +28,16 @@ class JobOffer extends Model
         'schedule',           // Custom Enum Type
         'startDate',
         'endDate',
-        'isactive',
+        'isactive',           
         'idemployer',         // Foreign Key
     ];
 
     protected $casts = [
-        'listOfRequirements' => 'array', // Converts Postgres TEXT[] to PHP Array
-        'listOfContacts' => 'array',     // Converts Postgres TEXT[] to PHP Array
+        'listOfRequirements' => 'array', 
+        'listOfContacts' => 'array',    
         'startDate' => 'datetime',
         'endDate' => 'datetime',
-        'isactive' => 'boolean',
+        'isactive' => 'boolean', 
         'salary' => 'float',
     ];
     
