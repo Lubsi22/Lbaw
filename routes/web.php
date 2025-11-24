@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\DeleteController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CardController;
@@ -9,6 +11,8 @@ use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\JobOfferController;
+use Symfony\Component\HttpKernel\Profiler\Profile;
 
 // Home
 Route::redirect('/', '/pages/cards')->name('pages.cards');
@@ -22,6 +26,17 @@ Route::controller(CardController::class)->group(function () {
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
+Route::middleware('auth')->controller(ProfileController::class)->group(function () {
+    Route::get('/profile', 'show')->name('profile.show');
+    
+});
+
+Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
+    Route::get('/job-offers/create', 'create')->name('job-offers.create');
+    Route::post('/job-offers', 'store')->name('job-offers.store');
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+});
 
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
@@ -44,6 +59,10 @@ Route::controller(LoginController::class)->group(function () {
 
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
+});
+
+Route::controller(DeleteController::class)->group(function () {
+    Route::post('/deleteAccount', 'delete') -> name('deleteAccount');
 });
 
 Route::controller(RegisterController::class)->group(function () {
