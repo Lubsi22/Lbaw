@@ -56,12 +56,12 @@
             @auth
                 {{-- Esta secção só é mostrada a utilizadores autenticados --}}
                 <nav class="menu">
-                    @if (Auth::user()->userType === 'seeker')
+                    @if (Auth::user()->usertype === 'Job Seeker')
                         {{-- JOB SEEKER Navigation --}}
                         <a href="#">Dashboard (Seeker)</a>
                         <a href="#">Jobs (Browse)</a>
                         <a href="#">Favorites</a>
-                    @elseif (Auth::user()->userType === 'employer')
+                    @elseif (Auth::user()->usertype === 'Employer')
                         {{-- EMPLOYER Navigation --}}
                         <a href="#">Dashboard (Employer)</a>
                         <a href="#">Post New Job</a>
@@ -84,11 +84,17 @@
                         
                         <div class="dropdown" id="profileDropdown">
                             <a class="button" href="{{ url('/logout') }}"> Logout </a>
+                            <form action="{{ route('deleteAccount') }}" method="POST"
+                                onsubmit="return confirm('Are you sure you want to deactivate your account?')">
+                                @csrf
+                                <button class="button" type="submit">
+                                    Delete Account
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </nav>
                 
-                <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
             
             @else
                 {{-- Esta secção só é mostrada a convidados (não logados) --}}
@@ -110,9 +116,9 @@
         @yield('content')
     </section>
 
-    <section class="siteLicence">
+    <footer class="siteLicence">
         <p> © 2025 JobLens. All rights reserved. </p>
-    </section>
+    </footer>
     </main>
 </body>
 </html>
