@@ -17,7 +17,20 @@
             <span> • Expires: {{ isset($job->enddate) ? \Carbon\Carbon::parse($job->enddate)->toDateString() : (isset($job->endDate) ? \Carbon\Carbon::parse($job->endDate)->toDateString() : 'N/A') }}</span>
         </div>
     </div>
+    <div class="action-buttons">
+        <form action="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" method="POST" onsubmit="return confirm('Delete this job offer?');" style="display:inline-block;">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-delete">
+                <i class="fas fa-trash"></i> Delete Job Offer
+            </button>
+        </form>
+        <a class="btn open-report-modal" style="margin-left:.5rem; background:#b45309; color:white;" href="#" data-idoffer="{{ $job->idoffer ?? $job->idOffer ?? '' }}">
+            <i class="fas fa-flag"></i> Report
+        </a>
+    </div>
 </div>
+
 
 <div class="detail-grid">
     <div class="detail-card">
@@ -73,3 +86,5 @@
     </div>
 </div>
 @endsection
+
+@include('admin.reports.form')

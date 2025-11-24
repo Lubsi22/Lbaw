@@ -46,8 +46,12 @@
                 <i class="fas fa-trash"></i> Delete User
             </button>
         </form>
+        <a class="btn open-report-modal" style="margin-left:.5rem; background:#b45309; color:white;" href="#" data-id="{{ $user->id ?? $user->ID ?? '' }}">
+            <i class="fas fa-flag"></i> Report
+        </a>
     </div>
 </div>
+
 
 <div class="detail-grid">
     <div class="detail-card">
@@ -70,3 +74,5 @@
     </div>
 </div>
 @endsection
+
+@include('admin.reports.form')

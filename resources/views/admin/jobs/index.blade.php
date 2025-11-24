@@ -15,7 +15,7 @@
                 <th>Title</th>
                 <th>Posted By</th>
                 <th>Expiration Date</th>
-                <th>Actions</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -32,11 +32,6 @@
                 </td>
                 <td>
                     <a href="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" class="btn btn-outline">View</a>
-                    <form action="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" method="POST" style="display:inline-block; margin-left: .5rem;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-delete" onclick="return confirm('Delete this job offer?');">Delete</button>
-                    </form>
                 </td>
             </tr>
             @endforeach

@@ -287,7 +287,7 @@ BEGIN
     SET
         "name" = 'Deleted User',
         email = CONCAT('deleted+', OLD.id, '@example.com'),
-        phoneNumber = '000000000',
+        phoneNumber = LPAD(OLD.id::text, 9, '0'),
         profilePicturePath = '/profiles/deleted.png',
         userStatus = 'Deleted'
     WHERE id = OLD.id;

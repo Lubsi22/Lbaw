@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <title>@yield('title', 'Admin Panel')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <!-- Reuse auth page styles so admin matches login page visuals -->
     <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Admin.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
