@@ -47,21 +47,25 @@ class RegisterController extends Controller {
             'role' => 'required|in:seeker,employer',
             'name' => 'required_if:role,seeker|string|max:250',
             'company_name' => 'required_if:role,employer|string|max:250',
-            'username' => 'required|string|max:150|unique:users',
-            'email' => 'required|email|max:250|unique:users',
+            'username' => 'required|string|max:150|unique:users,username',
+            'email' => 'required|email|max:250|unique:users,email',
+            'phoneNumber' => 'required|digits:9|unique:users,phonenumber',
+            'location' => 'required|string|max:30',
             'password' => 'required|min:8|max:255|confirmed',
         ]);
 
         // Use company_name as the stored user.name for employers, otherwise use personal name
         $storedName = $request->role === 'employer' ? $request->company_name : $request->name;
+        $dbUserType = $request->role === 'seeker' ? 'Job Seeker' : 'Employer';
 
-        // Create new user and set userType from the selected role
         $user = User::create([
             'name' => $storedName,
             'username' => $request->username,
             'email' => $request->email,
+            'phonenumber' => $request->phoneNumber,
+            'location' => $request->location,
             'password' => Hash::make($request->password),
-            'userType' => $request->role,
+            'usertype' => $dbUserType,
         ]);
 
         // Create minimal role-specific related record (Job_Seeker or Employer)
