@@ -9,14 +9,15 @@
         $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
         $employerUser = optional(optional($job->employer)->user);
     @endphp
-    <a href="#" class="card-link"></a>
     <div class="container">
         <header class="card-header">
             <div class="header-content">
                 <div class="job-title-date">
-                    <div class="job-title">
-                        {{ $job->title }}
-                    </div>
+                    <a href=" {{ route('job-offers.show', ['id' => $jobId]) }} " class="card-link">
+                        <div class="job-title">
+                            {{ $job->title }}
+                        </div>
+                    </a>
                     <p class="start-date">
                         Start Date: @if(!empty($job->startdate)) {{ \Carbon\Carbon::parse($job->startdate)->format('d/m/Y') }} @else N/A @endif
                     </p>

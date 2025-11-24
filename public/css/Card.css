@@ -35,6 +35,11 @@
     gap: 4px;
 }
 
+.card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
 .job-title {
     font-size: 2rem;
     font-weight: bold;
