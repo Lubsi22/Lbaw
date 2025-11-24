@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\JobOffer; 
+use App\Models\JobOffer;
 
 class JobOfferController extends Controller
 {
     public function index()
     {
-        $cards = JobOffer::where('isActive', true)
+        $cards = JobOffer::where('isactive', true)
             ->with('employer.user')
-            ->orderBy('startDate', 'desc')
+            ->orderBy('startdate', 'desc')
             ->get();
 
         return view('pages.cards', compact('cards'));
@@ -22,7 +22,7 @@ class JobOfferController extends Controller
         $q = trim((string) $request->query('query', ''));
 
         $cardsQuery = JobOffer::with('employer.user')
-            ->where('isActive', true);
+            ->where('isactive', true);
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
@@ -42,7 +42,7 @@ class JobOfferController extends Controller
             });
         }
 
-        $cards = $cardsQuery->orderBy('startDate', 'desc')->get();
+        $cards = $cardsQuery->orderBy('startdate', 'desc')->get();
 
         return view('pages.cards', compact('cards'));
     }

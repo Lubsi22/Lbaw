@@ -28,7 +28,7 @@
     @endphp
     <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
             <div class="logo">
-                <a href="{{ route('pages.cards') }}">JobLens</a>
+                <a href="{{ route('login') }}">JobLens</a>
             </div>
 
             @auth

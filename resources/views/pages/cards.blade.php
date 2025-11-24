@@ -7,7 +7,7 @@
 @endpush
 
 <div class="homepage">
-    <div class="search-section">
+    <div class="search-section-cards">
         <div class="search-bar">
             <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
                 <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
