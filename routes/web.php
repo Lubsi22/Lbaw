@@ -11,7 +11,6 @@ use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\JobOfferController;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 
 // Home

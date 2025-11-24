@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;

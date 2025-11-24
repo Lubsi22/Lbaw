@@ -2,48 +2,95 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Employer;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class JobOffer extends Model
 {
-    use HasFactory;
+    use HasFactory, Notifiable;
 
     protected $table = 'job_offer';
-
-    protected $primaryKey = 'idOffer';
-
+    protected $primaryKey = 'idoffer';
     public $timestamps = false;
 
     protected $fillable = [
+        'idoffer',
         'tag',
         'title',
         'details',
-        'companyContext',
+        'companycontext',
         'description',
-        'listOfRequirements', // Postgres Array
-        'listOfContacts',     // Postgres Array
+        'listofrequirements',
+        'listofcontacts',
         'salary',
-        'schedule',           // Custom Enum Type
-        'startDate',
-        'endDate',
-        'isactive',           
-        'idemployer',         // Foreign Key
+        'schedule',
+        'startdate',
+        'enddate',
+        'isactive',
+        'idemployer'
     ];
 
-    protected $casts = [
-        'listOfRequirements' => 'array', 
-        'listOfContacts' => 'array',    
-        'startDate' => 'datetime',
-        'endDate' => 'datetime',
-        'isactive' => 'boolean', 
-        'salary' => 'float',
-    ];
-    
-    public function employer()
+    protected function casts(): array
     {
-        // belongsTo(RelatedModel, 'foreign_key', 'owner_key')
+        return [
+            'salary' => 'float',
+            'isactive' => 'boolean',
+            'startdate' => 'datetime',
+            'enddate' => 'datetime',
+        ];
+    }
+
+    public function employer(): BelongsTo
+    {
         return $this->belongsTo(Employer::class, 'idemployer', 'idemployer');
+    }
+
+    protected function listofrequirements(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $this->parsePgArray($value),
+        );
+    }
+
+    protected function listofcontacts(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $this->parsePgArray($value),
+        );
+    }
+
+    private function parsePgArray($value): array
+    {
+        if (is_null($value) || $value === '{}') {
+            return [];
+        }
+
+        // If it's already an array (e.g. from eager loading or prev cast), return it
+        if (is_array($value)) {
+            return $value;
+        }
+
+        $value = trim($value, '{}');
+
+        if ($value === '') {
+            return [];
+        }
+
+        // Regex to handle quoted strings inside the array or simple values
+        preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"|([^,]+)/', $value, $matches);
+
+        $items = [];
+        foreach ($matches[1] as $index => $quoted) {
+            if ($quoted !== '') {
+                $items[] = stripcslashes($quoted);
+            } else {
+                $items[] = $matches[2][$index];
+            }
+        }
+
+        return $items;
     }
 }
