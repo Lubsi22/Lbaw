@@ -44,5 +44,4 @@ class Employer extends Model {
     {
         return $this->hasMany(Job_Offer::class, 'idemployer', 'idemployer');
     }
-
 }

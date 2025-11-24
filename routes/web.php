@@ -15,6 +15,9 @@ use Symfony\Component\HttpKernel\Profiler\Profile;
 // Home
 Route::redirect('/', '/login');
 
+// Static pages
+Route::view('/about', 'pages.about')->name('about');
+
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
@@ -57,6 +60,7 @@ Route::controller(LogoutController::class)->group(function () {
 });
 
 Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
+    Route::get('/register', 'showRoleSelectionForm')->name('register');
+    Route::get('/register/form', 'showRegistrationForm')->name('register.form');
     Route::post('/register', 'register');
 });

@@ -6,47 +6,67 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <!-- Styles -->
-        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
-        @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
 
-        <!-- Scripts -->
-        <script src="{{ asset('js/app.js') }}" defer></script>
-        <script>
-            function toggleDropdown() {
-                const dropdown = document.getElementById('profileDropdown');
+    @stack('styles')
+
+    <script src="{{ asset('js/app.js') }}" defer></script>
+    <script>
+        function toggleDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            // Adiciona verificação para evitar erros se o dropdown não existir
+            if (dropdown) {
                 dropdown.classList.toggle('show');
             }
+        }
 
-            // Close the dropdown if clicked outside
-            window.onclick = function(event) {
-                if (!event.target.matches('.arrow')) {
-                    const dropdowns = document.getElementsByClassName('dropdown');
-                    for (let i = 0; i < dropdowns.length; i++) {
-                        const openDropdown = dropdowns[i];
-                        if (openDropdown.classList.contains('show')) {
-                            openDropdown.classList.remove('show');
-                        }
+        // Close the dropdown if clicked outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.arrow')) {
+                const dropdowns = document.getElementsByClassName('dropdown');
+                for (let i = 0; i < dropdowns.length; i++) {
+                    const openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
                     }
                 }
             }
-        </script>
-        @stack('scripts')
-    </head>
-    <body>
-        <main>
-            <header class="topbar">
-                <div class="logo">
-                    <a href="{{ route('profile.show') }}">JobLens</a>
-                </div>
-                
+        }
+    </script>
+    @stack('scripts')
+</head>
+
+<body>
+    <main>
+    @php
+        // Determine if we're currently inside the auth/register/login flow
+        $isAuthFlow = request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('register.form');
+    @endphp
+
+    <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
+            <div class="logo">
+                <a href="{{ route('cards.index') }}">JobLens</a>
+            </div>
+
+            @auth
+                {{-- Esta secção só é mostrada a utilizadores autenticados --}}
                 <nav class="menu">
-                    <a href="#">Dashboard</a>
-                    <a href="#">Jobs</a>
-                    <a href="#">Favorites</a>
+                    @if (Auth::user()->userType === 'seeker')
+                        {{-- JOB SEEKER Navigation --}}
+                        <a href="#">Dashboard (Seeker)</a>
+                        <a href="#">Jobs (Browse)</a>
+                        <a href="#">Favorites</a>
+                    @elseif (Auth::user()->userType === 'employer')
+                        {{-- EMPLOYER Navigation --}}
+                        <a href="#">Dashboard (Employer)</a>
+                        <a href="#">Post New Job</a>
+                        <a href="#">Applicants</a>
+                    @endif
 
                     <a href="#">
                         <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
@@ -61,21 +81,38 @@
                             <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
                         </a>
                         <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
-                        @auth
-                            <div class="dropdown" id="profileDropdown">
-                                <a class="button" href="{{ url('/logout') }}"> Logout </a>
-                            </div>
-                        @endauth
+                        
+                        <div class="dropdown" id="profileDropdown">
+                            <a class="button" href="{{ url('/logout') }}"> Logout </a>
+                        </div>
                     </div>
-            </header>
+                </nav>
+                
+                <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+            
+            @else
+                {{-- Esta secção só é mostrada a convidados (não logados) --}}
+                <nav class="menu">
+                    {{-- Simple navigation for guests --}}
+                    <a href="#">Browse Jobs</a>
+                    <a href="{{ route('about') }}">About Us</a>
+                    <a href="#">Contact Us</a>
+                </nav>    
+                
+                @if (!$isAuthFlow)
+                    <a class="button" href="{{ route('login') }}">Login</a>
+                @endif
+            @endauth
 
-            <section id="content">
-                @yield('content')
-            </section>
+    </header>
 
-            <footer class="siteLicence">
-                <p> © 2025 JobLens. All rights reserved. </p>
-            </footer>
-        </main>
-    </body>
+    <section id="content">
+        @yield('content')
+    </section>
+
+    <section class="siteLicence">
+        <p> © 2025 JobLens. All rights reserved. </p>
+    </section>
+    </main>
+</body>
 </html>

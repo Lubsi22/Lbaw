@@ -1,13 +1,19 @@
 main > header {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    padding: 5px;
-    margin: 5px;
-  }
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        column-gap: 48px; 
+        align-items: center;
+        padding: 5px;
+        margin: 5px;
+    }
  
 .topbar {
     background-color: white;
+}
+
+
+main > header.topbar.not-login {
+    grid-template-columns: auto 3fr auto auto;
 }
 
 .topbar .logo a {
@@ -19,8 +25,12 @@ main > header {
 
 .topbar .menu {
     display: flex;
-    align-items: center;
     gap: 25px;
+    justify-content: flex-end; 
+}
+
+.topbar.not-login .menu {
+    justify-content: flex-end;
 }
 
 .topbar .menu a {
@@ -102,4 +112,42 @@ main > header {
 .siteLicence p {
     color: white;
     margin: 0;
+}
+
+.topbar .button {
+    margin-left: 0;
+    display: inline-flex; 
+    align-items: center;
+    justify-content: center;
+    min-width: 110px; 
+}
+
+.button
+{
+    background-color: #6E8498;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    border: none;
+    border-radius: .5rem;
+    box-shadow: none;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    height: 4rem;
+    letter-spacing: .1rem;
+    line-height: 2rem;
+    padding: 0 1.5rem;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-sizing: border-box; /* ensure borders/padding don't change layout size */
+    border: 1px solid transparent; /* reserve border space to avoid shift on hover */
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.button:hover {
+    background-color: #606c76;
 }
