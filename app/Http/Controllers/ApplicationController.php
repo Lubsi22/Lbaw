@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\JobOffer;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;      
+use Illuminate\Support\Facades\Storage; 
+
+class ApplicationController extends Controller
+{
+    
+    public function apply(Request $request, $id)
+    {
+        $user = Auth::user();
+
+        if (! $user || ! $user->jobSeeker) {
+            return redirect()->back()->with('error', 'Only job seekers may apply to job offers.');
+        }
+
+        $jobOffer = JobOffer::findOrFail($id);
+
+        $validator = Validator::make($request->all(), [
+            'motivation' => 'nullable|string|max:2000',
+            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $jobSeekerId = $user->jobSeeker->idJobSeeker ?? $user->jobSeeker->id;
+        $exists = DB::table('application')
+            ->where('idoffer', $jobOffer->idoffer ?? $jobOffer->id)
+            ->where('idjobseeker', $jobSeekerId)
+            ->exists();
+
+        if ($exists) {
+            return redirect()->back()->with('error', 'You already have an active application. Delete it first if you want to submit a new one.');
+        }
+
+        $cvPath = $request->file('cv')->store('cvs', 'public');
+
+        DB::table('application')->insert([
+            'briefdescription' => $request->motivation,
+            'cvimagepath' => $cvPath,
+            'status' => 'Sent', 
+            'idoffer' => $jobOffer->idoffer ?? $jobOffer->id,
+            'idjobseeker' => $jobSeekerId,
+            'idemployer' => $jobOffer->idemployer,
+            'timestamp' => now()
+        ]);
+
+        return redirect()->route('job-offers.show', $jobOffer->idoffer ?? $jobOffer->id)
+            ->with('success', 'Application submitted successfully.');
+    }
+
+    public function destroy($idApplication)
+    {
+        $user = Auth::user();
+
+        if (!$user || !$user->jobSeeker) {
+            return redirect()->back()->with('error', 'Unauthorized.');
+        }
+
+        $application = DB::table('application')
+            ->where('idapplication', $idApplication)
+            ->first();
+
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+
+        $jobSeekerId = $user->jobSeeker->idJobSeeker ?? $user->jobSeeker->id;
+        if ($application->idjobseeker != $jobSeekerId) {
+            return redirect()->back()->with('error', 'You do not have permission to delete this application.');
+        }
+
+        if ($application->cvimagepath && Storage::disk('public')->exists($application->cvimagepath)) {
+            Storage::disk('public')->delete($application->cvimagepath);
+        }
+
+        DB::table('application')->where('idapplication', $idApplication)->delete();
+
+        return redirect()->back()->with('success', 'Your application has been deleted. You can now apply again.');
+    }
+}

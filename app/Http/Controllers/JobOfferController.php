@@ -113,6 +113,12 @@ class JobOfferController extends Controller
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
+    public function showApply($id)
+    {
+        $jobOffer = JobOffer::findOrFail($id);
+        return view('pages.job-offers.apply', compact('jobOffer'));
+    }
+
     public function destroy($id)
     {
         $user = Auth::user();
@@ -132,60 +138,30 @@ class JobOfferController extends Controller
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
     }
 
-    public function update(Request $request, $id)
+    public function apply(Request $request, $id)
     {
         $user = Auth::user();
-        if ($user->usertype !== 'Employer') {
-            abort(403, 'Unauthorized');
+
+        if (! $user || ! $user->jobSeeker) {
+            return redirect()->back()->with('error', 'Only job seekers may apply to job offers.');
         }
 
-        $employer = $user->employer;
         $jobOffer = JobOffer::findOrFail($id);
 
-        if ($jobOffer->idemployer !== $employer->idemployer) {
-            abort(403, 'Unauthorized');
-        }
-
         $validator = Validator::make($request->all(), [
-            'title' => 'required|string|max:255',
-            'tag' => 'nullable|string|max:255',
-            'details' => 'nullable|string',
-            'companyContext' => 'nullable|string',
-            'description' => 'nullable|string',
-            'listOfRequirements' => 'nullable|string',
-            'listOfContacts' => 'nullable|string',
-            'salary' => 'nullable|numeric|min:0',
-            'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
-            'startDate' => 'required|date',
-            'endDate' => 'required|date|after:startDate',
+            'motivation' => 'nullable|string|max:2000',
+            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
         ]);
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        // Process arrays
-        $requirements = $request->listOfRequirements ? array_filter(array_map('trim', explode("\n", $request->listOfRequirements))) : [];
-        $contacts = $request->listOfContacts ? array_filter(array_map('trim', explode("\n", $request->listOfContacts))) : [];
+        $cvPath = $request->file('cv')->store('cvs', 'public');
 
-        // Convert to PostgreSQL array format
-        $requirements_pg = '{' . implode(',', array_map(fn($r) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $r) . '"', $requirements)) . '}';
-        $contacts_pg = '{' . implode(',', array_map(fn($c) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $c) . '"', $contacts)) . '}';
+        // TODO: Persist application to DB (JobApplication model)
 
-        $jobOffer->update([
-            'tag' => $request->tag,
-            'title' => $request->title,
-            'details' => $request->details,
-            'companycontext' => $request->companyContext,
-            'description' => $request->description,
-            'listofrequirements' => $requirements_pg,
-            'listofcontacts' => $contacts_pg,
-            'salary' => $request->salary,
-            'schedule' => $request->schedule,
-            'startdate' => $request->startDate,
-            'enddate' => $request->endDate,
-        ]);
-
-        return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
+        return redirect()->route('job-offers.show', $jobOffer->idOffer ?? $jobOffer->id ?? $jobOffer->idoffer)
+            ->with('success', 'Application submitted successfully.');
     }
 }
