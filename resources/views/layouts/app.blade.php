@@ -77,8 +77,14 @@
                     </a>
 
                     <div class="profile">
-                        <a href="{{ url('/profile') }}">
-                            <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
+                        <a href="{{ route('profile.show') }}">
+                            @if(Auth()->user()->profilepicturepath)
+                                <img class="avatar" 
+                                src="{{Storage::url(Auth()->user()->profilepicturepath) }}">
+                            @else
+                                <img class="avatar" 
+                                src="{{asset('images/Profile_Icon.png') }}">
+                            @endif
                         </a>
                         <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
                         

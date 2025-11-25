@@ -21,7 +21,7 @@
                     src="{{Storage::url($profileP) }}">
                 @else
                     <img class="avatar" 
-                    src="{{asset('images/Profile_Icon') }}">
+                    src="{{asset('images/Profile_Icon.png') }}">
                 @endif
                 <div class="profile-text-container">
                     <h2 class="name">{{ $user->name ?? 'Name' }}</h2>
