@@ -64,7 +64,7 @@
                     @elseif (Auth::user()->usertype === 'Employer')
                         {{-- EMPLOYER Navigation --}}
                         <a href="#">Dashboard (Employer)</a>
-                        <a href="#">Post New Job</a>
+                        <a href="{{ route('job-offers.create') }}">Post New Job</a>
                         <a href="#">Applicants</a>
                     @endif
 
@@ -109,7 +109,9 @@
                                     request()->routeIs('register.form');
                     @endphp
                     @if (!$isAuthFlow)
-                        <a class="button" href="{{ route('login') }}">Login</a>
+                        <div class = "Login-button">
+                            <a class="button" href="{{ route('login') }}">Login</a>
+                        </div>
                     @endif
                 @endauth
 
