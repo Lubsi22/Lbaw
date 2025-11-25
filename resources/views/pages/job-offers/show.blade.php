@@ -81,7 +81,6 @@
                 @elseif(auth()->user()->usertype === 'Job Seeker')
                     
                     @php
-                        // Check database directly within the view
                         $existingApp = \Illuminate\Support\Facades\DB::table('application')
                             ->where('idoffer', $job_offer->idoffer)
                             ->where('idjobseeker', auth()->user()->jobSeeker->idJobSeeker ?? auth()->user()->jobSeeker->id)
