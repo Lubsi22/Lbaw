@@ -159,8 +159,6 @@ class JobOfferController extends Controller
 
         $cvPath = $request->file('cv')->store('cvs', 'public');
 
-        // TODO: Persist application to DB (JobApplication model)
-
         return redirect()->route('job-offers.show', $jobOffer->idOffer ?? $jobOffer->id ?? $jobOffer->idoffer)
             ->with('success', 'Application submitted successfully.');
     }
