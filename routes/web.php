@@ -35,12 +35,12 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
     Route::get('/profile', 'show')->name('profile.show');
 });
 
-// Authenticated Job Offer Management (Employer)
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
     Route::get('job-offers/index', 'index')->name('job-offers.index');
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
-    Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id'); 
+    Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
