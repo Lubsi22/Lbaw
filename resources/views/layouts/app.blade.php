@@ -93,6 +93,7 @@
                             <form action="{{ route('deleteAccount') }}" method="POST"
                                 onsubmit="return confirm('Are you sure you want to deactivate your account?')">
                                 @csrf
+                                @method('DELETE')
                                 <button class="button" type="submit">
                                     Delete Account
                                 </button>
