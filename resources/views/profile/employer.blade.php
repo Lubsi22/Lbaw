@@ -28,7 +28,6 @@
                     <p class="username">@ {{ $user->username ?? 'Username' }}</p>
                     <div class="basic-info">
                         <span>| {{ $user->location ?? 'Location' }}</span>
-                        <span>| {{ $user->userStatus ?? 'Status' }}</span>
                     </div>
                 </div>
             </div>

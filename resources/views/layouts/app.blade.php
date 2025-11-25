@@ -109,7 +109,9 @@
                                     request()->routeIs('register.form');
                     @endphp
                     @if (!$isAuthFlow)
-                        <a class="button" href="{{ route('login') }}">Login</a>
+                        <div class = "Login-button">
+                            <a class="button" href="{{ route('login') }}">Login</a>
+                        </div>
                     @endif
                 @endauth
 

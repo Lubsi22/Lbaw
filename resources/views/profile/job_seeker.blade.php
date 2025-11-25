@@ -29,7 +29,6 @@
                     <div class="basic-info">
                         <span>{{ $age ?? 'Age' }}</span>
                         <span>| {{ $user->location ?? 'Location' }}</span>
-                        <span>| {{ $user->userStatus ?? 'Status' }}</span>
                     </div>
                 </div>
             </div>
