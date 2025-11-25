@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,7 @@ class JobOfferController extends Controller
         return view('pages.job-offers.create');
     }
 
-     public function index()
+    public function index()
     {
         $cards = JobOffer::where('isactive', true)
             ->with('employer.user')
@@ -32,11 +33,9 @@ class JobOfferController extends Controller
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
-                $tsQuery = $q;
-
                 $qb->whereRaw(
-                    "to_tsvector('english', coalesce(title,'') || ' ' || coalesce(description,'')) @@ plainto_tsquery('english', ?)",
-                    [$tsQuery]
+                    "job_offer_weighted_tsvector(coalesce(title,''), coalesce(tag,''), coalesce(details,''), coalesce(description,''), coalesce(companycontext,''), coalesce(listofrequirements,ARRAY[]::text[]), coalesce(listofcontacts,ARRAY[]::text[])) @@ plainto_tsquery('english', ?)",
+                    [$q]
                 )
                 ->orWhere('title', 'ilike', "%{$q}%")
                 ->orWhere('description', 'ilike', "%{$q}%")
@@ -61,12 +60,12 @@ class JobOfferController extends Controller
             'details' => 'nullable|string',
             'companyContext' => 'nullable|string',
             'description' => 'nullable|string',
-            'listOfRequirements' => 'nullable|string',
+            'listOfRequirements' => 'nullable|string', 
             'listOfContacts' => 'nullable|string',
             'salary' => 'nullable|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
-            'startdate' => 'required|date',
-            'enddate' => 'required|date|after:startDate',
+            'startDate' => 'required|date',
+            'endDate' => 'required|date|after:startDate',
         ]);
 
         if ($validator->fails()) {
@@ -80,13 +79,14 @@ class JobOfferController extends Controller
 
         $employer = $user->employer;
 
-        // Process arrays
-        $requirements = $request->listOfRequirements ? array_filter(array_map('trim', explode("\n", $request->listOfRequirements))) : [];
-        $contacts = $request->listOfContacts ? array_filter(array_map('trim', explode("\n", $request->listOfContacts))) : [];
-
-        // Convert to PostgreSQL array format
-        $requirements_pg = '{' . implode(',', array_map(fn($r) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $r) . '"', $requirements)) . '}';
-        $contacts_pg = '{' . implode(',', array_map(fn($c) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $c) . '"', $contacts)) . '}';
+        // Process textarea input into arrays
+        $requirements = $request->listOfRequirements 
+            ? array_filter(array_map('trim', explode("\n", $request->listOfRequirements))) 
+            : [];
+            
+        $contacts = $request->listOfContacts 
+            ? array_filter(array_map('trim', explode("\n", $request->listOfContacts))) 
+            : [];
 
         JobOffer::create([
             'tag' => $request->tag,
@@ -94,8 +94,8 @@ class JobOfferController extends Controller
             'details' => $request->details,
             'companycontext' => $request->companyContext,
             'description' => $request->description,
-            'listofrequirements' => $requirements_pg,
-            'listofcontacts' => $contacts_pg,
+            'listofrequirements' => $requirements,
+            'listofcontacts' => $contacts,    
             'salary' => $request->salary,
             'schedule' => $request->schedule,
             'startdate' => $request->startdate,

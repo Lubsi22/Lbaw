@@ -17,7 +17,6 @@ class JobOffer extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'idoffer',
         'tag',
         'title',
         'details',
@@ -52,6 +51,7 @@ class JobOffer extends Model
     {
         return Attribute::make(
             get: fn ($value) => $this->parsePgArray($value),
+            set: fn ($value) => $this->toPgArray($value)
         );
     }
 
@@ -59,7 +59,21 @@ class JobOffer extends Model
     {
         return Attribute::make(
             get: fn ($value) => $this->parsePgArray($value),
+            set: fn ($value) => $this->toPgArray($value)
         );
+    }
+
+    private function toPgArray($value): string
+    {
+        if (is_string($value)) return $value; // Already string
+        if (empty($value) || !is_array($value)) return '{}';
+
+        $items = array_map(function($item) {
+            // Escape backslashes and double quotes
+            return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $item) . '"';
+        }, $value);
+
+        return '{' . implode(',', $items) . '}';
     }
 
     private function parsePgArray($value): array
@@ -67,19 +81,15 @@ class JobOffer extends Model
         if (is_null($value) || $value === '{}') {
             return [];
         }
-
-        // If it's already an array (e.g. from eager loading or prev cast), return it
         if (is_array($value)) {
             return $value;
         }
 
         $value = trim($value, '{}');
-
         if ($value === '') {
             return [];
         }
 
-        // Regex to handle quoted strings inside the array or simple values
         preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"|([^,]+)/', $value, $matches);
 
         $items = [];
