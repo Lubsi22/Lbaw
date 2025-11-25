@@ -37,6 +37,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
 });
 
 Route::controller(JobOfferController::class)->group(function () {
+    Route::get('/job-offers', 'index')->name('job-offers.index');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
 });
 

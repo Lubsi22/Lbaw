@@ -140,7 +140,7 @@ class JobOfferController extends Controller
         }
 
         $employer = $user->employer;
-        $jobOffer = Job_Offer::findOrFail($id);
+        $jobOffer = JobOffer::findOrFail($id);
 
         if ($jobOffer->idemployer !== $employer->idemployer) {
             abort(403, 'Unauthorized');
