@@ -1,57 +1,54 @@
 <?php
 
-use App\Http\Controllers\Auth\DeleteController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+// Controllers
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\JobOfferController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ApplicationController;
 
+// Auth Controllers
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use Symfony\Component\HttpKernel\Profiler\Profile;
+use App\Http\Controllers\Auth\DeleteController;
+
+// --- Routes ---
 
 // Home
-Route::redirect('/', '/pages/cards')->name('pages.cards');
+Route::redirect('/', '/pages/cards')->name('home');
 
 // Static pages
 Route::view('/about', 'pages.about')->name('about');
 
-// Cards (
-Route::controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
+Route::controller(JobOfferController::class)->group(function () {
+    Route::get('/pages/cards', 'index')->name('pages.cards'); 
+    Route::get('/pages/cards/search', 'search')->name('pages.cards.search'); 
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
+// Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
-    
 });
 
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
+    Route::get('job-offers/index', 'index')->name('job-offers.index');
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
-    Route::put('/job-offers/{id}', 'update')->name('job-offers.update');
-    Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+    Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
-    Route::get('/job-offers', 'index')->name('job-offers.index');
-    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id'); 
 });
 
-// API (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');              // create card
-    Route::delete('/api/cards/{card}', 'destroy');   // delete card
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store'); // add item to card
-    Route::patch('/api/items/{item}', 'update');     // update item
-    Route::delete('/api/items/{item}', 'destroy');   // delete item
+Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
+    Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
+    Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
 });
 
 
@@ -66,7 +63,7 @@ Route::controller(LogoutController::class)->group(function () {
 });
 
 Route::controller(DeleteController::class)->group(function () {
-    Route::post('/deleteAccount', 'delete') -> name('deleteAccount');
+    Route::post('/deleteAccount', 'delete')->name('deleteAccount');
 });
 
 Route::controller(RegisterController::class)->group(function () {
@@ -74,9 +71,3 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register/form', 'showRegistrationForm')->name('register.form');
     Route::post('/register', 'register');
 });
-
-Route::controller(JobOfferController::class)->group(function () {
-    Route::get('/pages/cards', 'index')->name('pages.cards');
-    Route::get('/pages/cards', 'search')->name('pages.cards.search');
-});
-

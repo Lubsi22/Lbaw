@@ -10,15 +10,13 @@ use Illuminate\Support\Facades\Gate;
 
 use App\Models\Card;
 
-class CardController extends Controller
-{
+class CardController extends Controller {
     /**
      * Display the details of a specific card.
      */
-    public function show(Card $card): View
-    {
+    public function show(Card $card): View {
         // Ensure the current user is authorized to view this card.
-        Gate::authorize('view', $card);  
+        Gate::authorize('view', $card);
 
         // Preload the card's items, ordered by id.
         $card->load('items');
@@ -32,16 +30,13 @@ class CardController extends Controller
     /**
      * Display a listing of the user's cards.
      */
-    public function index()
-    {
+    public function index(): View {
         // Ensure the current user is authorized to view card listings.
         Gate::authorize('viewAny', Card::class);
 
-        // The current user is authorized to list cards.
 
-        // Retrieve all cards that belong to the user, ordered by id.
-        $cards = Auth::user()
-            ->cards()
+        $userId = Auth::id();
+        $cards = Card::where('user_id', $userId)
             ->orderBy('id')
             ->get();
 
@@ -54,8 +49,7 @@ class CardController extends Controller
     /**
      * Store a newly created card in storage.
      */
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
         // Ensure the current user is authorized to create a card.
         Gate::authorize('create', Card::class);
 
@@ -72,8 +66,7 @@ class CardController extends Controller
     /**
      * Deletes a specific card.
      */
-    public function destroy(Card $card)
-    {
+    public function destroy(Card $card) {
         // Ensure the current user is authorized to delete this card.
         Gate::authorize('delete', $card);
 

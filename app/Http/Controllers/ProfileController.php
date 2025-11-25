@@ -11,37 +11,47 @@ use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 
-class ProfileController extends Controller{
+class ProfileController extends Controller {
 
-    public function show(){
+    public function show() {
 
         $user = Auth::user();
 
-        if($user -> usertype == 'Job Seeker'){
+        if ($user->usertype == 'Job Seeker') {
             return $this->showJobSeeker($user);
         }
 
-        if($user -> usertype == 'Employer'){
+        if ($user->usertype == 'Employer') {
             return $this->showEmployer($user);
         }
     }
 
 
-    private function showJobSeeker(User $user){
+    private function showJobSeeker(User $user) {
 
-        $profileP = $user -> profilepicturepath;
+        $profileP = $user->profilepicturepath;
 
         $jobSeeker = $user->jobSeeker;
 
+        if (! $jobSeeker) {
+            // Provide safe defaults when no related Job_Seeker record exists
+            $links = [];
+            $experiences = [];
+            $education = [];
+            $certifications = [];
+            $languages = [];
+            $resume = null;
+            $birth = null;
+        } else {
+            $links = $jobSeeker->personallinks ?? [];
+            $experiences = $jobSeeker->experience ?? [];
+            $education = $jobSeeker->education ?? [];
+            $certifications = $jobSeeker->certifications ?? [];
+            $languages = $jobSeeker->languages ?? [];
+            $resume = $jobSeeker->resume ?? null;
 
-        $links = $jobSeeker->personallinks ?? [];
-        $experiences = $jobSeeker -> experience ?? [];
-        $education = $jobSeeker -> education ?? [];
-        $certifications = $jobSeeker -> certifications ?? [];
-        $languages = $jobSeeker -> languages ?? [];
-        $resume = $jobSeeker -> resume;
-
-        $birth = $jobSeeker->birthdate;
+            $birth = $jobSeeker->birthdate ?? null;
+        }
 
         $age = null;
         if ($jobSeeker && $birth) {
@@ -61,16 +71,15 @@ class ProfileController extends Controller{
             'languages' => $languages,
             'resume' => $resume,
         ]);
-
     }
 
-    private function showEmployer(User $user)
-    {   
-        $profileP = $user -> profilepicturepath;
+    private function showEmployer(User $user) {
+        $profileP = $user->profilepicturepath;
 
         $employer = $user->employer;
 
-        $job_offers = $employer->jobOffers;
+        // If employer relation is missing, provide an empty collection for job offers
+        $job_offers = $employer ? $employer->jobOffers : collect();
 
         return view('profile.employer', [
             'user' => $user,
@@ -79,5 +88,4 @@ class ProfileController extends Controller{
             'job_offers' => $job_offers,
         ]);
     }
-
 }

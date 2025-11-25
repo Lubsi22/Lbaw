@@ -21,7 +21,7 @@ class Employer extends Model {
 
     protected $fillable = [
         'idemployer',
-        'aboutUs',
+        'aboutus',
         'tag',
         'ceo',
         'chro',
@@ -30,6 +30,7 @@ class Employer extends Model {
         'revenue',
         'activeJobOffers',
         'id',
+        'activejoboffers',
     ];
 
     protected $casts = [
@@ -37,8 +38,7 @@ class Employer extends Model {
         'activeJobOffers' => 'int',
     ];
 
-    public function user(): BelongsTo
-    {
+    public function user(): BelongsTo {
         return $this->belongsTo(User::class, 'idemployer', 'id');
     }
 
@@ -47,3 +47,4 @@ class Employer extends Model {
         return $this->hasMany(JobOffer::class, 'idemployer', 'idemployer');
     }
 }
+
