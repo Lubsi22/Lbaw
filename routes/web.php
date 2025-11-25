@@ -63,7 +63,7 @@ Route::controller(LogoutController::class)->group(function () {
 });
 
 Route::controller(DeleteController::class)->group(function () {
-    Route::post('/deleteAccount', 'delete')->name('deleteAccount');
+    Route::delete('/deleteAccount', 'delete')->name('deleteAccount');
 });
 
 Route::controller(RegisterController::class)->group(function () {
