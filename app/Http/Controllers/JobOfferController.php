@@ -113,6 +113,12 @@ class JobOfferController extends Controller
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
+    public function showApply($id)
+    {
+        $jobOffer = JobOffer::findOrFail($id);
+        return view('pages.job-offers.apply', compact('jobOffer'));
+    }
+
     public function destroy($id)
     {
         $user = Auth::user();
@@ -130,5 +136,32 @@ class JobOfferController extends Controller
         $jobOffer->delete();
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
+    }
+
+    public function apply(Request $request, $id)
+    {
+        $user = Auth::user();
+
+        if (! $user || ! $user->jobSeeker) {
+            return redirect()->back()->with('error', 'Only job seekers may apply to job offers.');
+        }
+
+        $jobOffer = JobOffer::findOrFail($id);
+
+        $validator = Validator::make($request->all(), [
+            'motivation' => 'nullable|string|max:2000',
+            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $cvPath = $request->file('cv')->store('cvs', 'public');
+
+        // TODO: Persist application to DB (JobApplication model)
+
+        return redirect()->route('job-offers.show', $jobOffer->idOffer ?? $jobOffer->id ?? $jobOffer->idoffer)
+            ->with('success', 'Application submitted successfully.');
     }
 }

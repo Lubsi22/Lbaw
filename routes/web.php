@@ -26,6 +26,7 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards', 'index')->name('pages.cards'); 
     Route::get('/pages/cards/search', 'search')->name('pages.cards.search'); 
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
 // Authenticated Profile Routes
@@ -38,6 +39,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+    Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
 });
 
 // Authentication

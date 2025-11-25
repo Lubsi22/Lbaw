@@ -78,9 +78,7 @@
                         <button type="submit" class="delete-btn">Delete</button>
                     </form>
                 @elseif(auth()->user()->usertype === 'Job Seeker')
-                    <a href="#" class="apply-btn">
-                        Apply
-                    </a>
+                    <a href="{{ route('job-offers.apply.form', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
                 @endif
             @endauth
         </div>
