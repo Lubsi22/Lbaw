@@ -7,6 +7,7 @@ use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ApplicationController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\LoginController;
@@ -40,6 +41,11 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
+});
+
+Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
+    Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
+    Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
 });
 
 // Authentication

@@ -75,10 +75,41 @@
                     <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="delete-btn">Delete</button>
+                        <button type="submit" class="delete-btn">Delete Offer</button>
                     </form>
+
                 @elseif(auth()->user()->usertype === 'Job Seeker')
-                    <a href="{{ route('job-offers.apply.form', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
+                    
+                    @php
+                        // Check database directly within the view
+                        $existingApp = \Illuminate\Support\Facades\DB::table('application')
+                            ->where('idoffer', $job_offer->idoffer)
+                            ->where('idjobseeker', auth()->user()->jobSeeker->idJobSeeker ?? auth()->user()->jobSeeker->id)
+                            ->first();
+                    @endphp
+
+                    @if($existingApp)
+                        <div class="application-status" style="text-align: center; margin-top: 15px;">
+                            <p style="color: #2c3e50; font-weight: bold;">
+                                You have already applied!
+                            </p>
+                            <p style="font-size: 0.8em; margin-bottom: 10px;">
+                                To apply again, delete your old application.
+                            </p>
+                            
+                            <form action="{{ route('applications.destroy', $existingApp->idapplication) }}" method="POST" onsubmit="return confirm('Are you sure? This will delete your current application.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="delete-btn" style="background-color: #d9534f; width: 100%;">
+                                    Delete Application
+                                </button>
+                            </form>
+                        </div>
+
+                    @else
+                        <a href="{{ route('job-offers.apply.form', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
+                    @endif
+
                 @endif
             @endauth
         </div>
