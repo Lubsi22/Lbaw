@@ -71,12 +71,18 @@ class RegisterController extends Controller {
         // Create minimal role-specific related record (Job_Seeker or Employer)
         if ($request->role === 'seeker') {
             Job_Seeker::create([
-                'idJobSeeker' => $user->id,
+                'idjobseeker' => $user->id,
             ]);
         } else {
             Employer::create([
-                'idEmployer' => $user->id,
+                'idemployer' => $user->id,
                 'tag' => $request->company_name ?: null,
+                // Provide required non-null fields with safe defaults to satisfy DB constraints
+                'aboutus' => '',
+                'ceo' => '',
+                'headquarters' => '',
+                'revenue' => 1.0,
+                'activejoboffers' => 0,
             ]);
         }
 
@@ -86,8 +92,7 @@ class RegisterController extends Controller {
         // Regenerate session for security (protection against session fixation)
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message
-        return redirect()->route('cards.index')
+        return redirect()->route('profile.show')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

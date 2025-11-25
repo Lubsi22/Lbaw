@@ -50,7 +50,6 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
 });
 
 
-// Authentication
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
