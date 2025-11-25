@@ -50,7 +50,7 @@
 
     <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
             <div class="logo">
-                <a href="{{ route('job-offers.index') }}">JobLens</a>
+                <a href="{{ route('pages.cards') }}">JobLens</a>
             </div>
 
             @auth
