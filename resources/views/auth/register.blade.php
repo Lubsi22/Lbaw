@@ -8,13 +8,12 @@
 
 <div class="registerPage" id="registration">
   <h2>Register as a {{ $role === 'seeker' ? 'Job Seeker' : 'Employer' }}</h2>
-  
+
   <form method="POST" action="{{ route('register') }}">
     @csrf
-  
-    {{-- Hidden field to pass the role to the POST endpoint --}}
+
     <input type="hidden" name="role" value="{{ $role }}">
-  
+
     @if ($role === 'seeker')
     <label for="name">Name</label>
     <input
@@ -28,7 +27,7 @@
     <span id="name-error" class="error" role="alert">{{ $message }}</span>
     @enderror
     @endif
-  
+
     @if ($role === 'employer')
     <label for="company_name">Company Name</label>
     <input
@@ -42,9 +41,8 @@
     <span class="error" role="alert">{{ $message }}</span>
     @enderror
     @endif
-  
-  
-    {{-- Common fields --}}
+
+
     <label for="username">Username</label>
     <input
       id="username"
@@ -56,7 +54,24 @@
     @error('username')
     <span id="username-error" class="error" role="alert">{{ $message }}</span>
     @enderror
-  
+
+    @if ($role === 'seeker')
+    <label for="birthdate">Date of Birth</label>
+    <input
+      id="birthdate"
+      class="form-control @error('birthdate') is-invalid @enderror"
+      type="text"
+      name="birthdate"
+      value="{{ old('birthdate') }}"
+      placeholder="YYYY-MM-DD"
+      required
+      autocomplete="birthdate">
+    @error('birthdate')
+    <span id="invalid-birthdate" class="error" role="alert">{{ $message }}</span>
+    @enderror
+    @endif
+
+
     <label for="email">E-Mail Address</label>
     <input
       id="email"
@@ -69,7 +84,33 @@
     @error('email')
     <span id="email-error" class="error" role="alert">{{ $message }}</span>
     @enderror
-  
+
+    <label for="phoneNumber">Phone Number</label>
+    <input
+      id="phoneNumber"
+      type="phoneNumber"
+      name="phoneNumber"
+      value="{{ old('phoneNumber') }}"
+      required
+      autocomplete="phoneNumber"
+      inputmode="phoneNumber">
+    @error('phoneNumber')
+    <span id="phoneNumber-error" class="error" role="alert">{{ $message }}</span>
+    @enderror
+
+    <label for="location">Location</label>
+    <input
+      id="location"
+      type="location"
+      name="location"
+      value="{{ old('location') }}"
+      required
+      autocomplete="location"
+      inputmode="location">
+    @error('location')
+    <span id="location-error" class="error" role="alert">{{ $message }}</span>
+    @enderror
+
     <label for="password">Password</label>
     <input
       id="password"
@@ -80,7 +121,7 @@
     @error('password')
     <span id="password-error" class="error" role="alert">{{ $message }}</span>
     @enderror
-  
+
     <label for="password-confirm">Confirm Password</label>
     <input
       id="password-confirm"
@@ -88,15 +129,14 @@
       name="password_confirmation"
       required
       autocomplete="new-password">
-  
-    {{-- action buttons --}}
+
     <div class="form-actions">
       <a class="button button--outline" href="{{ route('login') }}">Leave</a>
       <a class="button button--outline" href="{{ route('register') }}">Change Role</a>
       <button class="button" type="submit">Register</button>
     </div>
   </form>
-  
-  
+
+
   @endsection
-  </div>
+</div>

@@ -5,14 +5,12 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class DatabaseSeeder extends Seeder
-{
+class DatabaseSeeder extends Seeder {
     /**
      * Runs database/thingy-seed.sql as-is.
      * The SQL reads current_setting('app.schema', true) and defaults to 'thingy'.
      */
-    public function run(): void
-    {
+    public function run(): void {
         // Get schema name from environment (e.g., .env or .env.testing)
         $schema = env('DB_SCHEMA');
 
@@ -25,11 +23,25 @@ class DatabaseSeeder extends Seeder
         if ($schema !== null) {
             DB::statement("SELECT set_config('app.schema', ?, false)", [$schema]);
         }
-
-        // Run the SQL script
-        DB::unprepared($sql);
+        
+        if (env('USE_RAW_SQL_SEED', true)) {
+            DB::unprepared($sql);
+        } else {
+            $this->command?->info('Skipping raw SQL seed because USE_RAW_SQL_SEED is false.');
+        }
 
         // Show a message in the Artisan console
         $this->command?->info('Database seeded using schema: ' . ($schema ?? 'thingy (default)'));
+
+        $tableName = $schema . '.users';
+
+        $maxId = DB::scalar("SELECT MAX(id) FROM {$tableName}");
+
+        if ($maxId) {
+            DB::statement(
+                "SELECT setval(pg_get_serial_sequence('{$tableName}', 'id'), {$maxId})"
+            );
+            $this->command?->info("Fixed 'users' sequence to starts at ID: " . ($maxId + 1));
+        }
     }
 }

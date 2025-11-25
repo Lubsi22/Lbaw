@@ -48,6 +48,7 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
 });
 
+
 // Authentication
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');

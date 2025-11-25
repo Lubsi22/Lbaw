@@ -89,13 +89,14 @@
         align-items: center;
         width: 100%;
         gap: 20px; 
+        white-space: nowrap;
+        overflow: visible;
     }
 
     .button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        
         height: 3.8rem;
         font-size: 1.1rem;
         font-weight: 700;
