@@ -50,7 +50,7 @@
 
     <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
             <div class="logo">
-                <a href="{{ route('cards.index') }}">JobLens</a>
+                <a href="{{ route('job-offers.index') }}">JobLens</a>
             </div>
 
             @auth
@@ -59,7 +59,7 @@
                     @if (Auth::user()->usertype === 'Job Seeker')
                         {{-- JOB SEEKER Navigation --}}
                         <a href="#">Dashboard (Seeker)</a>
-                        <a href="#">Jobs (Browse)</a>
+                        <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                         <a href="#">Favorites</a>
                     @elseif (Auth::user()->usertype === 'Employer')
                         {{-- EMPLOYER Navigation --}}
@@ -96,19 +96,22 @@
                 </nav>
                 
             
-            @else
-                {{-- Esta secção só é mostrada a convidados (não logados) --}}
-                <nav class="menu">
-                    {{-- Simple navigation for guests --}}
-                    <a href="#">Browse Jobs</a>
-                    <a href="{{ route('about') }}">About Us</a>
-                    <a href="#">Contact Us</a>
-                </nav>    
-                
-                @if (!$isAuthFlow)
-                    <a class="button" href="{{ route('login') }}">Login</a>
-                @endif
-            @endauth
+                @else
+                    <nav class="menu">
+                            {{-- Simple navigation for guests --}}
+                            <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                            <a href="{{ route('about') }}">About Us</a>
+                            <a href="#">Contact Us</a>
+                    </nav>    
+                    @php
+                        $isAuthFlow = request()->routeIs('login') || 
+                                    request()->routeIs('register') || 
+                                    request()->routeIs('register.form');
+                    @endphp
+                    @if (!$isAuthFlow)
+                        <a class="button" href="{{ route('login') }}">Login</a>
+                    @endif
+                @endauth
 
     </header>
 

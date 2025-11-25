@@ -55,6 +55,23 @@
     <span id="username-error" class="error" role="alert">{{ $message }}</span>
     @enderror
 
+    @if ($role === 'seeker')
+    <label for="birthdate">Date of Birth</label>
+    <input
+      id="birthdate"
+      class="form-control @error('birthdate') is-invalid @enderror"
+      type="text"
+      name="birthdate"
+      value="{{ old('birthdate') }}"
+      placeholder="YYYY-MM-DD"
+      required
+      autocomplete="birthdate">
+    @error('birthdate')
+    <span id="invalid-birthdate" class="error" role="alert">{{ $message }}</span>
+    @enderror
+    @endif
+
+
     <label for="email">E-Mail Address</label>
     <input
       id="email"

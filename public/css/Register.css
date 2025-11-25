@@ -37,7 +37,8 @@
 #registration input[type="email"],
 #registration input[type="password"],
 #registration input[type="phoneNumber"],
-#registration input[type="location"] {
+#registration input[type="location"],
+#registration input[type="birthdate"] {
     width: 100%;
     background-color: #ffffff;
     border: none;

@@ -1,22 +1,20 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
-
-class Job_Offer extends Model{
-
+class JobOffer extends Model
+{
     use HasFactory, Notifiable;
 
     protected $table = 'job_offer';
     protected $primaryKey = 'idoffer';
     public $timestamps = false;
-    public $incrementing = true;
 
     protected $fillable = [
         'idoffer',
@@ -35,7 +33,8 @@ class Job_Offer extends Model{
         'idemployer'
     ];
 
-    protected function casts(): array {
+    protected function casts(): array
+    {
         return [
             'salary' => 'float',
             'isactive' => 'boolean',
@@ -44,37 +43,43 @@ class Job_Offer extends Model{
         ];
     }
 
-
     public function employer(): BelongsTo
     {
         return $this->belongsTo(Employer::class, 'idemployer', 'idemployer');
     }
 
-    public function __get($key)
+    protected function listofrequirements(): Attribute
     {
-        if (in_array($key, ['listofrequirements', 'listofcontacts'])) {
-            $value = $this->getAttributes()[$key] ?? null;
-
-            if ($value === null) {
-                return [];
-            }
-
-            if (is_string($value) && str_starts_with($value, '{') && str_ends_with($value, '}')) {
-                return $this->parsePgArray($value);
-            }
-        }
-
-        return parent::__get($key);
+        return Attribute::make(
+            get: fn ($value) => $this->parsePgArray($value),
+        );
     }
 
-    private function parsePgArray(string $value): array
+    protected function listofcontacts(): Attribute
     {
+        return Attribute::make(
+            get: fn ($value) => $this->parsePgArray($value),
+        );
+    }
+
+    private function parsePgArray($value): array
+    {
+        if (is_null($value) || $value === '{}') {
+            return [];
+        }
+
+        // If it's already an array (e.g. from eager loading or prev cast), return it
+        if (is_array($value)) {
+            return $value;
+        }
+
         $value = trim($value, '{}');
 
         if ($value === '') {
             return [];
         }
 
+        // Regex to handle quoted strings inside the array or simple values
         preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"|([^,]+)/', $value, $matches);
 
         $items = [];
@@ -88,6 +93,4 @@ class Job_Offer extends Model{
 
         return $items;
     }
-
-
 }

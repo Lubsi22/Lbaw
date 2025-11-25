@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,8 @@ class Employer extends Model {
         'team',
         'headquarters',
         'revenue',
+        'activeJobOffers',
+        'id',
         'activejoboffers',
     ];
 
@@ -39,7 +42,9 @@ class Employer extends Model {
         return $this->belongsTo(User::class, 'idemployer', 'id');
     }
 
-    public function jobOffers() {
-        return $this->hasMany(Job_Offer::class, 'idemployer', 'idemployer');
+    public function jobOffers()
+    {
+        return $this->hasMany(JobOffer::class, 'idemployer', 'idemployer');
     }
 }
+

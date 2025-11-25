@@ -6,21 +6,21 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\JobOfferController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\JobOfferController;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 
 // Home
-Route::redirect('/', '/login');
+Route::redirect('/', '/pages/cards')->name('pages.cards');
 
 // Static pages
 Route::view('/about', 'pages.about')->name('about');
 
-// Cards (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
+// Cards (
+Route::controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
@@ -33,8 +33,13 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
-    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::put('/job-offers/{id}', 'update')->name('job-offers.update');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+});
+
+Route::controller(JobOfferController::class)->group(function () {
+    Route::get('/job-offers', 'index')->name('job-offers.index');
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
 });
 
 // API (authentication required)
@@ -68,3 +73,9 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register/form', 'showRegistrationForm')->name('register.form');
     Route::post('/register', 'register');
 });
+
+Route::controller(JobOfferController::class)->group(function () {
+    Route::get('/pages/cards', 'index')->name('pages.cards');
+    Route::get('/pages/cards', 'search')->name('pages.cards.search');
+});
+

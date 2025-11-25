@@ -239,6 +239,27 @@ section h3 {
     margin-bottom: 1rem;
 }
 
+.job-offer-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.edit-btn {
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.edit-btn:hover {
+    background-color: #0056b3;
+    color: white;
+}
+
 .delete-form {
     margin-left: auto;
 }
@@ -255,4 +276,63 @@ section h3 {
 
 .delete-btn:hover {
     background-color: #c82333;
+}
+
+/* Edit form styles */
+#edit-form input,
+#edit-form textarea,
+#edit-form select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+#edit-form input:focus,
+#edit-form textarea:focus,
+#edit-form select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+#edit-form textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+#edit-form select {
+    background-color: white;
+}
+
+#edit-form button[type="submit"] {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-right: 0.5rem;
+}
+
+#edit-form button[type="submit"]:hover {
+    background-color: #218838;
+}
+
+#edit-form button[type="button"] {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#edit-form button[type="button"]:hover {
+    background-color: #5a6268;
 }

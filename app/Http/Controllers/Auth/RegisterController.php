@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+use Carbon\Carbon;
+
+
 use Illuminate\View\View;
 
 use App\Models\User;
@@ -42,8 +45,10 @@ class RegisterController extends Controller {
 
     public function register(Request $request) {
 
+        $beforeDate = Carbon::now()->subYears(18)->format('Y-m-d');
+
         // Registration inputs
-        $request->validate([
+        $rules = [
             'role' => 'required|in:seeker,employer',
             'name' => 'required_if:role,seeker|string|max:250',
             'company_name' => 'required_if:role,employer|string|max:250',
@@ -52,7 +57,17 @@ class RegisterController extends Controller {
             'phoneNumber' => 'required|digits:9|unique:users,phonenumber',
             'location' => 'required|string|max:30',
             'password' => 'required|min:8|max:255|confirmed',
-        ]);
+        ];
+
+        // birthdate is required only for seekers
+        $rules['birthdate'] = 'required_if:role,seeker|date_format:Y-m-d|before_or_equal:' . $beforeDate;
+
+        $messages = [
+            'birthdate.date_format' => 'Please use the format YYYY-MM-DD',
+            'birthdate.before_or_equal' => 'You must be at least 18 years old',
+        ];
+
+        $request->validate($rules, $messages);
 
         // Use company_name as the stored user.name for employers, otherwise use personal name
         $storedName = $request->role === 'employer' ? $request->company_name : $request->name;
@@ -72,12 +87,12 @@ class RegisterController extends Controller {
         if ($request->role === 'seeker') {
             Job_Seeker::create([
                 'idjobseeker' => $user->id,
+                'birthdate' => $request->input('birthdate', Carbon::now()->subYears(18)->toDateString()),
             ]);
         } else {
             Employer::create([
                 'idemployer' => $user->id,
                 'tag' => $request->company_name ?: null,
-                // Provide required non-null fields with safe defaults to satisfy DB constraints
                 'aboutus' => '',
                 'ceo' => '',
                 'headquarters' => '',
