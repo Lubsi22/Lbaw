@@ -31,6 +31,7 @@ main > header.topbar.not-login {
 
 .topbar.not-login .menu {
     justify-content: flex-end;
+    align-items: center;
 }
 
 .topbar .menu a {

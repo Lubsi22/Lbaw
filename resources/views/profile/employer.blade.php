@@ -81,7 +81,7 @@
         </div>
 
         <div class = "right-column">
-            <h3>Active Job Offers</h3>
+            <h3>Job Offers</h3>
             <ul>
                 @foreach($job_offers as $job_offer)
                     <li class="job-offer-item">
@@ -103,8 +103,10 @@
                     </li>
                 @endforeach
             </ul>
-
-            <a href="{{ route('job-offers.create') }}" class="create-job-offer-btn">Create New Job Offer</a>
+            <div class = "button-Card">
+                <a href="{{ route('job-offers.create') }}" class="create-job-offer-btn">Create New Job Offer</a>
+            </div>
+            
 
         </div>
 
