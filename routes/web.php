@@ -34,6 +34,8 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy');
+    Route::get('/job-offers/{id}/apply', 'showApplyForm')->name('job-offers.applyForm');
+    Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
 });
 
 Route::controller(JobOfferController::class)->group(function () {

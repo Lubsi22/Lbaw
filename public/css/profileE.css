@@ -256,3 +256,18 @@ section h3 {
 .delete-btn:hover {
     background-color: #c82333;
 }
+
+.apply-btn {
+    background-color: #6E8498;
+    text-decoration: none;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.apply-btn:hover {
+    background-color: #606c76;
+}

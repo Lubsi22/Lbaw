@@ -70,11 +70,19 @@
                 <p><strong>End:</strong> {{ $job_offer->enddate }}</p>
             </section>
 
-            <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="delete-btn">Delete</button>
-            </form>
+            @auth
+                @if(auth()->user()->usertype === 'Employer' && auth()->user()->employer && auth()->user()->employer->idemployer == $job_offer->idemployer)
+                    <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="delete-btn">Delete</button>
+                    </form>
+                @elseif(auth()->user()->usertype === 'Job Seeker')
+                    <a href="{{ route('job-offers.applyForm', $job_offer->idoffer) }}" class="apply-btn">
+                        Apply
+                    </a>
+                @endif
+            @endauth
         </div>
     </div>
 </div>
