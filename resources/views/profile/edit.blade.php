@@ -53,7 +53,13 @@
 
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="name">Name</label>
+                    <label for="name">
+                        @if ($user->usertype === 'Employer')
+                        Company Name
+                        @else
+                        Name
+                        @endif
+                    </label>
                     <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" required>
                 </div>
 
@@ -95,14 +101,12 @@
 
             @elseif ($user->usertype === 'Employer')
             <div class="form-section">
-                <h3 class="section-title">Company Details</h3>
+                <div class="form-group">
+                    <label for="aboutus">About Us</label>
+                    <textarea name="aboutus" id="aboutus" class="form-control" rows="5" placeholder="Tell us about your company...">{{ old('aboutus', $employer->aboutus) }}</textarea>
+                </div>
 
                 <div class="form-grid">
-                    <div class="form-group">
-                        <label for="company_name">Company Name</label>
-                        <input type="text" name="company_name" id="company_name" class="form-control" value="{{ old('company_name', $employer->tag) }}">
-                    </div>
-
                     <div class="form-group">
                         <label for="revenue">Revenue</label>
                         <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}">

@@ -54,7 +54,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
 });
 
 Route::controller(JobOfferController::class)->group(function () {
-    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id'); 
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
@@ -183,7 +183,6 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         $reports = DB::select("
         SELECT 
             r.idReport,
-            r.title,
             r.comment,
             r.timestamp,
             r.idAdmin,
@@ -276,4 +275,3 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         }
     });
 });
-
