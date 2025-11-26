@@ -702,7 +702,7 @@ TRUNCATE admin, users, notification RESTART IDENTITY CASCADE;
 -- 1. ADMINS 
 INSERT INTO admin (username, "password", email)
 VALUES
-('admint', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'admin@lbaw.com'),
+('admint', '$2y$12$LXpXirw.V6K5yzlzrrK9M.13pg6bOZd2erUpTGM2tFig3XzTgvLq2', 'admin@lbaw.com'),
 ('support', '$2y$10$HpgpVzbyb7wOodlU9L6DUeNqGy2ktjyaJYvsxmJEn889Z2aDWWMPe', 'support@lbaw.com'),
 ('moderator', '$2y$10$u8.gBf/jL1NlB/QxXG.L.OMr4.sM/JqwuFOICstWpBAU.D.3yI/Me', 'mod@lbaw.com'),
 ('admin_ana', '$2y$10$a1isaFXZ.Jvr7p9er0MXeuFshoizSYHm./K8cSvHIXP8O0ZJJUJ1K', 'ana@lbaw.com'),
