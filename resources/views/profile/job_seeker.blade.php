@@ -27,6 +27,7 @@
                 @if($profileP)
                 <img class="profile-avatar-img" src="{{ Storage::url($profileP) }}">
                 @else
+<<<<<<< HEAD
                 <div class="profile-avatar-placeholder">
                     {{ substr($user->name, 0, 1) }}
                 </div>
@@ -71,6 +72,17 @@
                         @empty
                         <span class="text-muted">No links.</span>
                         @endforelse
+=======
+                    <img class="avatar" 
+                    src="{{asset('images/Profile_Icon.png') }}">
+                @endif
+                <div class="profile-text-container">
+                    <h2 class="name">{{ $user->name ?? 'Name' }}</h2>
+                    <p class="username">@ {{ $user->username ?? 'Username' }}</p>
+                    <div class="basic-info">
+                        <span>{{ $age ?? 'Age' }}</span>
+                        <span>| {{ $user->location ?? 'Location' }}</span>
+>>>>>>> origin/main
                     </div>
                 </div>
             </div>

@@ -78,35 +78,36 @@
                         <button type="submit" class="delete-btn">Delete Offer</button>
                     </form>
 
-                @elseif(auth()->user()->usertype === 'Job Seeker')
+                @elseif(auth()->user()->usertype === 'Job Seeker' && auth()->user()->jobSeeker)
                     
+                    {{-- 
+                        Best Practice: Logic like this belongs in the Controller, but for this file fix, 
+                        we use the Model directly to ensure we get the correct Primary Key (idapplication).
+                    --}}
                     @php
-                        $existingApp = \Illuminate\Support\Facades\DB::table('application')
-                            ->where('idoffer', $job_offer->idoffer)
-                            ->where('idjobseeker', auth()->user()->jobSeeker->idJobSeeker ?? auth()->user()->jobSeeker->id)
+                        $existingApp = \App\Models\Application::where('idoffer', $job_offer->idoffer)
+                            ->where('idjobseeker', auth()->user()->jobSeeker->idjobseeker)
                             ->first();
                     @endphp
 
                     @if($existingApp)
-                        <div class="application-status" style="text-align: center; margin-top: 15px;">
-                            <p style="color: #2c3e50; font-weight: bold;">
+                        <div class="application-status">
+                            <p class="already-applied">
                                 You have already applied!
                             </p>
-                            <p style="font-size: 0.8em; margin-bottom: 10px;">
-                                To apply again, delete your old application.
+                            <p class="old-app">
+                                Status: <strong>{{ $existingApp->status }}</strong> <br> If you want to apply again, <br> delete your old application.
                             </p>
-                            
-                            <form action="{{ route('applications.destroy', $existingApp->idapplication) }}" method="POST" onsubmit="return confirm('Are you sure? This will delete your current application.')">
+                            <form action="{{ route('applications.destroy', $existingApp->idapplication) }}" method="POST" onsubmit="return confirm('Are you sure? This will withdraw your application.');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="delete-btn" style="background-color: #d9534f; width: 100%;">
+                                <button type="submit" class="delete-btn">
                                     Delete Application
                                 </button>
                             </form>
                         </div>
-
                     @else
-                        <a href="{{ route('job-offers.apply.form', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
+                        <a href="{{ route('job-offers.apply', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
                     @endif
 
                 @endif

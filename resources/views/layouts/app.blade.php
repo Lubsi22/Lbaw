@@ -11,6 +11,9 @@
     <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
     <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/Admin.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/Admin-auth.css') }}">
+
     <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
 
     @stack('styles')
@@ -50,7 +53,7 @@
 
     <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
             <div class="logo">
-                <a href="{{ route('job-offers.index') }}">JobLens</a>
+                <a href="{{ route('pages.cards') }}">JobLens</a>
             </div>
 
             @auth
@@ -64,7 +67,7 @@
                     @elseif (Auth::user()->usertype === 'Employer')
                         {{-- EMPLOYER Navigation --}}
                         <a href="#">Dashboard (Employer)</a>
-                        <a href="#">Post New Job</a>
+                        <a href="{{ route('job-offers.create') }}">Post New Job</a>
                         <a href="#">Applicants</a>
                     @endif
 
@@ -77,8 +80,14 @@
                     </a>
 
                     <div class="profile">
-                        <a href="{{ url('/profile') }}">
-                            <img class="avatar" src="{{ asset('images/Profile_Icon.png') }}">
+                        <a href="{{ route('profile.show') }}">
+                            @if(Auth()->user()->profilepicturepath)
+                                <img class="avatar" 
+                                src="{{Storage::url(Auth()->user()->profilepicturepath) }}">
+                            @else
+                                <img class="avatar" 
+                                src="{{asset('images/Profile_Icon.png') }}">
+                            @endif
                         </a>
                         <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
                         
@@ -87,6 +96,7 @@
                             <form action="{{ route('deleteAccount') }}" method="POST"
                                 onsubmit="return confirm('Are you sure you want to deactivate your account?')">
                                 @csrf
+                                @method('DELETE')
                                 <button class="button" type="submit">
                                     Delete Account
                                 </button>
@@ -99,6 +109,7 @@
                 @else
                     <nav class="menu">
                             {{-- Simple navigation for guests --}}
+                            <a href="{{ url('/admin/login') }}"> Admin Login</a>
                             <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                             <a href="{{ route('about') }}">About Us</a>
                             <a href="#">Contact Us</a>
@@ -109,7 +120,9 @@
                                     request()->routeIs('register.form');
                     @endphp
                     @if (!$isAuthFlow)
-                        <a class="button" href="{{ route('login') }}">Login</a>
+                        <div class = "Login-button">
+                            <a class="button" href="{{ route('login') }}">Login</a>
+                        </div>
                     @endif
                 @endauth
 

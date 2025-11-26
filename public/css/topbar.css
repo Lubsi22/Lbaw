@@ -31,6 +31,7 @@ main > header.topbar.not-login {
 
 .topbar.not-login .menu {
     justify-content: flex-end;
+    align-items: center;
 }
 
 .topbar .menu a {
@@ -122,6 +123,21 @@ main > header.topbar.not-login {
     justify-content: center;
     min-width: 110px; 
 }
+
+.topbar .Login-button {
+    background-color: #6E8498;
+    border-radius: 8px;
+}
+
+.topbar .Login-button:hover {
+    background-color: #BBC8D4;
+}
+
+.topbar a.button  {
+    text-decoration: none;
+    color: #222;
+}
+
 
 .dropdown .button
 {

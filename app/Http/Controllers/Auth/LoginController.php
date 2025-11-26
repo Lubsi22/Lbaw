@@ -55,7 +55,7 @@ class LoginController extends Controller
 
             if (Auth::attempt($credentials, $request->filled('remember'))) {
                 $request->session()->regenerate();
-                return redirect()->intended(route('profile.show'));
+                return redirect()->intended(route('pages.cards'));
             }
         }
  

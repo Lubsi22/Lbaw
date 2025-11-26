@@ -9,6 +9,10 @@
     <div class="applicationPage" id="application">
         <h2>Application to Job Offer: <br> {{ $jobOffer->title }}</h2>
     
+        @if(session('success'))
+            <p class="success">{{ session('success') }}</p>
+        @endif
+
         @if(session('error'))
             <p class="error">{{ session('error') }}</p>
         @endif
@@ -17,18 +21,18 @@
             <div class="errors">
                 <ul>
                     @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
+                        <li>- {{ $err }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        <form method="POST" action="{{ route('job-offers.apply', $jobOffer->idOffer ?? $jobOffer->id ?? $jobOffer->idoffer) }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('job-offers.apply', $jobOffer->idoffer) }}" enctype="multipart/form-data">
             @csrf
 
             <div class="field">
                 <label for="motivation">Motivation / Description</label>
-                <textarea id="motivation" name="motivation" rows="6" placeholder="Why are you applying?">{{ old('motivation') }}</textarea>
+                <textarea id="motivation" name="motivation" rows="6" placeholder="Why are you applying?" required>{{ old('motivation') }}</textarea>
             </div>
 
             <div class="field">
@@ -38,7 +42,7 @@
 
             <div class="field">
                 <div class="buttons-container">
-                    <button type="button" class="cancel-btn" onclick="history.back()">Cancel</button>
+                    <a href="{{ url()->previous() }}" class="cancel-btn">Cancel</a>
                     <button type="submit" class="submit-btn">Submit Application</button>
                 </div>
             </div>
