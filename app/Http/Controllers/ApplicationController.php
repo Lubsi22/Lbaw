@@ -31,7 +31,7 @@ class ApplicationController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $jobSeekerId = $user->jobSeeker->idJobSeeker ?? $user->jobSeeker->id;
+        $jobSeekerId = $user->jobSeeker->idjobseeker ?? $user->jobseeker->id;
         $exists = DB::table('application')
             ->where('idoffer', $jobOffer->idoffer ?? $jobOffer->id)
             ->where('idjobseeker', $jobSeekerId)
@@ -61,7 +61,7 @@ class ApplicationController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user || !$user->jobSeeker) {
+        if (!$user || !$user->jobseeker) {
             return redirect()->back()->with('error', 'Unauthorized.');
         }
 
@@ -73,7 +73,7 @@ class ApplicationController extends Controller
             return redirect()->back()->with('error', 'Application not found.');
         }
 
-        $jobSeekerId = $user->jobSeeker->idJobSeeker ?? $user->jobSeeker->id;
+        $jobSeekerId = $user->jobseeker->idjobseeker ?? $user->jobseeker->id;
         if ($application->idjobseeker != $jobSeekerId) {
             return redirect()->back()->with('error', 'You do not have permission to delete this application.');
         }
