@@ -31,24 +31,37 @@
                     <label class="label-title">Profile Picture</label>
                 </div>
 
-                <div class="image-upload-container" onclick="document.getElementById('profile_picture').click()">
-                    <img id="preview_image"
-                        src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/default-profile.png') }}"
-                        alt="Profile Preview"
-                        class="profile-preview-img"
-                        onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=e0e7ff&color=3b82f6'">
+                <input type="hidden" name="remove_profile_picture" id="remove_profile_picture" value="0">
+                <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
 
-                    <div class="upload-overlay">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                        <span>Change Photo</span>
+                <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
+                    
+                    <div id="trigger-upload" style="position: relative; cursor: pointer;">
+                        
+                        <img id="preview_image"
+                            src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
+                            data-default-src="{{ asset('images/Profile_Icon.png') }}"
+                            alt="Profile Preview"
+                            class="profile-preview-img"
+                            style="object-fit: cover; width: 150px; height: 150px; border-radius: 50%;">
+
+                        <div class="upload-overlay">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span>Change Photo</span>
+                        </div>
                     </div>
-                </div>
 
-                <input type="file" name="profile_picture" id="profile_picture" class="hidden-input" accept="image/*" onchange="previewImage(event)">
+                    <button type="button" 
+                            id="btn-remove-photo"
+                            class="btn btn-secondary mt-3"
+                            style="{{ $user->profilepicturepath ? '' : 'display: none;' }}">
+                        Remove Photo
+                    </button>
+                </div>
             </div>
 
             <div class="form-grid">
@@ -86,7 +99,6 @@
 
             @if ($user->usertype === 'Job Seeker')
             <div class="form-section">
-
                 <div class="form-group">
                     <label for="birthdate">Date of Birth</label>
                     <input type="date" name="birthdate" id="birthdate" class="form-control"
@@ -96,6 +108,21 @@
                 <div class="form-group">
                     <label for="aboutme">About Me</label>
                     <textarea name="aboutme" id="aboutme" class="form-control" rows="5" placeholder="Tell us about yourself...">{{ old('aboutme', $jobSeeker->aboutme) }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="resume">Update Resume (PDF/Doc)</label>
+                    <input type="file" name="resume" id="resume" class="form-control" hidden>
+                    <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
+                        <div class="upload-overlay" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; text-align: center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span style="font-size:15px; margin-left: 5px;">Update Resume</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -115,7 +142,6 @@
             </div>
             @endif
 
-            <!-- Action Buttons -->
             <div class="form-actions">
                 <a href="{{ route('profile.show') }}" class="btn btn-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -124,17 +150,57 @@
     </div>
 </div>
 
+{{-- script integrado diretamente para evitar problemas de cache --}}
 <script>
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function() {
-            const output = document.getElementById('preview_image');
-            output.src = reader.result;
-        };
-        // Check if a file was actually selected
-        if (event.target.files.length > 0) {
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('Script Profile Edit Loaded!'); 
+
+    const previewImage = document.getElementById('preview_image');
+    const removeBtn = document.getElementById('btn-remove-photo');
+    const removeInput = document.getElementById('remove_profile_picture');
+    const fileInput = document.getElementById('profile_picture');
+    const triggerUpload = document.getElementById('trigger-upload');
+
+    if (!previewImage || !removeBtn || !removeInput || !fileInput) {
+        console.error('Not Found.');
+        return;
+    }
+-
+    removeBtn.addEventListener('click', function(e) {
+        e.preventDefault(); 
+        console.log('Remove Button Clicked');
+
+        const defaultSrc = previewImage.getAttribute('data-default-src');
+        
+        if (defaultSrc) {
+            previewImage.src = defaultSrc;
+        }
+
+        fileInput.value = ''; 
+        removeInput.value = '1'; 
+        removeBtn.style.display = 'none'; 
+    });
+
+    if (triggerUpload) {
+        triggerUpload.addEventListener('click', function() {
+            fileInput.click();
+        });
+    }
+
+    fileInput.addEventListener('change', function(event) {
+        console.log('Arquivo selecionado');
+        if (event.target.files && event.target.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                removeBtn.style.display = 'inline-block'; 
+                removeInput.value = '0'; 
+            };
+
             reader.readAsDataURL(event.target.files[0]);
         }
-    }
+    });
+});
 </script>
 @endsection
