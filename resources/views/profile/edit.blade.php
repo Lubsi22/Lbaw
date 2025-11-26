@@ -32,24 +32,21 @@
                 </div>
 
                 <input type="hidden" name="remove_profile_picture" id="remove_profile_picture" value="0">
+                <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
 
                 <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
+                    
+                    <div id="trigger-upload" style="position: relative; cursor: pointer;">
                         
-                    @php
-                        $defaultAvatar = asset('images/Profile_Icon.png');;
-                        $currentAvatar = $user->profilepicturepath ? Storage::url($user->profilepicturepath) : $defaultAvatar;
-                    @endphp
-
-                    <div onclick="document.getElementById('profile_picture').click()" style="display: flex; flex-direction: column; align-items: center; position: relative; cursor: pointer;">
                         <img id="preview_image"
-                            src="{{ $currentAvatar }}"
-                            data-default-src="{{ $defaultAvatar }}"
+                            src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
+                            data-default-src="{{ asset('images/Profile_Icon.png') }}"
                             alt="Profile Preview"
                             class="profile-preview-img"
                             style="object-fit: cover; width: 150px; height: 150px; border-radius: 50%;">
 
                         <div class="upload-overlay">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="17 8 12 3 7 8"></polyline>
                                 <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -60,15 +57,11 @@
 
                     <button type="button" 
                             id="btn-remove-photo"
-                            class="btn btn-secondary"
-                            style="margin-top: 10px; {{ !$user->profilepicturepath ? 'display: none;' : '' }}"
-                            onclick="removeProfileImage()">
+                            class="btn btn-secondary mt-3"
+                            style="{{ $user->profilepicturepath ? '' : 'display: none;' }}">
                         Remove Photo
                     </button>
                 </div>
-
-                <input type="file" name="profile_picture" id="profile_picture" class="hidden-input" accept="image/*" hidden onchange="previewImage(event)">
-
             </div>
 
             <div class="form-grid">
@@ -115,13 +108,13 @@
                     <label for="resume">Update Resume (PDF/Doc)</label>
                     <input type="file" name="resume" id="resume" class="form-control" hidden>
                     <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
-                        <div class="upload-overlay">
+                        <div class="upload-overlay" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; text-align: center;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="17 8 12 3 7 8"></polyline>
                                 <line x1="12" y1="3" x2="12" y2="15"></line>
                             </svg>
-                            <span style="font-size: 15px;">Update Resume</span>
+                            <span style="font-size:15px; margin-left: 5px;">Update Resume</span>
                         </div>
                     </div>
                 </div>
@@ -152,7 +145,57 @@
     </div>
 </div>
 
-@push('scripts')
-    <script src="{{ asset('js/profile-edit.js') }}"></script>
-@endpush
+{{-- script integrado diretamente para evitar problemas de cache --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('Script Profile Edit Loaded!'); 
+
+    const previewImage = document.getElementById('preview_image');
+    const removeBtn = document.getElementById('btn-remove-photo');
+    const removeInput = document.getElementById('remove_profile_picture');
+    const fileInput = document.getElementById('profile_picture');
+    const triggerUpload = document.getElementById('trigger-upload');
+
+    if (!previewImage || !removeBtn || !removeInput || !fileInput) {
+        console.error('Not Found.');
+        return;
+    }
+-
+    removeBtn.addEventListener('click', function(e) {
+        e.preventDefault(); 
+        console.log('Remove Button Clicked');
+
+        const defaultSrc = previewImage.getAttribute('data-default-src');
+        
+        if (defaultSrc) {
+            previewImage.src = defaultSrc;
+        }
+
+        fileInput.value = ''; 
+        removeInput.value = '1'; 
+        removeBtn.style.display = 'none'; 
+    });
+
+    if (triggerUpload) {
+        triggerUpload.addEventListener('click', function() {
+            fileInput.click();
+        });
+    }
+
+    fileInput.addEventListener('change', function(event) {
+        console.log('Arquivo selecionado');
+        if (event.target.files && event.target.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                removeBtn.style.display = 'inline-block'; 
+                removeInput.value = '0'; 
+            };
+
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    });
+});
+</script>
 @endsection

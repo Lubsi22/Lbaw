@@ -123,15 +123,12 @@ class ProfileController extends Controller {
         // --- LÓGICA DA FOTO DE PERFIL ---
 
         // CASO 1: Remover a foto atual
-        if ($request->input('remove_profile_picture') == '1') {
-            // Apaga a imagem antiga do disco se existir
-            if ($user->profilepicturepath && Storage::exists($user->profilepicturepath)) {
-                Storage::delete($user->profilepicturepath);
+        if ($request->boolean('remove_profile_picture')) {
+            if ($user->profilepicturepath && Storage::disk('public')->exists($user->profilepicturepath)) {
+                Storage::disk('public')->delete($user->profilepicturepath);
             }
-            // Define como null na base de dados
-            $user->profilepicturepath = null;
-        }
-
+            $user->profilepicturepath = null; // Define como null no banco
+        } 
         // CASO 2: Upload de nova foto (Só executa se NÃO estiver removendo)
         elseif ($request->hasFile('profile_picture') && $request->file('profile_picture')->isValid()) {
             
