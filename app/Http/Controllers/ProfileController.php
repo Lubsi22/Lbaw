@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
@@ -12,11 +11,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
-
 class ProfileController extends Controller {
 
     public function show() {
-
         $user = Auth::user();
 
         if ($user->usertype == 'Job Seeker') {
@@ -28,21 +25,14 @@ class ProfileController extends Controller {
         }
     }
 
-
     private function showJobSeeker(User $user) {
-
         $profileP = $user->profilepicturepath;
-
         $jobSeeker = $user->jobSeeker;
 
         if (! $jobSeeker) {
-            $links = [];
-            $experiences = [];
-            $education = [];
-            $certifications = [];
-            $languages = [];
-            $resume = null;
-            $birth = null;
+            $links = []; $experiences = []; $education = []; 
+            $certifications = []; $languages = []; 
+            $resume = null; $birth = null;
         } else {
             $links = $jobSeeker->personallinks ?? [];
             $experiences = $jobSeeker->experience ?? [];
@@ -50,7 +40,6 @@ class ProfileController extends Controller {
             $certifications = $jobSeeker->certifications ?? [];
             $languages = $jobSeeker->languages ?? [];
             $resume = $jobSeeker->resume ?? null;
-
             $birth = $jobSeeker->birthdate ?? null;
         }
 
@@ -58,7 +47,6 @@ class ProfileController extends Controller {
         if ($jobSeeker && $birth) {
             $age = Carbon::parse($birth)->age;
         }
-
 
         return view('profile.job_seeker', [
             'user' => $user,
@@ -76,9 +64,7 @@ class ProfileController extends Controller {
 
     private function showEmployer(User $user) {
         $profileP = $user->profilepicturepath;
-
         $employer = $user->employer;
-
         $job_offers = $employer ? $employer->jobOffers : collect();
 
         return view('profile.employer', [
@@ -102,7 +88,6 @@ class ProfileController extends Controller {
             return view('profile.edit', compact('user', 'employer'));
         }
 
-        // Fallback for other user types or if something goes wrong
         return redirect()->route('profile.show')->with('error', 'Could not find profile to edit.');
     }
 
@@ -121,7 +106,7 @@ class ProfileController extends Controller {
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'phonenumber' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:120',
-            'profile_picture' => 'nullable|image|max:5000',
+            'profile_picture' => 'nullable|image|max:5120', // Max 5MB
             'birthdate' => 'nullable',
             'aboutme' => 'nullable',
             'company_name' => 'nullable',
@@ -135,24 +120,36 @@ class ProfileController extends Controller {
         $user->phonenumber = $request->input('phonenumber');
         $user->location = $request->input('location');
 
-        // Handle Profile Picture
-        if ($request->hasFile('profile_picture')) {
-            // Get the old picture path
-            $oldPath = $user->profilepicturepath;
+        // --- LÓGICA DA FOTO DE PERFIL ---
 
-            // Store the new file and get its path
+        // CASO 1: Remover a foto atual
+        if ($request->input('remove_profile_picture') == '1') {
+            // Apaga a imagem antiga do disco se existir
+            if ($user->profilepicturepath && Storage::exists($user->profilepicturepath)) {
+                Storage::delete($user->profilepicturepath);
+            }
+            // Define como null na base de dados
+            $user->profilepicturepath = null;
+        }
+
+        // CASO 2: Upload de nova foto (Só executa se NÃO estiver removendo)
+        elseif ($request->hasFile('profile_picture') && $request->file('profile_picture')->isValid()) {
+            
+            $oldPath = $user->profilepicturepath;
+            
+            // Salva a nova
             $path = $request->file('profile_picture')->store('profiles', 'public');
             $user->profilepicturepath = $path;
 
-            // If an old path exists and it's not the default, delete it
-            if ($oldPath) {
+            // Deleta a antiga se existir
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
                 Storage::disk('public')->delete($oldPath);
             }
         }
 
         $user->save();
 
-        // 3. Update Child Tables (Explicit Logic)
+        // 3. Update Child Tables
         if ($user->usertype === 'Job Seeker') {
 
             $jobSeeker = Job_Seeker::find($user->id);
@@ -161,30 +158,28 @@ class ProfileController extends Controller {
                 $jobSeeker->idjobseeker = $user->id;
             }
 
-            // Assign values manually
             $jobSeeker->birthdate = $request->input('birthdate');
             $jobSeeker->aboutme = $request->input('aboutme');
 
             // Handle Resume
-            if ($request->hasFile('resume')) {
+            if ($request->hasFile('resume') && $request->file('resume')->isValid()) {
+                if ($jobSeeker->resume && Storage::disk('public')->exists($jobSeeker->resume)) {
+                    Storage::disk('public')->delete($jobSeeker->resume);
+                }
                 $resumePath = $request->file('resume')->store('resumes', 'public');
                 $jobSeeker->resume = $resumePath;
             }
 
-            $jobSeeker->save(); // Explicit save on child model
+            $jobSeeker->save();
 
         } elseif ($user->usertype === 'Employer') {
 
-            // Try to find existing profile
             $employer = Employer::find($user->id);
-
-            // If not found, create a NEW empty one
             if (!$employer) {
                 $employer = new Employer();
                 $employer->idemployer = $user->id;
             }
 
-            // Assign values
             $employer->tag = $request->input('company_name');
             $employer->revenue = $request->input('revenue');
 
@@ -192,7 +187,7 @@ class ProfileController extends Controller {
             if (!$employer->ceo) $employer->ceo = '';
             if (!$employer->headquarters) $employer->headquarters = '';
 
-            $employer->save(); // Explicit save on child model
+            $employer->save();
         }
 
         return redirect()->route('profile.show')->with('success', 'Profile updated successfully!');

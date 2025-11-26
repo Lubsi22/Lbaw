@@ -31,24 +31,44 @@
                     <label class="label-title">Profile Picture</label>
                 </div>
 
-                <div class="image-upload-container" onclick="document.getElementById('profile_picture').click()">
-                    <img id="preview_image"
-                        src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/default-profile.png') }}"
-                        alt="Profile Preview"
-                        class="profile-preview-img"
-                        onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=e0e7ff&color=3b82f6'">
+                <input type="hidden" name="remove_profile_picture" id="remove_profile_picture" value="0">
 
-                    <div class="upload-overlay">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                        <span>Change Photo</span>
+                <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
+                        
+                    @php
+                        $defaultAvatar = asset('images/Profile_Icon.png');;
+                        $currentAvatar = $user->profilepicturepath ? Storage::url($user->profilepicturepath) : $defaultAvatar;
+                    @endphp
+
+                    <div onclick="document.getElementById('profile_picture').click()" style="display: flex; flex-direction: column; align-items: center; position: relative; cursor: pointer;">
+                        <img id="preview_image"
+                            src="{{ $currentAvatar }}"
+                            data-default-src="{{ $defaultAvatar }}"
+                            alt="Profile Preview"
+                            class="profile-preview-img"
+                            style="object-fit: cover; width: 150px; height: 150px; border-radius: 50%;">
+
+                        <div class="upload-overlay">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span>Change Photo</span>
+                        </div>
                     </div>
+
+                    <button type="button" 
+                            id="btn-remove-photo"
+                            class="btn btn-secondary"
+                            style="margin-top: 10px; {{ !$user->profilepicturepath ? 'display: none;' : '' }}"
+                            onclick="removeProfileImage()">
+                        Remove Photo
+                    </button>
                 </div>
 
-                <input type="file" name="profile_picture" id="profile_picture" class="hidden-input" accept="image/*" onchange="previewImage(event)">
+                <input type="file" name="profile_picture" id="profile_picture" class="hidden-input" accept="image/*" hidden onchange="previewImage(event)">
+
             </div>
 
             <div class="form-grid">
@@ -80,7 +100,6 @@
 
             @if ($user->usertype === 'Job Seeker')
             <div class="form-section">
-
                 <div class="form-group">
                     <label for="birthdate">Date of Birth</label>
                     <input type="date" name="birthdate" id="birthdate" class="form-control"
@@ -91,12 +110,26 @@
                     <label for="aboutme">About Me</label>
                     <textarea name="aboutme" id="aboutme" class="form-control" rows="5" placeholder="Tell us about yourself...">{{ old('aboutme', $jobSeeker->aboutme) }}</textarea>
                 </div>
+
+                <div class="form-group">
+                    <label for="resume">Update Resume (PDF/Doc)</label>
+                    <input type="file" name="resume" id="resume" class="form-control" hidden>
+                    <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
+                        <div class="upload-overlay">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span style="font-size: 15px;">Update Resume</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             @elseif ($user->usertype === 'Employer')
             <div class="form-section">
                 <h3 class="section-title">Company Details</h3>
-
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="company_name">Company Name</label>
@@ -111,7 +144,6 @@
             </div>
             @endif
 
-            <!-- Action Buttons -->
             <div class="form-actions">
                 <a href="{{ route('profile.show') }}" class="btn btn-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -120,17 +152,7 @@
     </div>
 </div>
 
-<script>
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function() {
-            const output = document.getElementById('preview_image');
-            output.src = reader.result;
-        };
-        // Check if a file was actually selected
-        if (event.target.files.length > 0) {
-            reader.readAsDataURL(event.target.files[0]);
-        }
-    }
-</script>
+@push('scripts')
+    <script src="{{ asset('js/profile-edit.js') }}"></script>
+@endpush
 @endsection
