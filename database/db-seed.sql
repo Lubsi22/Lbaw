@@ -160,6 +160,7 @@ CREATE TABLE favorite (
 --* Reports
 CREATE TABLE report (
     idReport INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title TEXT,
     comment TEXT,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE,            
@@ -275,14 +276,14 @@ WHERE
     AND isActive = TRUE;
 
 
------------ Triggers -----------
+----------- Triggers  -----------
 
 --* TR01: Anonymize User Data on Deletion (Soft Delete)
 CREATE OR REPLACE FUNCTION anonymize_user()
 RETURNS TRIGGER AS $$
 BEGIN
     -- Anonymize 'users' data
-    UPDATE users
+    UPDATE lbaw2524.users
     SET
         "name" = 'Deleted User',
         email = CONCAT('deleted+', OLD.id, '@example.com'),
@@ -293,7 +294,7 @@ BEGIN
     WHERE id = OLD.id;
 
     -- Anonymize 'job_seeker' data
-    UPDATE job_seeker
+    UPDATE lbaw2524.job_seeker
     SET
         aboutMe = 'This user has been deleted.',
         personalLinks = ARRAY[]::text[],
@@ -301,7 +302,7 @@ BEGIN
     WHERE idJobSeeker = OLD.id;
 
     -- Anonymize 'employer' data
-    UPDATE employer
+    UPDATE lbaw2524.employer
     SET
         aboutUs = 'This account has been deleted.',
         team = NULL
@@ -316,6 +317,7 @@ BEFORE DELETE ON users
 FOR EACH ROW
 EXECUTE FUNCTION anonymize_user();
 
+
 --* TR02: Notify Employer of New Application
 CREATE OR REPLACE FUNCTION notify_employer_new_application()
 RETURNS TRIGGER AS $$
@@ -324,11 +326,11 @@ DECLARE
     offer_title TEXT;
 BEGIN
     SELECT idEmployer, title INTO employer_id, offer_title
-    FROM job_offer
+    FROM lbaw2524.job_offer
     WHERE idOffer = NEW.idOffer;
 
     IF employer_id IS NOT NULL THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES (
             'You have received a new application for "' || offer_title || '"',
             employer_id
@@ -350,7 +352,7 @@ CREATE OR REPLACE FUNCTION notify_job_seeker_status_change()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.status IS DISTINCT FROM OLD.status THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES (
             'Your application status has been updated to ' || NEW.status,
             NEW.idJobSeeker
@@ -373,13 +375,13 @@ RETURNS TRIGGER AS $$
 BEGIN
     -- Notify Job Seeker
     IF NEW.idJobSeeker IS NOT NULL THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('You received a new message from employer.', NEW.idJobSeeker);
     END IF;
 
     -- Notify Employer
     IF NEW.idEmployer IS NOT NULL THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('You received a new message from job seeker.', NEW.idEmployer);
     END IF;
 
@@ -397,15 +399,14 @@ EXECUTE FUNCTION notify_new_message();
 CREATE OR REPLACE FUNCTION notify_job_seeker_fav_offer_deleted()
 RETURNS TRIGGER AS $$
 BEGIN
-    INSERT INTO notification(content, id)
+    INSERT INTO lbaw2524.notification(content, id)
     SELECT 'A job offer in your favorites has been removed: ' || OLD.title, f.idJobSeeker
-    FROM favorite f
+    FROM lbaw2524.favorite f
     WHERE f.idOffer = OLD.idOffer;
     RETURN OLD;
 END;
 $$ LANGUAGE plpgsql;
 
--- Trigger for DELETE on job_offer
 CREATE TRIGGER trg_notify_fav_offer_deleted
 AFTER DELETE ON job_offer
 FOR EACH ROW
@@ -417,9 +418,9 @@ CREATE OR REPLACE FUNCTION notify_job_seeker_offer_expired()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.endDate <= now() AND OLD.endDate > now() THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         SELECT 'A job offer in your favorites has expired: ' || NEW.title, f.idJobSeeker
-        FROM favorite f
+        FROM lbaw2524.favorite f
         WHERE f.idOffer = NEW.idOffer;
     END IF;
     RETURN NEW;
@@ -431,17 +432,18 @@ AFTER UPDATE OF endDate ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_offer_expired();
 
+
 --* TR07: Toggle Favorite Job Offer
 CREATE OR REPLACE FUNCTION toggle_favorite()
 RETURNS TRIGGER AS $$
 BEGIN
     IF EXISTS (
         SELECT 1
-        FROM favorite
+        FROM lbaw2524.favorite
         WHERE idJobSeeker = NEW.idJobSeeker
           AND idOffer = NEW.idOffer
     ) THEN
-        DELETE FROM favorite
+        DELETE FROM lbaw2524.favorite
         WHERE idJobSeeker = NEW.idJobSeeker
           AND idOffer = NEW.idOffer;
 
@@ -467,20 +469,20 @@ DECLARE
 BEGIN
     -- 1. Count the reports
     SELECT COUNT(*) INTO current_report_count
-    FROM report
+    FROM lbaw2524.report
     WHERE id = reported_user_id;
 
     -- 2. Handle warnings based on total reports
     IF current_report_count = 0 THEN 
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('Warning: You have received 1 report. 3 reports will block your account.', reported_user_id);
     ELSIF current_report_count = 1 THEN 
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('Warning: You have received 2 reports. 1 more report will block your account.', reported_user_id);
     
     ELSIF current_report_count >= 2 THEN 
         -- 3. Auto-block if 3 or more reports
-        UPDATE users
+        UPDATE lbaw2524.users
         SET userStatus = 'Blocked'
         WHERE id = reported_user_id
         AND userStatus <> 'Blocked';
@@ -488,7 +490,7 @@ BEGIN
     END IF;
 
     -- 4. Notify user about new report 
-    INSERT INTO notification(content, id)
+    INSERT INTO lbaw2524.notification(content, id)
     VALUES ('An administrator has submitted a new report concerning your account.', reported_user_id);
 
     RETURN NEW;
@@ -506,7 +508,7 @@ CREATE OR REPLACE FUNCTION notify_user_blocked_status()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.userStatus = 'Blocked' AND OLD.userStatus <> 'Blocked' THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('Your account has been blocked by the admin.', NEW.id);
     END IF;
 
@@ -526,7 +528,7 @@ RETURNS TRIGGER AS $$
 BEGIN
     -- Check if the offer is about to enter the 3-day warning window
     IF NEW.endDate <= now() + interval '3 days' AND OLD.endDate > now() + interval '3 days' THEN
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES ('Your job offer "' || NEW.title || '" is about to expire in less than 3 days.', NEW.idEmployer);
     END IF;
     RETURN NEW;
@@ -545,13 +547,13 @@ RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.endDate <= NOW() AND OLD.endDate > NOW() THEN
         WITH updated_applications AS (
-            UPDATE application
+            UPDATE lbaw2524.application
             SET status = 'Rejected'
             WHERE idOffer = NEW.idOffer
               AND status = 'Sent'
             RETURNING idJobSeeker
         )
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         SELECT 
             'Your application for "' || NEW.title || '" has been closed as the job offer expired.', 
             ua.idJobSeeker
@@ -576,7 +578,7 @@ DECLARE
 BEGIN
 
     SELECT idEmployer, title INTO offer_employer_id, offer_title
-    FROM job_offer
+    FROM lbaw2524.job_offer
     WHERE idOffer = NEW.idOffer;
 
     -- Check 1: Prevent self-application 
@@ -587,12 +589,12 @@ BEGIN
     -- Check 2: Prevent duplicate application 
     IF EXISTS (
         SELECT 1
-        FROM application
+        FROM lbaw2524.application
         WHERE idOffer = NEW.idOffer
           AND idJobSeeker = NEW.idJobSeeker
     ) THEN
 
-        INSERT INTO notification(content, id)
+        INSERT INTO lbaw2524.notification(content, id)
         VALUES (
             'You have already applied to this job offer: "' || COALESCE(offer_title, 'Unknown Offer') || '"', 
             NEW.idJobSeeker
@@ -615,10 +617,10 @@ EXECUTE FUNCTION prevent_duplicate_application();
 CREATE OR REPLACE FUNCTION update_employer_offer_count()
 RETURNS TRIGGER AS $$
 BEGIN
-    UPDATE employer
+    UPDATE lbaw2524.employer
     SET activeJobOffers = (
         SELECT COUNT(*) 
-        FROM active_job_offers AS afo 
+        FROM lbaw2524.active_job_offers AS afo 
         WHERE afo.idEmployer = COALESCE(NEW.idEmployer, OLD.idEmployer)
     )
     WHERE idEmployer = COALESCE(NEW.idEmployer, OLD.idEmployer);
@@ -626,7 +628,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 
 CREATE TRIGGER trg_update_employer_offer_count_insert
 AFTER INSERT ON job_offer
@@ -655,7 +656,7 @@ TRUNCATE admin, users, notification RESTART IDENTITY CASCADE;
 -- 1. ADMINS 
 INSERT INTO admin (username, "password", email)
 VALUES
-('admint', '$2y$10$a1isaFXZ.Jvr7p9er0MXeuFshoizSYHm./K8cSvHIXP8O0ZJJUJ1K', 'admin@lbaw.com'),
+('admint', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'admin@lbaw.com'),
 ('support', '$2y$10$HpgpVzbyb7wOodlU9L6DUeNqGy2ktjyaJYvsxmJEn889Z2aDWWMPe', 'support@lbaw.com'),
 ('moderator', '$2y$10$u8.gBf/jL1NlB/QxXG.L.OMr4.sM/JqwuFOICstWpBAU.D.3yI/Me', 'mod@lbaw.com'),
 ('admin_ana', '$2y$10$a1isaFXZ.Jvr7p9er0MXeuFshoizSYHm./K8cSvHIXP8O0ZJJUJ1K', 'ana@lbaw.com'),
