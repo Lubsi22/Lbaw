@@ -1,16 +1,29 @@
 @extends('layouts.app')
 
 @section('content')
-<section id="cards">
-    {{-- Render each card using the partial --}}
-    @each('partials.card', $cards, 'card')
 
-    {{-- Form for creating a new card --}}
-    <article class="card">
-        <form class="new_card">
-            <input type="text" name="name" placeholder="new card">
-        </form>
-    </article>
-</section>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/Cards-Grid.css') }}">
+@endpush
+
+<div class="homepage">
+    <div class="search-section-cards">
+        <div class="search-bar">
+            <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
+                <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container-principal">
+        <section id="job-cards" class="cards-container">
+            @each('partials.card', $cards, 'job')
+            @if(count($cards) === 0)
+                <p class="no-jobs">No jobs to present.</p>
+            @endif
+        </section>
+    </div>
+</div>
 
 @endsection

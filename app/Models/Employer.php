@@ -3,23 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\Notifiable;
 
 class Employer extends Model {
 
 
-    use HasFactory;
+    use HasFactory, Notifiable;
 
-    protected $primaryKey = 'idEmployer';
+    protected $table = 'employer';
+    protected $primaryKey = 'idemployer';
     public $incrementing = false;
     public $timestamps = false;
 
     protected $fillable = [
-        'idEmployer',
-        'aboutUs',
+        'idemployer',
+        'aboutus',
         'tag',
         'ceo',
         'chro',
@@ -27,6 +29,8 @@ class Employer extends Model {
         'headquarters',
         'revenue',
         'activeJobOffers',
+        'id',
+        'activejoboffers',
     ];
 
     protected $casts = [
@@ -35,6 +39,12 @@ class Employer extends Model {
     ];
 
     public function user(): BelongsTo {
-        return $this->belongsTo(User::class, 'idEmployer', 'id');
+        return $this->belongsTo(User::class, 'idemployer', 'id');
+    }
+
+    public function jobOffers()
+    {
+        return $this->hasMany(JobOffer::class, 'idemployer', 'idemployer');
     }
 }
+

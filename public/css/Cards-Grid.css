@@ -1,0 +1,75 @@
+.search-section-cards {
+    display: flex;
+    justify-content: center;
+}
+    
+.search-form {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 5px 10px;
+    margin: 0 auto; 
+}
+
+.search-bar {
+    background-color: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px; 
+    padding: 6px 6px;
+    display: flex;
+    align-items: center;
+    width: 45%;
+    margin: 20px 0; 
+}
+
+.search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    padding: 5px 0;
+    color: #000000;
+}
+
+.search-button {
+    background-color: #6E8498;
+    color: white;
+    border: none;
+    border-radius: .5rem;
+    font-weight: 600;
+    letter-spacing: 0.04rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.search-button:hover {
+    background-color: #606c76;
+}
+
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 24px;
+    width: 100%; 
+}
+
+.no-jobs {
+    grid-column: 1 / -1; /* Span all columns */
+    text-align: center;
+    font-size: 18px;
+    color: #222;
+}
+
+@media (max-width: 480px) {
+    .cards-container {
+        grid-template-columns: 1fr; /* 1 coluna apenas */
+        padding: 16px;
+        gap: 16px;
+    }
+}

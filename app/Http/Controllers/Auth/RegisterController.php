@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+use Carbon\Carbon;
+
+
 use Illuminate\View\View;
 
 use App\Models\User;
@@ -42,37 +45,59 @@ class RegisterController extends Controller {
 
     public function register(Request $request) {
 
+        $beforeDate = Carbon::now()->subYears(18)->format('Y-m-d');
+
         // Registration inputs
-        $request->validate([
+        $rules = [
             'role' => 'required|in:seeker,employer',
             'name' => 'required_if:role,seeker|string|max:250',
             'company_name' => 'required_if:role,employer|string|max:250',
-            'username' => 'required|string|max:150|unique:users',
-            'email' => 'required|email|max:250|unique:users',
+            'username' => 'required|string|max:150|unique:users,username',
+            'email' => 'required|email|max:250|unique:users,email',
+            'phoneNumber' => 'required|digits:9|unique:users,phonenumber',
+            'location' => 'required|string|max:30',
             'password' => 'required|min:8|max:255|confirmed',
-        ]);
+        ];
+
+        // birthdate is required only for seekers
+        $rules['birthdate'] = 'required_if:role,seeker|date_format:Y-m-d|before_or_equal:' . $beforeDate;
+
+        $messages = [
+            'birthdate.date_format' => 'Please use the format YYYY-MM-DD',
+            'birthdate.before_or_equal' => 'You must be at least 18 years old',
+        ];
+
+        $request->validate($rules, $messages);
 
         // Use company_name as the stored user.name for employers, otherwise use personal name
         $storedName = $request->role === 'employer' ? $request->company_name : $request->name;
+        $dbUserType = $request->role === 'seeker' ? 'Job Seeker' : 'Employer';
 
-        // Create new user and set userType from the selected role
         $user = User::create([
             'name' => $storedName,
             'username' => $request->username,
             'email' => $request->email,
+            'phonenumber' => $request->phoneNumber,
+            'location' => $request->location,
             'password' => Hash::make($request->password),
-            'userType' => $request->role,
+            'usertype' => $dbUserType,
         ]);
 
         // Create minimal role-specific related record (Job_Seeker or Employer)
         if ($request->role === 'seeker') {
             Job_Seeker::create([
-                'idJobSeeker' => $user->id,
+                'idjobseeker' => $user->id,
+                'birthdate' => $request->input('birthdate', Carbon::now()->subYears(18)->toDateString()),
             ]);
         } else {
             Employer::create([
-                'idEmployer' => $user->id,
+                'idemployer' => $user->id,
                 'tag' => $request->company_name ?: null,
+                'aboutus' => '',
+                'ceo' => '',
+                'headquarters' => '',
+                'revenue' => 1.0,
+                'activejoboffers' => 0,
             ]);
         }
 
@@ -82,8 +107,7 @@ class RegisterController extends Controller {
         // Regenerate session for security (protection against session fixation)
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message
-        return redirect()->route('cards.index')
+        return redirect()->route('profile.show')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }
