@@ -291,6 +291,21 @@ section h3 {
     font-size: 14px;
 }
 
+.application-status {
+    text-align: center; 
+    margin-top: 15px;
+}
+
+.already-applied {
+    color: #2c3e50; 
+    font-weight: bold;
+}
+
+.old-app {
+    font-size: 0.8em; 
+    margin-bottom: 10px;
+}
+
 #edit-form button[type="button"]:hover {
     background-color: #5a6268;
 }
