@@ -109,6 +109,7 @@
                 @else
                     <nav class="menu">
                             {{-- Simple navigation for guests --}}
+                            <a href="{{ url('/admin/login') }}"> Admin Login</a>
                             <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                             <a href="{{ route('about') }}">About Us</a>
                             <a href="#">Contact Us</a>

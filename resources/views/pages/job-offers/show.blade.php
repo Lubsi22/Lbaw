@@ -83,7 +83,7 @@
                     @php
                         $existingApp = \Illuminate\Support\Facades\DB::table('application')
                             ->where('idoffer', $job_offer->idoffer)
-                            ->where('idjobseeker', auth()->user()->jobSeeker->idJobSeeker ?? auth()->user()->jobSeeker->id)
+                            ->where('idjobseeker', auth()->user()->jobSeeker->idjobseeker ?? auth()->user()->jobseeker->id)
                             ->first();
                     @endphp
 
