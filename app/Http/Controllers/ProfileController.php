@@ -109,6 +109,7 @@ class ProfileController extends Controller {
             'profile_picture' => 'nullable|image|max:5120', // Max 5MB
             'birthdate' => 'nullable',
             'aboutme' => 'nullable',
+            'aboutus' => 'nullable|string',
             'company_name' => 'nullable',
             'revenue' => 'nullable',
         ]);
@@ -179,8 +180,8 @@ class ProfileController extends Controller {
 
             $employer->tag = $request->input('company_name');
             $employer->revenue = $request->input('revenue');
+            $employer->aboutus = $request->input('aboutus');
 
-            if (!$employer->aboutus) $employer->aboutus = '';
             if (!$employer->ceo) $employer->ceo = '';
             if (!$employer->headquarters) $employer->headquarters = '';
 

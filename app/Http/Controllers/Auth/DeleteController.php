@@ -14,10 +14,9 @@ class DeleteController extends Controller
     {
         // Log out the authenticated user.
         $user = Auth::user();
+        $user->delete();
 
         Auth::logout();
-
-        $user->update(['userstatus' => 'Deleted']);
 
         // Invalidate the current session to prevent session fixation or reuse.
         $request->session()->invalidate();

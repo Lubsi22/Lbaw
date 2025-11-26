@@ -50,11 +50,11 @@
             </div>
             <div class="field">
                 <label for="startDate">Start Date *</label>
-                <input type="date" name="startDate" id="startDate" required>
+                <input type="date" name="startdate" id="startdate" required>
             </div>
             <div class="field">
                 <label for="endDate">End Date *</label>
-                <input type="date" name="endDate" id="endDate" required>
+                <input type="date" name="enddate" id="enddate" required>
             </div>
             <button type="submit" class="buttons">Create Job Offer</button>
             <a href="{{ route('profile.show') }}" class="buttons">Cancel</a>

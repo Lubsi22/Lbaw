@@ -98,8 +98,8 @@ class JobOfferController extends Controller
             'listofcontacts' => $contacts_pg,
             'salary' => $request->salary,
             'schedule' => $request->schedule,
-            'startdate' => $request->startDate,
-            'enddate' => $request->endDate,
+            'startdate' => $request->startdate,
+            'enddate' => $request->enddate,
             'isactive' => true,
             'idemployer' => $employer->idemployer,
         ]);
