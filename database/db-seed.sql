@@ -643,6 +643,52 @@ FOR EACH ROW
 EXECUTE FUNCTION update_employer_offer_count();
 
 
+--* TR14: Integrity Check for Job Seekers
+CREATE OR REPLACE FUNCTION check_job_seeker_integrity()
+RETURNS TRIGGER AS $$
+DECLARE
+    current_type user_types;
+BEGIN
+    -- Check the parent 'users' table using the Job Seeker ID
+    SELECT userType INTO current_type FROM users WHERE id = NEW.idJobSeeker;
+
+    -- If the user is NOT a Job Seeker, stop the action
+    IF current_type <> 'Job Seeker' THEN
+        RAISE EXCEPTION 'Integrity Error: User ID % is defined as %, not a Job Seeker.', NEW.idJobSeeker, current_type;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_integrity_job_seeker
+BEFORE INSERT OR UPDATE ON job_seeker
+FOR EACH ROW
+EXECUTE FUNCTION check_job_seeker_integrity();
+
+
+--* TR15: Integrity Check for Employers
+CREATE OR REPLACE FUNCTION check_employer_integrity()
+RETURNS TRIGGER AS $$
+DECLARE
+    current_type user_types;
+BEGIN
+    -- Check the parent 'users' table using the Employer ID
+    SELECT userType INTO current_type FROM users WHERE id = NEW.idEmployer;
+
+    -- If the user is NOT an Employer, stop the action
+    IF current_type <> 'Employer' THEN
+        RAISE EXCEPTION 'Integrity Error: User ID % is defined as %, not an Employer.', NEW.idEmployer, current_type;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_integrity_employer
+BEFORE INSERT OR UPDATE ON employer
+FOR EACH ROW
+EXECUTE FUNCTION check_employer_integrity();
 
 
 

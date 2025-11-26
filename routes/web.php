@@ -3,8 +3,6 @@
 use Illuminate\Support\Facades\Route;
 
 // Controllers
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
@@ -24,8 +22,8 @@ Route::redirect('/', '/pages/cards')->name('home');
 Route::view('/about', 'pages.about')->name('about');
 
 Route::controller(JobOfferController::class)->group(function () {
-    Route::get('/pages/cards', 'index')->name('pages.cards'); 
-    Route::get('/pages/cards/search', 'search')->name('pages.cards.search'); 
+    Route::get('/pages/cards', 'index')->name('pages.cards');
+    Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
@@ -33,13 +31,15 @@ Route::controller(JobOfferController::class)->group(function () {
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
+    Route::get('/profile/edit', 'edit')->name('profile.edit');
+    Route::patch('/profile', 'update')->name('profile.update');
 });
 
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
     Route::get('job-offers/index', 'index')->name('job-offers.index');
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
-    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id'); 
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
 });
 
