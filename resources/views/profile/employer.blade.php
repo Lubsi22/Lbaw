@@ -89,10 +89,18 @@
             @if($job_offers->count() > 0)
             <ul class="profile-bullet-list">
                 @foreach($job_offers as $job_offer)
-                <li>
+                <li class="job-offer-item">
                     <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="profile-external-link">
                         {{ $job_offer->title }} - {{ $job_offer->salary }}€
                     </a>
+                    <div class="job-offer-actions">
+                        <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="edit-btn">Edit</a>
+                        <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </div>
                 </li>
                 @endforeach
             </ul>

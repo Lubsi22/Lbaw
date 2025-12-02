@@ -137,4 +137,78 @@ class JobOfferController extends Controller
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
     }
+
+    public function edit($id)
+    {
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = JobOffer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        return view('pages.job-offers.edit', compact('jobOffer'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'tag' => 'nullable|string|max:255',
+            'details' => 'nullable|string',
+            'companyContext' => 'nullable|string',
+            'description' => 'nullable|string',
+            'listOfRequirements' => 'nullable|string',
+            'listOfContacts' => 'nullable|string',
+            'salary' => 'nullable|numeric|min:0',
+            'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
+            'startdate' => 'required|date',
+            'enddate' => 'required|date|after:startdate',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = JobOffer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        // Process arrays
+        $requirements = $request->listOfRequirements ? array_filter(array_map('trim', explode("\n", $request->listOfRequirements))) : [];
+        $contacts = $request->listOfContacts ? array_filter(array_map('trim', explode("\n", $request->listOfContacts))) : [];
+
+        // Convert to PostgreSQL array format
+        $requirements_pg = '{' . implode(',', array_map(fn($r) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $r) . '"', $requirements)) . '}';
+        $contacts_pg = '{' . implode(',', array_map(fn($c) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $c) . '"', $contacts)) . '}';
+
+        $jobOffer->update([
+            'tag' => $request->tag,
+            'title' => $request->title,
+            'details' => $request->details,
+            'companycontext' => $request->companyContext,
+            'description' => $request->description,
+            'listofrequirements' => $requirements_pg,
+            'listofcontacts' => $contacts_pg,
+            'salary' => $request->salary,
+            'schedule' => $request->schedule,
+            'startdate' => $request->startdate,
+            'enddate' => $request->enddate,
+        ]);
+
+        return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
+    }
 }

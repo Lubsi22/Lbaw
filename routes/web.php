@@ -50,6 +50,8 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show')->whereNumber('id');
+    Route::get('/job-offers/{id}/edit', 'edit')->name('job-offers.edit')->whereNumber('id');
+    Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
 });
 
