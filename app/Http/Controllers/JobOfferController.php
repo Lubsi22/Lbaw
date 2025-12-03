@@ -116,6 +116,9 @@ class JobOfferController extends Controller
     public function showApply($id)
     {
         $jobOffer = JobOffer::findOrFail($id);
+        if (!$jobOffer->isactive) {
+            abort(404, 'Job offer is closed.');
+        }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
 
@@ -210,5 +213,24 @@ class JobOfferController extends Controller
         ]);
 
         return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
+    }
+
+    public function close($id)
+    {
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = JobOffer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        $jobOffer->update(['isactive' => false]);
+
+        return redirect()->back()->with('success', 'Job offer closed successfully!');
     }
 }

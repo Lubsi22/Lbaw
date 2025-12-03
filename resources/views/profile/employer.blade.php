@@ -95,6 +95,13 @@
                     </a>
                     <div class="job-offer-actions">
                         <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="edit-btn">Edit</a>
+                        @if($job_offer->isactive)
+                        <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to close this job offer?')">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="close-btn">Close</button>
+                        </form>
+                        @endif
                         <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
                             @csrf
                             @method('DELETE')
