@@ -31,13 +31,6 @@ Route::redirect('/', '/pages/cards')->name('home');
 // Static pages
 Route::view('/about', 'pages.about')->name('about');
 
-Route::controller(JobOfferController::class)->group(function () {
-    Route::get('/pages/cards', 'index')->name('pages.cards');
-    Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
-    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
-    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
-});
-
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
     Route::get('/profile', 'show')->name('profile.show');
@@ -52,6 +45,13 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::get('/job-offers/{id}/edit', 'edit')->name('job-offers.edit')->whereNumber('id');
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
+});
+
+Route::controller(JobOfferController::class)->group(function () {
+    Route::get('/pages/cards', 'index')->name('pages.cards');
+    Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
+    Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
