@@ -1,0 +1,79 @@
+.applications-page-wrapper {
+    --primary-color: #859bae;
+    --primary-hover: #5e6f7e;
+    --card-bg: #e5ecf2;
+    --text-main: #222222;
+    --text-muted: #6b7280;
+    --button-color: #6e8498;
+    --border-color: #dce0e8;
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 0.75rem;
+
+    --font-family: 'Inter', 'Roboto', sans-serif;
+    --font-size-base: 1.5rem;       
+    --font-size-card-title: 1.7rem; 
+    --font-size-page-title: 1.875rem;
+
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    color: var(--text-main);
+    background-color: #f3f4f6;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+
+.applications-form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.applications-form-group label {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+}
+
+.applications-form-group input[type="date"],
+.applications-form-group input[type="time"],
+.applications-form-group input[type="text"],
+.applications-form-group .form-control {
+    padding: 0.75rem 1rem;
+    font-size: 1.3rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background: white;
+    color: var(--text-main);
+    outline: none;
+    box-shadow: var(--shadow-sm);
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.applications-form-group input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(133, 155, 174, 0.2);
+}
+
+.btn-success {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.9rem 2rem;
+    border: none;
+    font-size: 1.4rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    margin-top: 1rem;
+}
+
+
+.btn-success:hover {
+    background-color: var(--primary-hover);
+    transform: scale(1.03);
+}

@@ -36,6 +36,7 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
     Route::get('/profile', 'show')->name('profile.show');
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
+    Route::get('/profile/{id}', [ProfileController::class, 'showOther'])->name('profile.show.other')->whereNumber('id');
 });
 
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
@@ -55,8 +56,12 @@ Route::controller(JobOfferController::class)->group(function () {
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
+    Route::get('/applications', 'show')->name('applications.show');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
     Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
+    Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
+    Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
+    Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
 });
 
 

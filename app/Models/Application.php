@@ -34,7 +34,7 @@ class Application extends Model
 
     public function jobSeeker()
     {
-        return $this->belongsTo(JobSeeker::class, 'idjobseeker', 'idjobseeker');
+        return $this->belongsTo(Job_Seeker::class, 'idjobseeker', 'idjobseeker');
     }
 
     public function employer()
