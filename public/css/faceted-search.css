@@ -1,0 +1,38 @@
+.faceted-search-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-top: 2rem;
+    align-items: flex-start;
+}
+
+.filter-sidebar {
+    flex: 0 0 280px; 
+    background-color: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    position: sticky;
+    top: 20px;
+}
+
+.job-offers-grid {
+    flex: 1; 
+    min-width: 0;
+}
+
+.filter-sidebar h4 { font-size: 1.25rem; font-weight: 700; }
+.filter-sidebar h5 { font-size: 1rem; margin-bottom: 0.5rem; }
+.filter-sidebar hr { margin: 1rem 0; color: #ccc; }
+
+@media (max-width: 768px) {
+    .faceted-search-container {
+        flex-direction: column;
+    }
+    
+    .filter-sidebar {
+        width: 100%;
+        flex: none;
+        position: static;
+    }
+}

@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
     <link rel="stylesheet" href="{{ asset(path: 'css/Admin.css') }}">
     <link rel="stylesheet" href="{{ asset(path: 'css/Admin-auth.css') }}">
-
+    <link rel="stylesheet" href="{{ asset(path: 'css/faceted-search.css') }}">
     <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
 
     @stack('styles')
@@ -22,7 +22,6 @@
     <script>
         function toggleDropdown() {
             const dropdown = document.getElementById('profileDropdown');
-            // Adiciona verificação para evitar erros se o dropdown não existir
             if (dropdown) {
                 dropdown.classList.toggle('show');
             }
