@@ -71,22 +71,17 @@
 
         {{-- Job Offers Grid --}}
         <main class="job-offers-grid">
-            <div class="row">
-                @forelse ($cards as $card)
-                <div class="col-md-6 mb-4">
-                    @include('partials.card', ['job' => $card])
-                </div>
-                @empty
-                <div class="col">
-                    <p class="no-jobs">No jobs to present.</p>
-                </div>
-                @endforelse
-            </div>
+            @forelse ($cards as $card)
+            @include('partials.card', ['job' => $card, 'card_class' => 'card-item'])
+            @empty
+            <p class="no-jobs">No jobs to present.</p>
+            @endforelse
 
             {{-- Pagination --}}
-            <div class="d-flex justify-content-center mt-4">
+            <div class="pagination-container">
                 {{ $cards->withQueryString()->links() }}
             </div>
+        </main>
         </main>
     </div>
 </div>

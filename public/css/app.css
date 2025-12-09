@@ -137,5 +137,39 @@ body {
    * Override milligram colors
    * Some styles might be missing
    **/
-  
-  
+.pagination .page-link {
+    color: #6E8498;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 38px;
+    min-height: 38px;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #6E8498;
+    border-color: #6E8498;
+    color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #adb5bd;
+}
+.pagination {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: row;
+}
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+    grid-column: 1 / -1;
+}
+
+.pagination .page-item {
+    margin: 0 5px;
+}
+
