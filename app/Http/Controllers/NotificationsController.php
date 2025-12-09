@@ -30,5 +30,15 @@ class NotificationsController extends Controller{
         return response()->json(['success' => true]);
     }
 
+    public function detail($id){
+        $notification = Notifications::findOrFail($id);
+        // Ensure the notification belongs to the current user
+        if ($notification->id != auth()->user()->id) {
+            abort(403);
+        }
+
+        return view('notifications.detail', compact('notification'));
+    }
+
 
 }
