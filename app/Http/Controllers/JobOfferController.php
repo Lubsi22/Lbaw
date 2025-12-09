@@ -27,8 +27,7 @@ class JobOfferController extends Controller
     {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true);
+        $cardsQuery = JobOffer::with('employer.user');
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
