@@ -26,10 +26,12 @@ use App\Http\Controllers\Auth\DeleteController;
 // --- Routes ---
 
 // Home
-Route::redirect('/', '/pages/cards')->name('home');
+Route::redirect('/', '/pages/cards')->name('jobs');
 
 // Static pages
-Route::view('/about', 'pages.about')->name('about');
+Route::get('/info', function () {
+    return view('info');
+});
 
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
