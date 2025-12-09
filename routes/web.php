@@ -277,4 +277,5 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 route::controller(NotificationsController::class)->group(function(){
     Route::get('/notifications', 'show')->name('notifications.show');
+    Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
 });

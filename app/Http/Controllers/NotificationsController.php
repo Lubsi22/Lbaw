@@ -12,7 +12,7 @@ class NotificationsController extends Controller{
 
     public function show(){
         $user = Auth()->user()->id;
-        $notifications = Notifications::where('id', $user) -> orderBy('timestamp', 'desc')->get();
+        $notifications = Notifications::where('id', $user)->where('isread', false)->orderBy('timestamp', 'desc')->get();
 
         return view('notifications.notifications',
         [
@@ -20,6 +20,14 @@ class NotificationsController extends Controller{
         ]
     );
 
+    }
+
+    public function markRead($id){
+        $notification = Notifications::findOrFail($id);
+        $notification->isread = true;
+        $notification->save();
+
+        return response()->json(['success' => true]);
     }
 
 

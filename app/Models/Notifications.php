@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 Class Notifications extends Model{
 
     protected $table = 'notification';
+    protected $primaryKey = 'idnotification';
     public $timestamps = false;
 
 
