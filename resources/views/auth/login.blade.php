@@ -41,6 +41,11 @@
                     <p class="success" role="status">{{ session('status') }}</p>
                 @endif
             </form>
+
+            <p>
+                Forgot your Password? Click <a href="{{ route('password.request') }}">Here</a>
+            </p>
+
         </div>
     </div>
 
