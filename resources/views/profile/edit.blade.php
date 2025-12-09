@@ -73,27 +73,27 @@
                         Name
                         @endif
                     </label>
-                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" required>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="@if ($user->usertype === 'Employer') Enter company name @else Enter your name @endif" required>
                 </div>
 
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" required>
+                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" placeholder="Enter your username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" required>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter your email address" required>
                 </div>
 
                 <div class="form-group">
                     <label for="phonenumber">Phone Number</label>
-                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}">
+                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter your phone number">
                 </div>
 
                 <div class="form-group">
                     <label for="location">Location</label>
-                    <input type="text" name="location" id="location" class="form-control" value="{{ old('location', $user->location) }}">
+                    <input type="text" name="location" id="location" class="form-control" value="{{ old('location', $user->location) }}" placeholder="Enter your location">
                 </div>
             </div>
 
@@ -136,7 +136,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="revenue">Revenue</label>
-                        <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}">
+                        <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}" placeholder="Enter annual revenue">
                     </div>
                 </div>
             </div>

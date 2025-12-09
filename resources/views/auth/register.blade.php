@@ -21,6 +21,7 @@
       type="text"
       name="name"
       value="{{ old('name') }}"
+      placeholder="Enter your full name"
       required
       autocomplete="name">
     @error('name')
@@ -35,6 +36,7 @@
       type="text"
       name="company_name"
       value="{{ old('company_name') }}"
+      placeholder="Enter your company name"
       required
       autocomplete="organization">
     @error('company_name')
@@ -49,6 +51,7 @@
       type="text"
       name="username"
       value="{{ old('username') }}"
+      placeholder="Choose a username"
       required
       autocomplete="username">
     @error('username')
@@ -78,6 +81,7 @@
       type="email"
       name="email"
       value="{{ old('email') }}"
+      placeholder="Enter your email address"
       required
       autocomplete="email"
       inputmode="email">
@@ -91,6 +95,7 @@
       type="phoneNumber"
       name="phoneNumber"
       value="{{ old('phoneNumber') }}"
+      placeholder="Enter your phone number"
       required
       autocomplete="phoneNumber"
       inputmode="phoneNumber">
@@ -104,6 +109,7 @@
       type="location"
       name="location"
       value="{{ old('location') }}"
+      placeholder="Enter your location"
       required
       autocomplete="location"
       inputmode="location">
@@ -116,6 +122,7 @@
       id="password"
       type="password"
       name="password"
+      placeholder="Enter a password"
       required
       autocomplete="new-password">
     @error('password')
@@ -127,6 +134,7 @@
       id="password-confirm"
       type="password"
       name="password_confirmation"
+      placeholder="Confirm your password"
       required
       autocomplete="new-password">
 
