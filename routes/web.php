@@ -30,8 +30,8 @@ Route::redirect('/', '/pages/cards')->name('jobs');
 
 // Static pages
 Route::get('/info', function () {
-    return view('info');
-});
+    return view('pages.info');
+})->name('info');
 
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
