@@ -8,10 +8,10 @@
 
 .filter-sidebar {
     flex: 0 0 280px; 
-    background-color: #f8f9fa;
+    background-color: #e3e3e3;
     padding: 1.5rem;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
+    border-radius: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     position: sticky;
     top: 20px;
 }
@@ -21,9 +21,9 @@
     min-width: 0;
 }
 
-.filter-sidebar h4 { font-size: 1.25rem; font-weight: 700; }
-.filter-sidebar h5 { font-size: 1rem; margin-bottom: 0.5rem; }
-.filter-sidebar hr { margin: 1rem 0; color: #ccc; }
+.filter-sidebar h4 { font-size: 2.2rem; font-weight: 700; color: #255D8E; }
+.filter-sidebar h5 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.filter-sidebar hr { margin: 1.5rem 0; color: #ccc; }
 
 @media (max-width: 768px) {
     .faceted-search-container {
@@ -35,4 +35,69 @@
         flex: none;
         position: static;
     }
+}
+
+.filter-sidebar .btn-primary {
+    width: 100%;
+    display: block;
+    align-self: center;
+    margin: 1.5rem auto 0.5rem auto;
+    border-radius: 8px;
+    border: 1px solid #255D8E;
+    padding: 0.5rem 0.75rem;
+    background-color: #255D8E;
+    color: white;
+}
+
+.filter-sidebar .btn-primary:hover {
+    background-color: #1e4a75;
+    border-color: #1e4a75;
+}
+
+.form-check-label {
+    font-size: 1.7rem;
+}
+
+#min_salary, #max_salary {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 0.5rem 0.75rem;
+}
+
+#min_salary:focus, #max_salary:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    outline: none;
+}
+
+
+.filter-sidebar .form-check-input {
+    width: 1.3em;
+    height: 1.3em;
+    border: 2px solid #b0b0b0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    margin-top: 0;
+}
+
+.filter-sidebar .form-check-input:checked {
+    background-color: #255D8E;
+    border-color: #255D8E;
+}
+
+.filter-sidebar .form-check-input:hover {
+    border-color: #255D8E;
+}
+
+.filter-sidebar .form-check-input:focus {
+    box-shadow: 0 0 0 4px rgba(37, 93, 142, 0.15);
+    border-color: #255D8E;
+}
+
+.filter-sidebar .form-check-label {
+    cursor: pointer;
+    margin-left: 8px;
+    padding-top: 1px;
+    color: #444;
 }
