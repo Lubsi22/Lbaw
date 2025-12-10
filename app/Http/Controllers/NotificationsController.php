@@ -27,10 +27,22 @@ class NotificationsController extends Controller{
         if ($notification->id != auth()->id()) {
             return response()->json(['success' => false], 403);
         }
-        $notification->isread = !$notification->isread;
-        $notification->save();
+        if (!$notification->isread) {
+            $notification->isread = true;
+            $notification->save();
+        }
 
         return response()->json(['success' => true, 'isread' => $notification->isread]);
+    }
+
+    public function destroy($id){
+        $notification = Notifications::findOrFail($id);
+        if ($notification->id != auth()->id()) {
+            return response()->json(['success' => false], 403);
+        }
+        $notification->delete();
+
+        return response()->json(['success' => true]);
     }
 
     public function detail($id){

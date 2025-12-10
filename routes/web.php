@@ -279,4 +279,5 @@ route::controller(NotificationsController::class)->group(function(){
     Route::get('/notifications', 'show')->name('notifications.show');
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
+    Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
 });
