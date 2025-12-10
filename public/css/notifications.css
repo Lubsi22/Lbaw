@@ -63,18 +63,19 @@
 .notifications-content-card h3 {
     font-size: var(--font-size-card-title);
     font-weight: 600;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--text-main);
-    margin-top: 0;
-    width: 100%;
+    margin-bottom: 0px;
+    margin-top: 0px;
 }
 
 .notifications-title-card-row{
     display: flex;
     flex-direction: row;
+    align-items: center;
     justify-content: space-between;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    margin-top: 0;
 }
 
 .notifications-title-card-row img{
