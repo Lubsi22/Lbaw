@@ -1,0 +1,140 @@
+.applications-page-wrapper {
+    --primary-color: #859bae;
+    --primary-hover: #5e6f7e;
+    --card-bg: #e5ecf2;
+    --text-main: #222222;
+    --text-muted: #6b7280;
+    --button-color: #6e8498;
+    --border-color: #dce0e8;
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 0.75rem;
+
+    --font-family: 'Inter', 'Roboto', sans-serif;
+    --font-size-base: 1.5rem;       
+    --font-size-card-title: 1.7rem; 
+    --font-size-page-title: 1.875rem;
+
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    color: var(--text-main);
+    background-color: #f3f4f6;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+
+.applications-page-wrapper a{
+    text-decoration: none ;
+}
+
+.applications-page-header {
+    margin-bottom: 2rem;
+}
+
+.applications-page-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.applications-page-header-content h1 {
+    font-size: var(--font-size-page-title);
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+
+.applications-content-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    height: 100%;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+    
+}
+
+.applications-content-card h3 {
+    font-size: var(--font-size-card-title);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    margin-top: 0;
+}
+
+.applications-content-card-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.application-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.status-btn,
+.status-label {
+    width: 120px;
+    height: 30px;
+    padding: 0.6rem 1rem;
+    text-align: center;
+    display: inline-block;
+    font-weight: 600;
+    font-size: 1.3rem;
+    outline: none;
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+
+.accepted {
+    background-color: #4caf50;
+    color: white;
+}
+
+.rejected {
+    background-color: #e53935;
+    color: white;
+}
+
+
+.status-btn.accept {
+    background-color: #4caf50;
+    color: white;
+}
+
+.status-btn.accept:hover {
+    background-color: #449d48;
+    transform: scale(1.05);
+}
+
+.status-btn.reject {
+    background-color: #e53935;
+    color: white;
+}
+
+.status-btn.reject:hover {
+    background-color: #c62828;
+    transform: scale(1.05);
+}
+
+.application-buttons form {
+    margin: 0;
+}
+

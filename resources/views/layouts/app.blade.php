@@ -68,7 +68,7 @@
                         {{-- EMPLOYER Navigation --}}
                         <a href="#">Dashboard (Employer)</a>
                         <a href="{{ route('job-offers.create') }}">Post New Job</a>
-                        <a href="#">Applicants</a>
+                        <a href="{{ route('applications.show') }}">Applicants</a>
                     @endif
 
                     <a href="#">
