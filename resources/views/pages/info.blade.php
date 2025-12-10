@@ -23,8 +23,32 @@
                 </div>
                 <img src="{{ asset('images/about_us_image.jpg') }}" alt="About Us Image">      
             </div>
-            <div>
             <div class="companies">
+                <div class="companies-text">
+                    <h3>+500 companies</h3> 
+                    <p>trust JobLens to find the best talent </p>
+                </div>
+                <div class="company-info">
+                    <div class="company-container">
+                            @foreach($topCompanies as $company)
+                            <div class="company-item">
+                                <div class="company-logo">
+                                    @php 
+                                        $profilePath = $company->profilePicturePath ?? null; 
+                                    @endphp
+                                    @if($profilePath)
+                                        <img class="logo" src="{{ Storage::url($profilePath) }}" alt="{{ $company->name }}" > 
+                                    @else
+                                        <img class="logo" src="{{ asset('images/defaultCompany.png') }}" alt="Default Logo" > 
+                                    @endif
+                                </div>
+                                <div class="company-name">
+                                    {{ $company->name ?? $company->username ?? 'Unknown Company' }}
+                                </div>  
+                            </div>                          
+                        @endforeach                    
+                    </div>
+                </div>
             </div>
         </section>
         <section id="main-features">
