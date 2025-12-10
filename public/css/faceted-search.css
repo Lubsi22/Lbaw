@@ -2,34 +2,78 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2rem;
-    margin: 2rem 60px 0;
+    margin: 0 6rem 5rem;
+    padding-top: 0.5em;
+    padding-bottom: 5em;
     align-items: flex-start;
 }
 
+.faceted-search-container h5{
+    padding-bottom: 1rem;
+}
+
 .filter-sidebar {
-    flex: 0 0 280px; 
-    background-color: #e3e3e3;
+    flex: 0 0 280px;
+    background-color: #fffefe;
     padding: 1.5rem;
     border-radius: 20px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     position: sticky;
     top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.filter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filter-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.filter-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(37, 93, 142, 0.1);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.filter-sidebar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(37, 93, 142, 0.2);
 }
 
 .job-offers-grid {
-    flex: 1; 
+    flex: 1;
     min-width: 0;
 }
 
-.filter-sidebar h4 { font-size: 2.2rem; font-weight: 700; color: #255D8E; }
-.filter-sidebar h5 { font-size: 1.8rem; margin-bottom: 0.5rem; }
-.filter-sidebar hr { margin: 1.5rem 0; color: #ccc; }
+.filter-sidebar .mb-3:not(:first-of-type) h5 {
+    border-top: 2px solid rgba(37, 93, 142, 0.2);
+    padding-top: 1em;
+    margin-top: 1em;
+}
+
+.filter-sidebar .mb-3:first-of-type h5 {
+    margin-top: 0.5em;
+}
+
+.filter-sidebar h5 {
+    font-size: 1.8rem;
+    margin-bottom: 0.2em;
+}
+
+.filter-sidebar hr {
+    margin: 1.5rem 0;
+    color: #ccc;
+}
 
 @media (max-width: 768px) {
     .faceted-search-container {
         flex-direction: column;
     }
-    
+
     .filter-sidebar {
         width: 100%;
         flex: none;
@@ -38,62 +82,119 @@
 }
 
 .filter-sidebar .btn-primary {
+    font-size: 1.7rem;
+    font-weight: 500;
     width: 100%;
     display: block;
     align-self: center;
     margin: 1.5rem auto 0.5rem auto;
     border-radius: 8px;
-    border: 1px solid #255D8E;
+    border: 1px solid #6E8498;
     padding: 0.5rem 0.75rem;
-    background-color: #255D8E;
+    background-color: #6E8498;
     color: white;
 }
 
 .filter-sidebar .btn-primary:hover {
-    background-color: #1e4a75;
-    border-color: #1e4a75;
+    background-color: #606c76;
+    border-color: #606c76;
 }
 
 .form-check-label {
     font-size: 1.7rem;
 }
 
-#min_salary, #max_salary {
+#min_salary,
+#max_salary {
+    font-size: 1.6rem;
     border-radius: 8px;
     border: 1px solid #ced4da;
     padding: 0.5rem 0.75rem;
     margin-bottom: 1rem;
+    justify-content: center;
 }
 
-#min_salary:focus, #max_salary:focus {
+#min_salary:focus,
+#max_salary:focus {
     border-color: #86b7fe;
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
     outline: none;
 }
 
-
-.filter-sidebar .form-check-input {
-    width: 1.3em;
-    height: 1.3em;
-    border: 2px solid #b0b0b0;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-    margin-top: 0;
+.salary-inputs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2rem 0 2rem ;
 }
 
-.filter-sidebar .form-check-input:checked {
-    background-color: #255D8E;
-    border-color: #255D8E;
+.checkbox-wrapper-21 .control {
+  display: block;
+  position: relative;
+  padding-left: 35px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 1.7rem;
+  color: #444;
 }
 
-.filter-sidebar .form-check-input:hover {
-    border-color: #255D8E;
+.checkbox-wrapper-21 .control input {
+  position: absolute;
+  z-index: -1;
+  opacity: 0;
 }
 
-.filter-sidebar .form-check-input:focus {
-    box-shadow: 0 0 0 4px rgba(37, 93, 142, 0.15);
-    border-color: #255D8E;
+.checkbox-wrapper-21 .control__indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 22px;
+  width: 22px;
+  background: #fff;
+  border: 2px solid #b0b0b0;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.checkbox-wrapper-21 .control:hover input ~ .control__indicator {
+  border-color: #255D8E;
+}
+
+.checkbox-wrapper-21 .control input:checked ~ .control__indicator {
+  background: #255D8E;
+  border-color: #255D8E;
+}
+
+.checkbox-wrapper-21 .control:hover input:not([disabled]):checked ~ .control__indicator,
+.checkbox-wrapper-21 .control input:checked:focus ~ .control__indicator {
+  background: #1a4266;
+  border-color: #1a4266;
+}
+
+.checkbox-wrapper-21 .control input:disabled ~ .control__indicator {
+  background: #e6e6e6;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.checkbox-wrapper-21 .control__indicator:after {
+  content: '';
+  position: absolute;
+  display: none;
+}
+
+.checkbox-wrapper-21 .control input:checked ~ .control__indicator:after {
+  display: block;
+}
+
+.checkbox-wrapper-21 .control--checkbox .control__indicator:after {
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .filter-sidebar .form-check-label {

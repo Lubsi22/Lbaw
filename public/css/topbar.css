@@ -1,10 +1,12 @@
 main > header {
-        display: grid;
+        /* display: grid;
         grid-template-columns: auto 1fr auto auto;
         column-gap: 48px; 
         align-items: center;
-        padding: 5px;
-        margin: 5px;
+        padding: 5px; */
+        display: flex;
+        justify-content: space-between;
+        padding: 1em;
     }
  
 .topbar {
@@ -16,7 +18,7 @@ main > header.topbar.not-login {
     grid-template-columns: auto 3fr auto auto;
 }
 
-.topbar .logo a {
+.topbar .logo {
     font-size: 36px;
     font-weight: 600;
     color: #255D8E;
@@ -38,6 +40,7 @@ main > header.topbar.not-login {
     font-size: 20px;
     color: #222;
     text-decoration: none;
+    width:max-content;
 }
 
 .topbar .menu .messages {

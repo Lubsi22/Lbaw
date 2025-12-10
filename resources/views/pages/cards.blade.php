@@ -22,15 +22,16 @@
         {{-- Filter Sidebar --}}
         <aside class="filter-sidebar">
             <form action="{{ route('pages.cards') }}" method="GET">
-                <h4>Filters</h4>
-                <hr>
 
                 <div class="mb-3">
                     <h5>Category</h5>
                     @foreach ($categories as $category)
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="category[]" value="{{ $category }}" id="cat_{{ $loop->index }}" {{ in_array($category, request('category', [])) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="cat_{{ $loop->index }}">{{ $category }}</label>
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $category }}
+                            <input type="checkbox" name="category[]" value="{{ $category }}" id="cat_{{ $loop->index }}" {{ in_array($category, request('category', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
                     </div>
                     @endforeach
                 </div>
@@ -38,9 +39,12 @@
                 <div class="mb-3">
                     <h5>Schedule</h5>
                     @foreach ($types as $type)
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="type[]" value="{{ $type }}" id="type_{{ $loop->index }}" {{ in_array($type, request('type', [])) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="type_{{ $loop->index }}">{{ $type }}</label>
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $type }}
+                            <input type="checkbox" name="type[]" value="{{ $type }}" id="type_{{ $loop->index }}" {{ in_array($type, request('type', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
                     </div>
                     @endforeach
                 </div>
@@ -48,21 +52,26 @@
                 <div class="mb-3">
                     <h5>Location</h5>
                     @foreach ($locations as $location)
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="location[]" value="{{ $location }}" id="loc_{{ $loop->index }}" {{ in_array($location, request('location', [])) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="loc_{{ $loop->index }}">{{ $location }}</label>
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $location }}
+                            <input type="checkbox" name="location[]" value="{{ $location }}" id="loc_{{ $loop->index }}" {{ in_array($location, request('location', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
                     </div>
                     @endforeach
                 </div>
 
                 <div class="mb-3">
                     <h5>Salary Range</h5>
-                    <div class="form-group">
-                        <input type="number" class="form-control" id="min_salary" name="min_salary" value="{{ request('min_salary') }}" placeholder="Min Salary">
-                    </div>
-                
-                    <div class="form-group">
-                        <input type="number" class="form-control" id="max_salary" name="max_salary" value="{{ request('max_salary') }}" placeholder="Max Salary">
+                    <div class="salary-inputs">
+                        <div class="form-group">
+                            <input type="number" class="form-control" id="min_salary" name="min_salary" value="{{ request('min_salary') }}" placeholder="Min Salary">
+                        </div>
+
+                        <div class="form-group">
+                            <input type="number" class="form-control" id="max_salary" name="max_salary" value="{{ request('max_salary') }}" placeholder="Max Salary">
+                        </div>
                     </div>
                 </div>
 
@@ -82,7 +91,6 @@
             <div class="pagination-container">
                 {{ $cards->withQueryString()->links() }}
             </div>
-        </main>
         </main>
     </div>
 </div>

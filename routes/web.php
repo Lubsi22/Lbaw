@@ -49,6 +49,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
 
 Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards', 'index')->name('pages.cards');
+    Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });

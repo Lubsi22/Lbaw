@@ -45,95 +45,95 @@
 
 <body>
     <main>
-    @php
+        @php
         // Determine if we're currently inside the auth/register/login flow
         $isAuthFlow = request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('register.form');
-    @endphp
+        @endphp
 
-    <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
-            <div class="logo">
-                <a href="{{ route('pages.cards') }}">JobLens</a>
-            </div>
+        <header class="topbar @auth auth @else guest @endauth @if(! $isAuthFlow) not-login @endif">
+            <a class="logo" href="{{ route('pages.cards') }}">JobLens</a>
 
             @auth
-                {{-- Esta secção só é mostrada a utilizadores autenticados --}}
-                <nav class="menu">
-                    @if (Auth::user()->usertype === 'Job Seeker')
-                        {{-- JOB SEEKER Navigation --}}
-                        <a href="#">Dashboard (Seeker)</a>
-                        <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                        <a href="#">Favorites</a>
-                    @elseif (Auth::user()->usertype === 'Employer')
-                        {{-- EMPLOYER Navigation --}}
-                        <a href="#">Dashboard (Employer)</a>
-                        <a href="{{ route('job-offers.create') }}">Post New Job</a>
-                        <a href="#">Applicants</a>
-                    @endif
+            {{-- Esta secção só é mostrada a utilizadores autenticados --}}
+            <nav class="menu">
+                @if (Auth::user()->usertype === 'Job Seeker')
+                {{-- JOB SEEKER Navigation --}}
+                <a href="#">Dashboard (Seeker)</a>
+                <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="#">Favorites</a>
+                @elseif (Auth::user()->usertype === 'Employer')
+                {{-- EMPLOYER Navigation --}}
+                <a href="#">Dashboard (Employer)</a>
+                <a href="{{ route('job-offers.create') }}">Post New Job</a>
+                <a href="#">Applicants</a>
+                @endif
 
-                    <a href="#">
-                        <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
+                <a href="#">
+                    <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
+                </a>
+
+                <a href="#">
+                    <img class="notifications" src="{{ asset('images/Bell.png') }}">
+                </a>
+
+                <div class="profile">
+                    <a href="{{ route('profile.show') }}">
+                        @if(Auth()->user()->profilepicturepath)
+                        <img class="avatar"
+                            src="{{Storage::url(Auth()->user()->profilepicturepath) }}">
+                        @else
+                        <img class="avatar"
+                            src="{{asset('images/Profile_Icon.png') }}">
+                        @endif
                     </a>
+                    <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
 
-                    <a href="#">
-                        <img class="notifications" src="{{ asset('images/Bell.png') }}">
-                    </a>
-
-                    <div class="profile">
-                        <a href="{{ route('profile.show') }}">
-                            @if(Auth()->user()->profilepicturepath)
-                                <img class="avatar" 
-                                src="{{Storage::url(Auth()->user()->profilepicturepath) }}">
-                            @else
-                                <img class="avatar" 
-                                src="{{asset('images/Profile_Icon.png') }}">
-                            @endif
-                        </a>
-                        <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
-                        
-                        <div class="dropdown" id="profileDropdown">
-                            <a class="button" href="{{ url('/logout') }}"> Logout </a>
-                            <form action="{{ route('deleteAccount') }}" method="POST"
-                                onsubmit="return confirm('Are you sure you want to deactivate your account?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="button" type="submit">
-                                    Delete Account
-                                </button>
-                            </form>
-                        </div>
+                    <div class="dropdown" id="profileDropdown">
+                        <a class="button" href="{{ url('/logout') }}"> Logout </a>
+                        <form action="{{ route('deleteAccount') }}" method="POST"
+                            onsubmit="return confirm('Are you sure you want to deactivate your account?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="button" type="submit">
+                                Delete Account
+                            </button>
+                        </form>
                     </div>
-                </nav>
-                
-            
-                @else
-                    <nav class="menu">
-                            {{-- Simple navigation for guests --}}
-                            <a href="{{ url('/admin/login') }}"> Admin Login</a>
-                            <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                            <a href="{{ route('about') }}">About Us</a>
-                            <a href="#">Contact Us</a>
-                    </nav>    
-                    @php
-                        $isAuthFlow = request()->routeIs('login') || 
-                                    request()->routeIs('register') || 
-                                    request()->routeIs('register.form');
-                    @endphp
-                    @if (!$isAuthFlow)
-                        <div class = "Login-button">
-                            <a class="button" href="{{ route('login') }}">Login</a>
-                        </div>
-                    @endif
-                @endauth
+                </div>
+            </nav>
 
-    </header>
 
-    <section id="content">
-        @yield('content')
-    </section>
+            @else
+            <nav class="menu">
+                {{-- Simple navigation for guests --}}
+                <a href="{{ url('/admin/login') }}"> Admin Login</a>
+                <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="{{ route('about') }}">About Us</a>
+                <a href="#">Contact Us</a>
+                @if (!$isAuthFlow)
+                <div class="Login-button">
+                    <a class="button" href="{{ route('login') }}">Login</a>
+                </div>
+                @endif
+            </nav>
+            @php
+            $isAuthFlow = request()->routeIs('login') ||
+            request()->routeIs('register') ||
+            request()->routeIs('register.form');
+            @endphp
 
-    <footer class="siteLicence">
-        <p> © 2025 JobLens. All rights reserved. </p>
-    </footer>
+            @endauth
+
+        </header>
+
+        <section id="content">
+            @yield('content')
+        </section>
+
+        <footer class="siteLicence">
+            <p> © 2025 JobLens. All rights reserved. </p>
+        </footer>
     </main>
 </body>
+
 </html>
