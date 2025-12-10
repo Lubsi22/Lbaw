@@ -2,14 +2,30 @@
 
 @section('content')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/info.css') }}">
+@endpush
+
 <div class="info-page">
-    <div class="logo"> JobLens </div>
     <div class="info-content">
         <section id="about-us">
-            <h2> About Us </h2>
-            <p> JobLens is a platform designed to connect job seekers with potential employers. 
-                Our mission is to simplify the job search process and provide a user-friendly experience for both candidates and recruiters.</p>
-            <p> We offer a wide range of job listings across various industries, allowing users to find opportunities that match their skills and interests.<p>
+            <div class="about-us-container">
+                <div class="about-us-section">
+                    <h2>About Us</h2>
+                    <div class="about-us-text">
+                        <p> At JobLens, we are dedicated to connecting job seekers with their dream careers. 
+                            Our platform offers a seamless experience for browsing job opportunities, applying for positions, and managing applications. 
+                            We believe in empowering individuals to take control of their career paths and find fulfilling employment. </p>
+                        <p> Our team is passionate about innovation and continuously improving our services to meet the evolving needs of the job market. 
+                            We strive to create a user-friendly environment where both employers and job seekers can thrive. </p>
+                        <p> Join us on this journey to discover new opportunities and unlock your potential with JobLens! </p>
+                    </div>
+                </div>
+                <img src="{{ asset('images/about_us_image.jpg') }}" alt="About Us Image">      
+            </div>
+            <div>
+            <div class="companies">
+            </div>
         </section>
         <section id="main-features">
         

@@ -133,13 +133,13 @@
     </section>
 
     <footer class="siteLicence">
-        <p> © 2025 JobLens. All rights reserved. </p>
-
         <div id="footerLinks" class="hidden-footer">
             <a href="{{ route('info') }}#about-us">About Us</a>
             <a href="{{ route('info') }}#main-features">Main Features</a>
             <a href="{{ route('info') }}#contacts">Contact Us</a>
         </div>
+
+        <p> © 2025 JobLens. All rights reserved. </p>
     </footer>
     </main>
 </body>

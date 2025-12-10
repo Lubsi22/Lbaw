@@ -1,0 +1,30 @@
+html, body {
+    height: 100%;
+}
+
+.about-us-section h2 {
+    font-size: 30px;
+    margin-top: 0px;
+    margin-bottom: 10px;
+}
+
+.about-us-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-us-container {
+    background-color: #255D8E;
+    color: white;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 60px;
+    padding: 40px;
+}
+
+.about-us-container img {
+    max-width: 450px; 
+    height: auto; 
+    border-radius: 10px;
+}
