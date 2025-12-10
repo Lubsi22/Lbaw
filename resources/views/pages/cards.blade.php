@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <h5>Type</h5>
+                    <h5>Schedule</h5>
                     @foreach ($types as $type)
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="type[]" value="{{ $type }}" id="type_{{ $loop->index }}" {{ in_array($type, request('type', [])) ? 'checked' : '' }}>
@@ -60,6 +60,7 @@
                     <div class="form-group">
                         <input type="number" class="form-control" id="min_salary" name="min_salary" value="{{ request('min_salary') }}" placeholder="Min Salary">
                     </div>
+                
                     <div class="form-group">
                         <input type="number" class="form-control" id="max_salary" name="max_salary" value="{{ request('max_salary') }}" placeholder="Max Salary">
                     </div>

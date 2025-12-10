@@ -1,76 +1,61 @@
 .job-card {
-    min-width: 0;
     width: 100%;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, sans-serif;
 }
 
 .job-card .container {
     background-color: #E5ECF2;
-    width: 100%;
     border-radius: 20px;
-    height: 100%;
-    padding: 20px;
+    padding: 24px;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.job-card:hover {
-    transform: translateY(-5px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 .job-card:hover .container {
     background-color: #D7DEE4;
+    transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
 }
 
-.header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
-.job-title-date {
+.card-header {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 12px;
+    margin-bottom: 20px;
+
 }
 
 .card-link {
     text-decoration: none;
-    color: inherit;
+    display: block;
 }
 
 .job-title {
-    font-size: 2rem;
-    font-weight: bold;
+    font-size: 2.5rem;
+    font-weight: 800;
     color: #255D8E;
-    margin: 0;
     line-height: 1.2;
-}
-
-.start-date {
-    font-size: 1.4rem;
-    color: #222;
-    font-weight: 500;
     margin: 0;
 }
 
-.company-section {
+.company-logo-info {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 16px 0;
+    gap: 15px;
 }
 
 .company-logo {
-    width: 55px;
-    height: 55px;
+    width: 60px;
+    height: 60px;
     flex-shrink: 0;
     border-radius: 50%;
     overflow: hidden;
-    border: 1px solid #255D8E;
-    position: relative;
-    z-index: 2; 
+    border: 2px solid #fff;
+    background: #fff;
 }
 
 .logo {
@@ -79,50 +64,38 @@
     object-fit: cover;
 }
 
-.company-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
 .company-name {
-    font-size: 1.8rem;
-    font-weight: 550;
-    color: #222;
-    margin-bottom: 1px;
-}
-
-.company-location-schedule {
-    font-size: 1.4rem;
-    color: #222;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.separator {
-    font-weight: bold;
-    color: #222;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #444;
 }
 
 .card-body {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    flex-grow: 1;
+    gap: 14px;
+    font-size: 1.5rem;
+    color: #222;
+    font-weight: 500;
 }
 
-.job-description {
-    font-size: 1.2rem;
-    color: #222;
-    line-height: 1.5;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.dates, .company-schedule, .company-location, .job-category, .salary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
+
+.dates::before { content: "📅"; font-size: 1.5rem;  }
+.job-category::before { content: "🏷️"; font-size: 1.5rem; }
+.company-schedule::before { content: "⏰"; font-size: 1.5rem; }
+.company-location::before { content: "📍"; font-size: 1.5rem; }
 
 .salary {
-    font-size: 1.5rem;
-    font-weight: 550;
-    color: #222;
+    margin-top: 15px;
+    padding-top: 15px; 
+    border-top: 2px dashed rgba(37, 93, 142, 0.2);
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #1a8a4d;
 }
+.salary::before { content: "💶"; font-size: 1.4rem; }

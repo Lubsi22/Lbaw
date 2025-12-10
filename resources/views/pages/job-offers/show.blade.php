@@ -13,7 +13,7 @@
     <div class="profile-container">
         <div class="left-column">
             <section class="about-section">
-                <h3>Tag</h3>
+                <h3>Category</h3>
                 <p>{{ $job_offer->tag }}</p>
             </section>
 
