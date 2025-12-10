@@ -70,7 +70,10 @@
                     }
                 }
             @endphp
-            <a href="{{ $href }}" style="text-decoration: none; color: inherit;"><h3>{{ $notification->content }}</h3></a>
+            <div class="notifications-title-card-row">
+                <a href="{{ $href }}" style="text-decoration: none; color: inherit;"><h3>{{ $notification->content }}</h3></a>
+                <img src="/images/Eliminate.png" alt="" class="#" style="cursor: pointer;">
+            </div>
             <div class="notifications-content-card-row">
                 <p>{{ $notification->timestamp }}</p>
                 @if ($notification->isread)

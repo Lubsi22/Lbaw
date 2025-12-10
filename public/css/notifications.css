@@ -70,6 +70,18 @@
     margin-top: 0;
 }
 
+.notifications-title-card-row{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.notifications-title-card-row img{
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
 .notifications-content-card-row {
     display: flex;
     flex-direction: row;
