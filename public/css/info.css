@@ -97,3 +97,49 @@ html, body {
     color: #222;
     margin-bottom: 1px;
 }
+
+.icon-circle {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    display: flex;            
+    justify-content: center; 
+    align-items: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #255D8E;
+    position: relative;
+    z-index: 2; 
+}
+
+.icon-circle img {
+    width: 70%;
+    height: 70%;
+    object-fit: cover;
+}
+
+.contact-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 24px;
+    width: 100%; 
+}
+
+.email, .phone, .address {
+    display: flex;
+    justify-content: center;
+}
+
+#contacts {
+    margin-top: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.contacts-section h2 {
+    font-size: 40px;
+    color: black;
+}

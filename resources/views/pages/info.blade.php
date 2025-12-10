@@ -55,7 +55,28 @@
         
         </section>
         <section id="contacts">
-        
+            <div class="contacts-section">
+                <h2>Contact Us</h2>
+                <div class="contact-container">
+                    <div class="email">
+                        <div class="icon-circle">
+                            <img src="{{ asset('images/email.png') }}" alt="Phone Icon">
+                        </div>
+                    </div>
+                    <div class="phone">
+                        <div class="icon-circle">
+                            <img src="{{ asset('images/phone.png') }}" alt="Phone Icon">
+                        </div>
+                    </div>
+                    <div class="address">
+                        <div class="icon-circle">
+                            <img src="{{ asset('images/address.png') }}" alt="Phone Icon">
+                        </div>
+                    </div>
+                    <div class="rectangle">
+                    </div>
+                </div>
+            </div>
         </section>
     </div>
 </div>
