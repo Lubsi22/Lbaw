@@ -105,7 +105,12 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    card.remove();
+                    // Toggle the icon
+                    if (data.isread) {
+                        icon.src = '/images/read.png';
+                    } else {
+                        icon.src = '/images/notRead.png';
+                    }
                 }
             })
             .catch(error => console.error('Error:', error));

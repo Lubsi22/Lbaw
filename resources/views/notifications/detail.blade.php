@@ -43,10 +43,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
+        .then(response => {
+            if (response.ok) {
                 window.location.href = '{{ route("notifications.show") }}';
+            } else {
+                console.error('Failed to mark as read');
             }
         })
         .catch(error => console.error('Error:', error));
