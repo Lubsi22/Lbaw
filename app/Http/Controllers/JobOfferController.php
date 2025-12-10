@@ -16,6 +16,7 @@ class JobOfferController extends Controller
      public function index()
     {
         $cards = JobOffer::where('isactive', true)
+            ->where('enddate', '>', now())
             ->with('employer.user')
             ->orderBy('startdate', 'desc')
             ->get();
@@ -28,7 +29,8 @@ class JobOfferController extends Controller
         $q = trim((string) $request->query('query', ''));
 
         $cardsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true);
+            ->where('isactive', true)
+            ->where('enddate', '>', now());
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {

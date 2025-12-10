@@ -21,6 +21,10 @@ class ApplicationController extends Controller
 
         $jobOffer = JobOffer::findOrFail($id);
 
+        if ($jobOffer->enddate < now() || !$jobOffer->isactive) {
+            return redirect()->back()->with('error', 'This job offer has expired and is no longer accepting applications.');
+        }
+
         $validator = Validator::make($request->all(), [
             'motivation' => 'nullable|string|max:2000',
             'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
