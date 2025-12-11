@@ -34,7 +34,7 @@
                             <div class="company-item">
                                 <div class="company-logo">
                                     @php 
-                                        $profilePath = $company->profilePicturePath ?? null; 
+                                        $profilePath = $company->profilepicturepath ?? null; 
                                     @endphp
                                     @if($profilePath)
                                         <img class="logo" src="{{ Storage::url($profilePath) }}" alt="{{ $company->name }}" > 
