@@ -141,6 +141,10 @@ main > header.topbar.not-login {
     color: #222;
 }
 
+.shimmer-button span {
+    color: white;
+}
+
 
 .dropdown .button
 {
@@ -161,9 +165,51 @@ main > header.topbar.not-login {
     text-decoration: none;
     text-transform: uppercase;
     white-space: nowrap;
-    box-sizing: border-box; /* ensure borders/padding don't change layout size */
-    border: 1px solid transparent; /* reserve border space to avoid shift on hover */
+    box-sizing: border-box;
+    border: 1px solid transparent;
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.shimmer-button {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: #6E8498;
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease-in-out;
+    border: 1px solid transparent;
+}
+
+.shimmer-button:hover {
+    background-color: #BBC8D4;
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(107, 114, 128, 0.5);
+}
+
+.shimmer-button .shimmer-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    transform: skew(-13deg) translateX(-100%);
+    transition: transform 1s;
+}
+
+.shimmer-button:hover .shimmer-wrapper {
+    transform: skew(-13deg) translateX(100%);
+}
+
+.shimmer-button .shimmer {
+    position: relative;
+    width: 2.5rem;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.2);
 }
 
 

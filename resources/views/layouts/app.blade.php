@@ -111,8 +111,13 @@
                 <a href="{{ route('about') }}">About Us</a>
                 <a href="#">Contact Us</a>
                 @if (!$isAuthFlow)
-                <div class="Login-button">
-                    <a class="button" href="{{ route('login') }}">Login</a>
+                <div class="Login-button-container">
+                    <a class="button shimmer-button" href="{{ route('login') }}">
+                        <span>Login</span>
+                        <div class="shimmer-wrapper">
+                            <div class="shimmer"></div>
+                        </div>
+                    </a>
                 </div>
                 @endif
             </nav>
