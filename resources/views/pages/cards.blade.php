@@ -4,25 +4,94 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/Cards-Grid.css') }}">
+<link rel="stylesheet" href="{{ asset('css/faceted-search.css') }}">
 @endpush
 
-<div class="homepage">
-    <div class="search-section-cards">
+<div class="container">
+    {{-- Search bar at the top --}}
+    <div class="search-section-cards mt-4">
         <div class="search-bar">
-            <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
+            <form action="{{ route('pages.cards') }}" method="GET" class="search-form">
                 <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
                 <button type="submit" class="search-button">Search</button>
             </form>
         </div>
     </div>
 
-    <div class="container-principal">
-        <section id="job-cards" class="cards-container">
-            @each('partials.card', $cards, 'job')
-            @if(count($cards) === 0)
-                <p class="no-jobs">No jobs to present.</p>
-            @endif
-        </section>
+    <div class="faceted-search-container">
+        {{-- Filter Sidebar --}}
+        <aside class="filter-sidebar">
+            <form action="{{ route('pages.cards') }}" method="GET">
+
+                <div class="mb-3">
+                    <h5>Category</h5>
+                    @foreach ($categories as $category)
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $category }}
+                            <input type="checkbox" name="category[]" value="{{ $category }}" id="cat_{{ $loop->index }}" {{ in_array($category, request('category', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
+                    </div>
+                    @endforeach
+                </div>
+
+                <div class="mb-3">
+                    <h5>Schedule</h5>
+                    @foreach ($types as $type)
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $type }}
+                            <input type="checkbox" name="type[]" value="{{ $type }}" id="type_{{ $loop->index }}" {{ in_array($type, request('type', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
+                    </div>
+                    @endforeach
+                </div>
+
+                <div class="mb-3">
+                    <h5>Location</h5>
+                    @foreach ($locations as $location)
+                    <div class="form-check checkbox-wrapper-21">
+                        <label class="control control--checkbox">
+                            {{ $location }}
+                            <input type="checkbox" name="location[]" value="{{ $location }}" id="loc_{{ $loop->index }}" {{ in_array($location, request('location', [])) ? 'checked' : '' }}>
+                            <span class="control__indicator"></span>
+                        </label>
+                    </div>
+                    @endforeach
+                </div>
+
+                <div class="mb-3">
+                    <h5>Salary Range</h5>
+                    <div class="salary-inputs">
+                        <div class="form-group">
+                            <input type="number" class="form-control" id="min_salary" name="min_salary" value="{{ request('min_salary') }}" placeholder="Min Salary">
+                        </div>
+
+                        <div class="form-group">
+                            <input type="number" class="form-control" id="max_salary" name="max_salary" value="{{ request('max_salary') }}" placeholder="Max Salary">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </form>
+        </aside>
+
+        {{-- Job Offers Grid --}}
+        <main class="job-offers-grid">
+            @forelse ($cards as $card)
+            @include('partials.card', ['job' => $card, 'card_class' => 'card-item'])
+            @empty
+            <p class="no-jobs">No jobs to present.</p>
+            @endforelse
+
+            {{-- Pagination --}}
+            <div class="pagination-container">
+                {{ $cards->withQueryString()->links() }}
+            </div>
+        </main>
     </div>
 </div>
 
