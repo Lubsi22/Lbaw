@@ -30,7 +30,7 @@
                 </div>
                 <div class="company-info">
                     <div class="company-container">
-                            @foreach($topCompanies as $company)
+                        @foreach($topCompanies as $company)
                             <div class="company-item">
                                 <div class="company-logo">
                                     @php 
@@ -60,20 +60,33 @@
                 <div class="contact-container">
                     <div class="email">
                         <div class="icon-circle">
-                            <img src="{{ asset('images/email.png') }}" alt="Phone Icon">
+                            <img src="{{ asset('images/email.png') }}" alt="Email Icon">
+                        </div>
+                        <div class="email-info">
+                            <h3>EMAIL</h3>
+                            <p>support@joblens.com</p>
+                            <p>careers@joblens.com</p>
                         </div>
                     </div>
                     <div class="phone">
                         <div class="icon-circle">
                             <img src="{{ asset('images/phone.png') }}" alt="Phone Icon">
                         </div>
+                        <div class="phone-info">
+                            <h3>PHONE</h3>
+                            <p>+351 210 000 000</p>
+                            <p>+351 912 345 678</p>
+                        </div>
                     </div>
                     <div class="address">
                         <div class="icon-circle">
-                            <img src="{{ asset('images/address.png') }}" alt="Phone Icon">
+                            <img src="{{ asset('images/address.png') }}" alt="Location Icon">
                         </div>
-                    </div>
-                    <div class="rectangle">
+                        <div class="address-info">
+                            <h3>LOCATION</h3>
+                            <p>Edifício JobLens, Piso 2</p>
+                            <p>Avenida da Inovação, 1000-001</p>
+                        </div>
                     </div>
                 </div>
             </div>
