@@ -136,6 +136,7 @@ CREATE TABLE application (
     cvImagePath TEXT NOT NULL,
     "timestamp" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     "status" status_types NOT NULL,
+    is_hidden BOOLEAN DEFAULT FALSE,
     idOffer INTEGER REFERENCES job_offer(idOffer) ON UPDATE CASCADE ON DELETE SET NULL,         
     idJobSeeker INTEGER REFERENCES job_seeker(idJobSeeker) ON UPDATE CASCADE, 
     idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE    

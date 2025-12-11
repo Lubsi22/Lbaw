@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\AdminController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\JobSeekerDashboardController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -62,6 +63,15 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
     Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
+});
+
+// Job Seeker Dashboard
+Route::middleware('auth')->controller(JobSeekerDashboardController::class)->group(function () {
+    Route::get('/jobseeker/dashboard', 'index')->name('jobseeker.dashboard');
+    Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
+    Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
+    Route::get('/jobseeker/applications/hidden', 'showHidden')->name('jobseeker.applications.hidden');
+    Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
 });
 
 
