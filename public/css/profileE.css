@@ -262,6 +262,21 @@ section h3 {
     color: white;
 }
 
+.close-btn {
+    background-color: #859BAE;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.close-btn:hover {
+    background-color: #BBC8D4;
+    color: white;
+}
+
 .delete-form {
     margin-left: auto;
 }

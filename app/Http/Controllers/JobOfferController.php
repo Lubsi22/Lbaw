@@ -7,16 +7,27 @@ use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
-class JobOfferController extends Controller {
-    public function create() {
+class JobOfferController extends Controller
+{
+    public function create()
+    {
         return view('pages.job-offers.create');
     }
 
-    public function index(Request $request) {
+     public function index()
+    {
+        $cards = JobOffer::where('isactive', true)
+            ->with('employer.user')
+            ->orderBy('startdate', 'desc')
+            ->get();
+
+        return view('pages.cards', compact('cards'));
+    }
+
+    public function search(Request $request) {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true);
+        $cardsQuery = JobOffer::with('employer.user');
 
         // Text search
         if ($q !== '') {
@@ -74,8 +85,7 @@ class JobOfferController extends Controller {
     public function search(Request $request) {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true);
+        $cardsQuery = JobOffer::with('employer.user');
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
@@ -195,6 +205,9 @@ class JobOfferController extends Controller {
 
     public function showApply($id) {
         $jobOffer = JobOffer::findOrFail($id);
+        if (!$jobOffer->isactive) {
+            abort(404, 'Job offer is closed.');
+        }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
 
@@ -286,5 +299,24 @@ class JobOfferController extends Controller {
         ]);
 
         return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
+    }
+
+    public function close($id)
+    {
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = JobOffer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        $jobOffer->update(['isactive' => false]);
+
+        return redirect()->back()->with('success', 'Job offer closed successfully!');
     }
 }
