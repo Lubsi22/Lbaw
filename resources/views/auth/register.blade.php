@@ -4,6 +4,24 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
+<style>
+.help-icon {
+    cursor: pointer;
+    color: #007bff;
+    font-weight: bold;
+    margin-left: 5px;
+}
+.help-text {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 8px;
+    margin-top: 5px;
+    font-size: 0.9em;
+    color: #495057;
+    display: none;
+}
+</style>
 @endpush
 
 <div class="registerPage" id="registration">
@@ -21,6 +39,7 @@
       type="text"
       name="name"
       value="{{ old('name') }}"
+      placeholder="Enter your full name"
       required
       autocomplete="name">
     @error('name')
@@ -35,6 +54,7 @@
       type="text"
       name="company_name"
       value="{{ old('company_name') }}"
+      placeholder="Enter your company name"
       required
       autocomplete="organization">
     @error('company_name')
@@ -49,6 +69,7 @@
       type="text"
       name="username"
       value="{{ old('username') }}"
+      placeholder="Choose a username"
       required
       autocomplete="username">
     @error('username')
@@ -56,7 +77,7 @@
     @enderror
 
     @if ($role === 'seeker')
-    <label for="birthdate">Date of Birth</label>
+    <label for="birthdate">Date of Birth <span class="help-icon" onclick="toggleHelp('birthdate-help')">?</span></label>
     <input
       id="birthdate"
       class="form-control @error('birthdate') is-invalid @enderror"
@@ -69,6 +90,7 @@
     @error('birthdate')
     <span id="invalid-birthdate" class="error" role="alert">{{ $message }}</span>
     @enderror
+    <div id="birthdate-help" class="help-text">Enter your date of birth in YYYY-MM-DD format (e.g., 1990-05-15).</div>
     @endif
 
 
@@ -78,6 +100,7 @@
       type="email"
       name="email"
       value="{{ old('email') }}"
+      placeholder="Enter your email address"
       required
       autocomplete="email"
       inputmode="email">
@@ -85,48 +108,55 @@
     <span id="email-error" class="error" role="alert">{{ $message }}</span>
     @enderror
 
-    <label for="phoneNumber">Phone Number</label>
+    <label for="phoneNumber">Phone Number <span class="help-icon" onclick="toggleHelp('phone-help')">?</span></label>
     <input
       id="phoneNumber"
       type="phoneNumber"
       name="phoneNumber"
       value="{{ old('phoneNumber') }}"
+      placeholder="Enter your phone number"
       required
       autocomplete="phoneNumber"
       inputmode="phoneNumber">
     @error('phoneNumber')
     <span id="phoneNumber-error" class="error" role="alert">{{ $message }}</span>
     @enderror
+    <div id="phone-help" class="help-text">Enter a valid phone number, including country code if international (e.g., +351 912345678).</div>
 
-    <label for="location">Location</label>
+    <label for="location">Location <span class="help-icon" onclick="toggleHelp('location-help')">?</span></label>
     <input
       id="location"
       type="location"
       name="location"
       value="{{ old('location') }}"
+      placeholder="Enter your location"
       required
       autocomplete="location"
       inputmode="location">
     @error('location')
     <span id="location-error" class="error" role="alert">{{ $message }}</span>
     @enderror
+    <div id="location-help" class="help-text">Enter your city or region (e.g., Lisbon, Portugal).</div>
 
-    <label for="password">Password</label>
+    <label for="password">Password <span class="help-icon" onclick="toggleHelp('password-help')">?</span></label>
     <input
       id="password"
       type="password"
       name="password"
+      placeholder="Enter a password"
       required
       autocomplete="new-password">
     @error('password')
     <span id="password-error" class="error" role="alert">{{ $message }}</span>
     @enderror
+    <div id="password-help" class="help-text">Password must be at least 8 characters long and include uppercase, lowercase, number, and special character.</div>
 
     <label for="password-confirm">Confirm Password</label>
     <input
       id="password-confirm"
       type="password"
       name="password_confirmation"
+      placeholder="Confirm your password"
       required
       autocomplete="new-password">
 
@@ -139,4 +169,13 @@
 
 
   @endsection
+
+@push('scripts')
+<script>
+function toggleHelp(id) {
+    var el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+@endpush
 </div>

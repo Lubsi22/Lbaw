@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -276,4 +277,12 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
+});
+
+
+route::controller(NotificationsController::class)->group(function(){
+    Route::get('/notifications', 'show')->name('notifications.show');
+    Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
+    Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
+    Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
 });

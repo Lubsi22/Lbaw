@@ -72,9 +72,9 @@
                     <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
                 </a>
 
-                <a href="#">
-                    <img class="notifications" src="{{ asset('images/Bell.png') }}">
-                </a>
+                    <a href="{{ route('notifications.show') }}">
+                        <img class="notifications" src="{{ asset('images/Bell.png') }}">
+                    </a>
 
                 <div class="profile">
                     <a href="{{ route('profile.show') }}">
