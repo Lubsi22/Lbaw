@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
@@ -18,17 +19,20 @@ class JobOfferController extends Controller
         $cards = JobOffer::where('isactive', true)
             ->with('employer.user')
             ->orderBy('startdate', 'desc')
-            ->get();
+            ->paginate(20);
 
-        return view('pages.cards', compact('cards'));
+        // Data for filters
+        $categories = JobOffer::where('isactive', true)->distinct()->pluck('tag')->filter()->sort();
+        $types = ['Full-Time', 'Part-Time', 'Remote', 'Hybrid'];
+        $locations = \App\Models\User::whereHas('employer')->whereNotNull('location')->distinct()->pluck('location')->filter()->sort();
+
+        return view('pages.cards', compact('cards', 'categories', 'types', 'locations'));
     }
 
-    public function search(Request $request)
-    {
+    public function search(Request $request) {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true);
+        $cardsQuery = JobOffer::with('employer.user');
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
@@ -38,23 +42,57 @@ class JobOfferController extends Controller
                     "to_tsvector('english', coalesce(title,'') || ' ' || coalesce(description,'')) @@ plainto_tsquery('english', ?)",
                     [$tsQuery]
                 )
-                ->orWhere('title', 'ilike', "%{$q}%")
-                ->orWhere('description', 'ilike', "%{$q}%")
-                ->orWhereHas('employer.user', function ($u) use ($q) {
-                    $u->whereRaw("to_tsvector('english', coalesce(name,'')) @@ plainto_tsquery('english', ?)", [$q])
-                        ->orWhere('name', 'ilike', "%{$q}%")
-                        ->orWhere('name', '=', $q);
-                });
+                    ->orWhere('title', 'ilike', "%{$q}%")
+                    ->orWhere('description', 'ilike', "%{$q}%")
+                    ->orWhereHas('employer.user', function ($u) use ($q) {
+                        $u->whereRaw("to_tsvector('english', coalesce(name,'')) @@ plainto_tsquery('english', ?)", [$q])
+                            ->orWhere('name', 'ilike', "%{$q}%")
+                            ->orWhere('name', '=', $q);
+                    });
             });
         }
 
-        $cards = $cardsQuery->orderBy('startdate', 'desc')->get();
+        // Category filter
+        if ($request->filled('category')) {
+            $cardsQuery->whereIn('tag', $request->category);
+        }
 
-        return view('pages.cards', compact('cards'));
+        // Type filter
+        if ($request->filled('type')) {
+            $cardsQuery->whereIn('schedule', $request->type);
+        }
+
+        // Location filter
+        if ($request->filled('location')) {
+            $cardsQuery->whereHas('employer.user', function ($query) use ($request) {
+                $query->whereIn('location', $request->location);
+            });
+        }
+
+        // Salary range filter
+        if ($request->filled('min_salary')) {
+            $cardsQuery->where('salary', '>=', $request->min_salary);
+        }
+        if ($request->filled('max_salary')) {
+            $cardsQuery->where('salary', '<=', $request->max_salary);
+        }
+
+        $cards = $cardsQuery->orderBy('startdate', 'desc')->paginate(20);
+
+        // Data for filters
+        $categories = JobOffer::where('isactive', true)->distinct()->pluck('tag')->filter()->sort();
+        $types = ['Full-Time', 'Part-Time', 'Remote', 'Hybrid'];
+        $locations = \App\Models\User::whereHas('employer')->whereNotNull('location')->distinct()->pluck('location')->filter()->sort();
+
+        return view('pages.job-offers.faceted-search', [
+            'cards' => $cards,
+            'categories' => $categories,
+            'types' => $types,
+            'locations' => $locations
+        ]);
     }
 
-    public function store(Request $request)
-    {
+    public function store(Request $request) {
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'tag' => 'nullable|string|max:255',
@@ -107,20 +145,20 @@ class JobOfferController extends Controller
         return redirect()->route('profile.show')->with('success', 'Job offer created successfully!');
     }
 
-    public function show($id)
-    {
+    public function show($id) {
         $job_offer = JobOffer::findOrFail($id);
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
-    public function showApply($id)
-    {
+    public function showApply($id) {
         $jobOffer = JobOffer::findOrFail($id);
+        if (!$jobOffer->isactive) {
+            abort(404, 'Job offer is closed.');
+        }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
 
-    public function destroy($id)
-    {
+    public function destroy($id) {
         $user = Auth::user();
         if ($user->usertype !== 'Employer') {
             abort(403, 'Unauthorized');
@@ -138,8 +176,7 @@ class JobOfferController extends Controller
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
     }
 
-    public function edit($id)
-    {
+    public function edit($id) {
         $user = Auth::user();
         if ($user->usertype !== 'Employer') {
             abort(403, 'Unauthorized');
@@ -155,8 +192,7 @@ class JobOfferController extends Controller
         return view('pages.job-offers.edit', compact('jobOffer'));
     }
 
-    public function update(Request $request, $id)
-    {
+    public function update(Request $request, $id) {
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'tag' => 'nullable|string|max:255',
@@ -210,5 +246,24 @@ class JobOfferController extends Controller
         ]);
 
         return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
+    }
+
+    public function close($id)
+    {
+        $user = Auth::user();
+        if ($user->usertype !== 'Employer') {
+            abort(403, 'Unauthorized');
+        }
+
+        $employer = $user->employer;
+        $jobOffer = JobOffer::findOrFail($id);
+
+        if ($jobOffer->idemployer !== $employer->idemployer) {
+            abort(403, 'Unauthorized');
+        }
+
+        $jobOffer->update(['isactive' => false]);
+
+        return redirect()->back()->with('success', 'Job offer closed successfully!');
     }
 }

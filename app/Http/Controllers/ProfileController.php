@@ -25,6 +25,13 @@ class ProfileController extends Controller {
         }
     }
 
+
+    public function showOther($id){
+        $user = User::findOrFail($id);
+        if ($user->usertype == 'Job Seeker') {
+            return $this->showJobSeeker($user);
+        }
+    }
     private function showJobSeeker(User $user) {
         $profileP = $user->profilepicturepath;
         $jobSeeker = $user->jobSeeker;

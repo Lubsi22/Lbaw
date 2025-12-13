@@ -13,7 +13,7 @@
     <div class="profile-container">
         <div class="left-column">
             <section class="about-section">
-                <h3>Tag</h3>
+                <h3>Category</h3>
                 <p>{{ $job_offer->tag }}</p>
             </section>
 
@@ -73,6 +73,13 @@
             @auth
                 @if(auth()->user()->usertype === 'Employer' && auth()->user()->employer && auth()->user()->employer->idemployer == $job_offer->idemployer)
                     <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="edit-btn">Edit Offer</a>
+                    @if($job_offer->isactive)
+                    <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST" onsubmit="return confirm('Are you sure you want to close this job offer?')">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="close-btn">Close Offer</button>
+                    </form>
+                    @endif
                     <form action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this job offer?')">
                         @csrf
                         @method('DELETE')
@@ -107,8 +114,10 @@
                                 </button>
                             </form>
                         </div>
-                    @else
+                    @elseif($job_offer->isactive)
                         <a href="{{ route('job-offers.apply', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
+                    @else
+                        <p class="closed-notice">This job offer is closed.</p>
                     @endif
 
                 @endif
