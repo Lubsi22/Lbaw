@@ -57,6 +57,10 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
+Route::middleware('auth')->controller(FavoriteController::class)->group(function() {
+    Route::post('/job-offer/{id}/favorite', 'toggle')->name('favorites.toggle');
+});
+
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
     Route::get('/applications', 'show')->name('applications.show');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');

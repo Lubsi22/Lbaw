@@ -137,3 +137,31 @@
 }
 .salary::before { content: "💶"; font-size: 1.4rem; }
 
+.heart-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    
+    background-image: url('/images/heartOutline.png');
+    
+    transition: transform 0.1s;
+}
+
+.heart-btn:hover {
+    transform: scale(1.1); 
+}
+
+.heart-btn:active {
+    transform: scale(0.9); 
+}
+
+.heart-btn.favorito {
+    background-image: url('/images/heartFilled.png');
+}
+

@@ -77,4 +77,14 @@ class User extends Authenticatable {
     public function cards(): HasMany {
         return $this->hasMany(Card::class);
     }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(
+            JobOffer::class, 
+            'favorite',      
+            'idJobSeeker',   
+            'idOffer'       
+        );
+    }
 }

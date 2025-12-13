@@ -17,24 +17,28 @@
                     {{ $job->title }}
                 </div>
             </a>
-            <div class="company-logo-info">
-                <div class="company-logo">
-                    @php $profilePath = $employerUser->profilepicturepath ?? $employerUser->profilePicturePath ?? null; @endphp
-                    @if($profilePath)
-                    <img class="logo" src="{{ Storage::url($profilePath) }}" alt="Company Logo">
-                    @else
-                    <img class="logo" src="{{ asset('images/defaultCompany.png') }}" alt="Default Company Logo">
-                    @endif
-                </div>
+            <div class="card">
+                @php
+                    $isFav = Auth::check() && Auth::user()->favorites->contains($job->idOffer);
+                @endphp
+                <div class="company-logo-info">
+                    <div class="company-logo">
+                        @php $profilePath = $employerUser->profilepicturepath ?? $employerUser->profilePicturePath ?? null; @endphp
+                        @if($profilePath)
+                        <img class="logo" src="{{ Storage::url($profilePath) }}" alt="Company Logo">
+                        @else
+                        <img class="logo" src="{{ asset('images/defaultCompany.png') }}" alt="Default Company Logo">
+                        @endif
+                    </div>
 
-                <div class="company-info">
-                    <div class="company-name">
-                        {{ $employerUser->name ?? $employerUser->username ?? 'Unknown Company' }}
+                    <div class="company-info">
+                        <div class="company-name">
+                            {{ $employerUser->name ?? $employerUser->username ?? 'Unknown Company' }}
+                        </div>
                     </div>
                 </div>
+                <button class="heart-btn {{ $isFav ? 'favorite' : '' }}" data-id="{{ $job->idOffer }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
             </div>
-
-            {{-- Acrescentar Coração --}}
         </header>
 
         <body class="card-body">
