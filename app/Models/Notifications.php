@@ -26,7 +26,7 @@ Class Notifications extends Model{
 
     protected function casts(): array {
         return [
-            'timestamp' => 'date',
+            'timestamp' => 'datetime',
             'isread' => 'boolean'
         ];
     }
