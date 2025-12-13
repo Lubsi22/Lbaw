@@ -324,15 +324,19 @@ RETURNS TRIGGER AS $$
 DECLARE
     employer_id INT;
     offer_title TEXT;
+    application_time TEXT;
 BEGIN
     SELECT idEmployer, title INTO employer_id, offer_title
     FROM lbaw2524.job_offer
     WHERE idOffer = NEW.idOffer;
 
+    -- Format the application timestamp
+    application_time := TO_CHAR(NEW.timestamp, 'YYYY-MM-DD HH24:MI:SS');
+
     IF employer_id IS NOT NULL THEN
         INSERT INTO lbaw2524.notification(content, id)
         VALUES (
-            'You have received a new application for "' || offer_title || '"',
+            'You have received a new application for "' || offer_title || '" at ' || application_time,
             employer_id
         );
     END IF;
