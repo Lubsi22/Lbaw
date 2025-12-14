@@ -100,16 +100,14 @@
                         </form>
                     </div>
                 </div>
-            </nav>
-
-
+            </nav> 
             @else
             <nav class="menu">
                 {{-- Simple navigation for guests --}}
-                <a href="{{ url('/admin/login') }}"> Admin Login</a>
+                <a href="{{ url('/admin/login') }}">Admin Login</a>
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                <a href="{{ route('about') }}">About Us</a>
-                <a href="#">Contact Us</a>
+                    <a href="{{ route('info') }}#about-us">About Us</a>
+                    <a href="{{ route('info') }}#contacts">Contact Us</a>
                 @if (!$isAuthFlow)
                 <div class="Login-button-container">
                     <a class="button shimmer-button" href="{{ route('login') }}">
@@ -121,14 +119,7 @@
                 </div>
                 @endif
             </nav>
-            @php
-            $isAuthFlow = request()->routeIs('login') ||
-            request()->routeIs('register') ||
-            request()->routeIs('register.form');
-            @endphp
-
             @endauth
-
         </header>
 
         <section id="content">
@@ -136,6 +127,11 @@
         </section>
 
         <footer class="siteLicence">
+            <div id="footerLinks" class="hidden-footer">
+                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}#main-features">Main Features</a>
+                <a href="{{ route('info') }}#contacts">Contact Us</a>
+            </div>
             <p> © 2025 JobLens. All rights reserved. </p>
         </footer>
     </main>

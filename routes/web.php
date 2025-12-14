@@ -22,6 +22,7 @@ use App\Http\Controllers\Auth\AdminController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 
 // Auth Controllers
@@ -30,10 +31,12 @@ use App\Http\Controllers\Auth\DeleteController;
 // --- Routes ---
 
 // Home
-Route::redirect('/', '/pages/cards')->name('home');
+Route::redirect('/', '/pages/cards')->name('jobs');
 
 // Static pages
-Route::view('/about', 'pages.about')->name('about');
+Route::controller(InfoController::class)->group(function () {
+    Route::get('/info', 'showInfo')->name('info');
+});
 
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
