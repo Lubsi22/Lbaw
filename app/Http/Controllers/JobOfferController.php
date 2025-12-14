@@ -77,12 +77,42 @@ class JobOfferController extends Controller
             $cardsQuery->where('salary', '<=', $request->max_salary);
         }
 
-        $cards = $cardsQuery->orderBy('startdate', 'desc')->paginate(20);
+        $sort = $request->input('sort');
+
+        switch ($sort) {
+            case 'startdate_asc':
+                $cardsQuery->orderBy('startdate', 'asc');
+                break;
+
+            case 'enddate_asc':
+                $cardsQuery->orderBy('enddate', 'asc');
+                break;
+
+            case 'enddate_desc':
+                $cardsQuery->orderBy('enddate', 'desc');
+                break;
+
+            case 'salary_asc':
+                $cardsQuery->orderBy('salary', 'asc');
+                break;
+
+            case 'salary_desc':
+                $cardsQuery->orderBy('salary', 'desc');
+                break;
+
+            case 'date_desc':
+            default:
+                $cardsQuery->orderBy('startdate', 'desc');
+                break;
+        }
+
 
         // Data for filters
         $categories = JobOffer::where('isactive', true)->distinct()->pluck('tag')->filter()->sort();
         $types = ['Full-Time', 'Part-Time', 'Remote', 'Hybrid'];
         $locations = \App\Models\User::whereHas('employer')->whereNotNull('location')->distinct()->pluck('location')->filter()->sort();
+        $cards = $cardsQuery->paginate(20)->withQueryString();
+
 
         return view('pages.job-offers.faceted-search', [
             'cards' => $cards,
