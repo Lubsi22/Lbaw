@@ -25,7 +25,7 @@
             </div>
             <div class="companies">
                 <div class="companies-text">
-                    <h3>+500 companies</h3> 
+                    <h3>+<span id=number>500</span> companies</h3> 
                     <p>trust JobLens to find the best talent </p>
                 </div>
                 <div class="company-info">
@@ -59,5 +59,9 @@
         </section>
     </div>
 </div>
+
+@push('scripts')
+<script src="{{ asset('js/numberIncrease.js') }}"></script>
+@endpush
 
 @endsection
