@@ -16,7 +16,6 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\AdminController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
@@ -124,15 +123,7 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::delete('/api/items/{item}', 'destroy');
 });
 
-
-// 1. Admin Login / Logout (Publicly accessible so they can log in)
-Route::prefix('admin')->group(function () {
-    Route::get('/login', [AdminController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [AdminController::class, 'login'])->name('admin.login.submit');
-    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
-});
-
-// 2. Protected Admin Panel
+// 1. Protected Admin Panel
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // --- Dashboard ---

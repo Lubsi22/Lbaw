@@ -20,6 +20,8 @@ class LogoutController extends Controller
      */
     public function logout(Request $request)
     {
+        session()->forget(['admin_logged_in', 'admin_id', 'admin_name']);
+
         // Log out the authenticated user.
         Auth::logout();
 

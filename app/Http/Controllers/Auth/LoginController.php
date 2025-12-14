@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\Admin;
 
 class LoginController extends Controller
 {
@@ -20,7 +22,9 @@ class LoginController extends Controller
      */
     public function showLoginForm()
     {
-        if (Auth::check()) {
+        if (session('admin_logged_in')) {
+            return redirect('/admin/dashboard');
+        } else if (Auth::check()) {
             return redirect()->route('profile.show');
         } else {
             return view('auth.login');
@@ -42,16 +46,29 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
         
-        // Attempt to authenticate and log in the user.
-        if (Auth::validate($credentials)) {
+        $pdo = DB::connection()->getPdo();
+        $adminModel = new Admin($pdo);
 
-            $user = User::where('username', $credentials['username'])->first();
-            // Regenerate the session ID to prevent session fixation attacks.
-            if ($user->userstatus === 'Deleted') {
-            return back()->withErrors([
-                'password' => 'This account has been deleted.',
+        $adminUser = $adminModel->checkLogin($request->username, $request->password);
+
+        if ($adminUser) {
+            session([
+                'admin_logged_in' => true,
+                'admin_id' => $adminUser['idadmin'],
+                'admin_name' => $adminUser['username']
             ]);
+
+            return redirect('/admin/dashboard')->with('success', 'Welcome back, Admin!');
         }
+
+        if (Auth::validate($credentials)) {
+            $user = User::where('username', $credentials['username'])->first();
+            
+            if ($user->userstatus === 'Deleted') {
+                return back()->withErrors([
+                    'password' => 'This account has been deleted.',
+                ]);
+            }
 
             if (Auth::attempt($credentials, $request->filled('remember'))) {
                 $request->session()->regenerate();

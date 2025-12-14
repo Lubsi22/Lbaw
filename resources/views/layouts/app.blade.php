@@ -104,10 +104,9 @@
             @else
             <nav class="menu">
                 {{-- Simple navigation for guests --}}
-                <a href="{{ url('/admin/login') }}">Admin Login</a>
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                    <a href="{{ route('info') }}#about-us">About Us</a>
-                    <a href="{{ route('info') }}#contacts">Contact Us</a>
+                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}#contacts">Contact Us</a>
                 @if (!$isAuthFlow)
                 <div class="Login-button-container">
                     <a class="button shimmer-button" href="{{ route('login') }}">
