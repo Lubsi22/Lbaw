@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +23,7 @@ use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\InfoController;
+use App\Http\Controllers\JobSeekerApplicationController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -39,6 +43,7 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
     Route::get('/profile', 'show')->name('profile.show');
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
+    Route::get('/profile/{id}', [ProfileController::class, 'showOther'])->name('profile.show.other')->whereNumber('id');
 });
 
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
@@ -47,6 +52,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::post('/job-offers', 'store')->name('job-offers.store');
     Route::get('/job-offers/{id}/edit', 'edit')->name('job-offers.edit')->whereNumber('id');
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
+    Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
 });
 
@@ -58,8 +64,19 @@ Route::controller(JobOfferController::class)->group(function () {
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
+    Route::get('/applications', 'show')->name('applications.show');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
     Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
+    Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
+    Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
+    Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
+});
+
+// Job Seeker Applications
+Route::middleware('auth')->controller(JobSeekerApplicationController::class)->group(function () {
+    Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
+    Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
+    Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
 });
 
 
@@ -67,6 +84,16 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
+});
+
+Route::controller(ForgotPasswordController::class)->group(function (){
+    Route::get('/password/reset', 'showRequestForm')->name('password.request');
+    Route::post('/password/email', 'sendResetLink') -> name('password.email');
+});
+
+Route::controller(ResetPasswordController::class)->group(function (){
+    Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
+    Route::post('/password/reset', 'reset') -> name('password.update');
 });
 
 Route::controller(LogoutController::class)->group(function () {
@@ -274,4 +301,12 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
+});
+
+
+route::controller(NotificationsController::class)->group(function(){
+    Route::get('/notifications', 'show')->name('notifications.show');
+    Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
+    Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
+    Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
 });

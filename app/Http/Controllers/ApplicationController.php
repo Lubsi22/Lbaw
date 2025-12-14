@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Job_Seeker;
+use App\Models\ScheduleInterview;
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use App\Models\Application; 
@@ -10,7 +12,20 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 
 class ApplicationController extends Controller
-{
+{   
+
+    public function show(){
+        $employer = Auth()->user()->id;
+        $applications = Application::where('idemployer', $employer)
+            ->  with('jobseeker', 'joboffer') 
+            ->  orderBy('timestamp', 'desc')
+            ->  get();
+            
+        return view('applications.applications',[
+            'applications' => $applications
+        ]);
+    }
+
     public function apply(Request $request, $id)
     {
         $user = Auth::user();
@@ -20,6 +35,10 @@ class ApplicationController extends Controller
         }
 
         $jobOffer = JobOffer::findOrFail($id);
+
+        if (!$jobOffer->isactive) {
+            return redirect()->back()->with('error', 'This job offer is closed.');
+        }
 
         $validator = Validator::make($request->all(), [
             'motivation' => 'nullable|string|max:2000',
@@ -91,5 +110,49 @@ class ApplicationController extends Controller
         $application->delete();
 
         return redirect()->back()->with('success', 'Your application has been deleted. You can now apply again.');
+    }
+
+
+    public function reject($id)
+    {
+        $application = Application::findOrFail($id);
+        $application->status = 'Rejected';
+        $application->save();
+
+        return redirect()->back()->with('success', 'Application rejected.');
+    }
+
+    public function acceptPage($id){
+        $application = Application::findOrFail($id);
+
+        return view('applications.applications_accept',[
+            'application' => $application
+        ]);
+    }
+
+    public function acceptApplication(Request $request, $id)
+    {   
+
+        $application = Application::findOrFail($id);
+
+        $request->validate([
+            'date' => 'required|date',
+            'time' => 'required',
+            'locationurl' => 'required|string|max:255'
+        ]);
+
+        $application->status = 'Accepted';
+        $application->save();
+        
+        $datetime = $request->date . ' ' . $request->time;
+
+        ScheduleInterview::create([
+            'date' => $datetime,
+            'locationurl' => $request->locationurl,
+            'idapplication' => $application->idapplication,
+        ]);
+
+        return redirect()->route('applications.show')
+                        ->with('success', 'Application accepted and interview scheduled.');
     }
 }

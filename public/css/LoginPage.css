@@ -73,7 +73,9 @@ body {
 
 .auth-form input[type="text"],
 .auth-form input[type="username"],
-.auth-form input[type="password"] {
+.auth-form input[type="password"], 
+.auth-form input[type="email"]
+{
     width: 100%;
     border-radius: 8px;
     border: none;
