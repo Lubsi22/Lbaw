@@ -44,7 +44,6 @@ class SendExpirationNotifications extends Command
 
                 Notifications::create([
                     'content' => $content,
-                    'timestamp' => now(),
                     'isread' => false,
                     'id' => $userId,
                 ]);
@@ -64,7 +63,6 @@ class SendExpirationNotifications extends Command
 
                 Notifications::create([
                     'content' => $content,
-                    'timestamp' => now(),
                     'isread' => false,
                     'id' => $userId,
                 ]);
