@@ -1,0 +1,228 @@
+:root {
+    --js-app-primary-color: #6E8498;
+    --js-app-text-dark: #222;
+    --js-app-text-muted: #606c76;
+    --js-app-bg-white: #ffffff;
+    --js-app-border-light: #e6e9ee;
+    --js-app-shadow-card: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --js-app-page-title:#255D8E;
+    
+}
+
+.js-app-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 30px 24px;
+    background-color: transparent;
+}
+
+.js-app-heading {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--js-app-page-title);
+    margin-bottom: 25px;
+    text-align: left;
+    padding-left: 10px;
+}
+.js-app-row a{
+    text-decoration: none;
+    color: var(--js-app-text-dark);
+}
+.js-app-tabs-wrapper {
+    padding: 0 10px;
+    margin-bottom: 30px;
+}
+
+.js-app-nav-tabs {
+    display: flex;
+    justify-content: flex-start;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--js-app-border-light);
+}
+
+.js-app-nav-link {
+    color: var(--js-app-text-muted);
+    font-weight: 600;
+    font-size: 1.1em;
+    padding: 12px 20px;
+    transition: color 0.2s, background-color 0.2s;
+    position: relative;
+    text-decoration: none;
+}
+
+.js-app-nav-link.active {
+    color: var(--js-app-primary-color);
+    border-bottom: 3px solid var(--js-app-primary-color);
+    margin-bottom: -1px;
+}
+
+.js-app-nav-link:hover:not(.active) {
+    color: var(--js-app-text-dark);
+    background-color: transparent;
+}
+
+.js-app-nav-item:not(:last-child) .js-app-nav-link::after {
+    display: none;
+}
+
+
+.js-app-table-wrapper {
+    background-color: var(--js-app-bg-white);
+    border-radius: 16px;
+    box-shadow: var(--js-app-shadow-card);
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.js-app-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.js-app-table thead {
+    background-color: var(--js-app-bg-white);
+    color: var(--js-app-text-muted);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--js-app-border-light);
+}
+
+.js-app-table th {
+    padding: 24px 30px;
+    text-align: left;
+    font-size: 1.8em;
+}
+
+.js-app-table tbody tr {
+    background-color: var(--js-app-bg-white);
+    transition: background-color 0.2s ease;
+}
+
+.js-app-table tbody tr:hover {
+    background-color: #f7f9fb;
+}
+
+.js-app-table td {
+    padding: 25px 30px;
+    color: #444;
+    font-size: 1.1em;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.js-app-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.js-app-badge {
+    padding: 8px 14px;
+    font-size: .8em;
+    font-weight: 600;
+    border-radius: 20px;
+    text-transform: capitalize;
+    display: inline-block;
+}
+
+.js-app-badge-info {
+    background-color: #e8f5fe;
+    color: #35a3d4;
+}
+
+.js-app-badge-warning {
+    background-color: #fff6e8;
+    color: #f7a935;
+}
+
+.js-app-badge-success {
+    background-color: #e6fae9;
+    color: #37c75b;
+}
+
+.js-app-badge-danger {
+    background-color: #ffeaea;
+    color: #d94156;
+}
+
+.js-app-badge-secondary {
+    background-color: #f0f0f0;
+    color: var(--js-app-text-muted);
+}
+
+.js-app-table td form {
+    display: block; 
+    margin: 5px 0;
+}
+
+.js-app-btn {
+    font-size: 1em;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    color: var(--js-app-bg-white);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    min-width: 8em;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.js-app-btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+.js-app-btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+
+.js-app-btn-danger {
+    background-color: #dc3545;
+}
+
+.js-app-btn-danger:hover {
+    background-color: #c82333;
+}
+
+@media (max-width: 768px) {
+    .js-app-container {
+        padding: 16px 0;
+    }
+
+    .js-app-table-wrapper {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .js-app-table td {
+        padding: 12px 20px;
+    }
+}
+
+/* Empty State */
+.js-app-empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--js-app-text-muted);
+}
+
+.js-app-empty-state h2 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+    color: var(--js-app-text-dark);
+}
+
+.js-app-empty-state p {
+    font-size: 1.1em;
+    margin-bottom: 20px;
+}
+
+.js-app-empty-state .js-app-btn {
+    margin-top: 10px;
+    min-width: 200px;
+}
