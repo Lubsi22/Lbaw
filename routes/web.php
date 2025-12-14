@@ -20,6 +20,7 @@ use App\Http\Controllers\Auth\AdminController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\FavoriteController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -48,6 +49,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
+    Route::get('/job-offers/favorites', 'favorites')->name('job-offers.favorites');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
@@ -58,7 +60,7 @@ Route::controller(JobOfferController::class)->group(function () {
 });
 
 Route::middleware('auth')->controller(FavoriteController::class)->group(function() {
-    Route::post('/job-offer/{id}/favorite', 'toggle')->name('favorites.toggle');
+    Route::post('/job-offers/{id}/favorite', 'toggle')->name('favorites.toggle');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {

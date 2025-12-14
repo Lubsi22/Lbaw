@@ -55,9 +55,6 @@
 
 
 
-
-
-
 .card-header {
     display: flex;
     flex-direction: column;
@@ -69,6 +66,12 @@
 .card-link {
     text-decoration: none;
     display: block;
+}
+
+.fav-link {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
 }
 
 .job-title {
@@ -161,7 +164,7 @@
     transform: scale(0.9); 
 }
 
-.heart-btn.favorito {
+.heart-btn.fav {
     background-image: url('/images/heartFilled.png');
 }
 

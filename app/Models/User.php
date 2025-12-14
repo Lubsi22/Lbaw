@@ -83,8 +83,8 @@ class User extends Authenticatable {
         return $this->belongsToMany(
             JobOffer::class, 
             'favorite',      
-            'idJobSeeker',   
-            'idOffer'       
+            'idjobseeker',   
+            'idoffer'       
         );
     }
 }

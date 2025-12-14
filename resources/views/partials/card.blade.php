@@ -7,20 +7,25 @@
 
 <article class="job-card">
     @php
-    $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
-    $employerUser = optional(optional($job->employer)->user);
+        $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
+        $employerUser = optional(optional($job->employer)->user);
+        $user = Auth::user();
+        $isJobSeeker = $user && $user->jobSeeker; 
+        $isFav = $isJobSeeker && $user->favorites->contains($jobId);
     @endphp
     <div class="container">
         <header class="card-header">
-            <a href=" {{ route('job-offers.show', ['id' => $jobId]) }} " class="card-link">
-                <div class="job-title">
-                    {{ $job->title }}
-                </div>
-            </a>
+            <div class="fav-link">
+                <a href=" {{ route('job-offers.show', ['id' => $jobId]) }} " class="card-link">
+                    <div class="job-title">
+                        {{ $job->title }}
+                    </div>
+                </a>
+                @if($isJobSeeker)
+                    <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
+                @endif
+            </div>
             <div class="card">
-                @php
-                    $isFav = Auth::check() && Auth::user()->favorites->contains($job->idOffer);
-                @endphp
                 <div class="company-logo-info">
                     <div class="company-logo">
                         @php $profilePath = $employerUser->profilepicturepath ?? $employerUser->profilePicturePath ?? null; @endphp
@@ -37,7 +42,6 @@
                         </div>
                     </div>
                 </div>
-                <button class="heart-btn {{ $isFav ? 'favorite' : '' }}" data-id="{{ $job->idOffer }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
             </div>
         </header>
 
@@ -73,3 +77,7 @@
 
     </div>
 </article>
+
+@push('scripts')
+    <script src="{{ asset('js/favorites.js') }}"></script>
+@endpush

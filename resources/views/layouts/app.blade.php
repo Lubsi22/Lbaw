@@ -60,7 +60,7 @@
                         {{-- JOB SEEKER Navigation --}}
                         <a href="#">Dashboard (Seeker)</a>
                         <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                        <a href="#">Favorites</a>
+                        <a href="{{ route('job-offers.favorites') }}">Favorites</a>
                     @elseif (Auth::user()->usertype === 'Employer')
                         {{-- EMPLOYER Navigation --}}
                         <a href="#">Dashboard (Employer)</a>
