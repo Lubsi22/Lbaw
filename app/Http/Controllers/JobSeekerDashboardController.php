@@ -7,18 +7,25 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Application;
 
 class JobSeekerDashboardController extends Controller {
-    public function index() {
-        $user = Auth::user();
-        return view('pages.jobseeker.dashboard', compact('user'));
-    }
 
-    public function applications() {
+    public function applications(Request $request) {
         $user = Auth::user();
-        $applications = Application::where('idjobseeker', $user->id)
-            ->where('is_hidden', false)
-            ->with('jobOffer.employer.user')
-            ->get();
-        return view('pages.jobseeker.applications', compact('applications'));
+        $view = $request->get('view', 'active'); // Default to active
+
+        $query = Application::where('idjobseeker', $user->id)
+            ->with('jobOffer.employer.user');
+
+        if ($view === 'active') {
+            $query->whereNotIn('status', ['Accepted', 'Rejected'])->where('is_hidden', false);
+        } elseif ($view === 'rejected') {
+            $query->where('status', 'Rejected')->where('is_hidden', false);
+        } else {
+            $query->where('status', ucfirst($view));
+        }
+
+        $applications = $query->get();
+
+        return view('pages.jobseeker.applications', compact('applications', 'view'));
     }
 
     public function hide(Request $request, $id) {
@@ -26,16 +33,7 @@ class JobSeekerDashboardController extends Controller {
         $application->is_hidden = true;
         $application->save();
 
-        return redirect()->route('jobseeker.applications')->with('success', 'Application hidden successfully.');
-    }
-
-    public function showHidden() {
-        $user = Auth::user();
-        $applications = Application::where('idjobseeker', $user->id)
-                                   ->where('is_hidden', true)
-                                   ->with('jobOffer.employer.user')
-                                   ->get();
-        return view('pages.jobseeker.hidden_applications', compact('applications'));
+        return redirect()->route('jobseeker.applications', ['view' => 'rejected'])->with('success', 'Application hidden successfully.');
     }
 
     public function unhide(Request $request, $id) {
@@ -43,6 +41,6 @@ class JobSeekerDashboardController extends Controller {
         $application->is_hidden = false;
         $application->save();
 
-        return redirect()->route('jobseeker.applications')->with('success', 'Application restored successfully.');
+        return redirect()->route('jobseeker.applications', ['view' => 'hidden'])->with('success', 'Application restored successfully.');
     }
 }

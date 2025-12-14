@@ -26,10 +26,14 @@ class ProfileController extends Controller {
     }
 
 
-    public function showOther($id){
+    public function showOther($id) {
         $user = User::findOrFail($id);
         if ($user->usertype == 'Job Seeker') {
             return $this->showJobSeeker($user);
+        }
+
+        if ($user->usertype == 'Employer') {
+            return $this->showEmployer($user);
         }
     }
     private function showJobSeeker(User $user) {
@@ -37,9 +41,13 @@ class ProfileController extends Controller {
         $jobSeeker = $user->jobSeeker;
 
         if (! $jobSeeker) {
-            $links = []; $experiences = []; $education = []; 
-            $certifications = []; $languages = []; 
-            $resume = null; $birth = null;
+            $links = [];
+            $experiences = [];
+            $education = [];
+            $certifications = [];
+            $languages = [];
+            $resume = null;
+            $birth = null;
         } else {
             $links = $jobSeeker->personallinks ?? [];
             $experiences = $jobSeeker->experience ?? [];
@@ -73,12 +81,14 @@ class ProfileController extends Controller {
         $profileP = $user->profilepicturepath;
         $employer = $user->employer;
         $job_offers = $employer ? $employer->jobOffers : collect();
+        $isOwner = Auth::check() && Auth::id() === $user->id;
 
         return view('profile.employer', [
             'user' => $user,
             'employer' => $employer,
             'profileP' => $profileP,
             'job_offers' => $job_offers,
+            'isOwner' => $isOwner,
         ]);
     }
 
@@ -136,12 +146,12 @@ class ProfileController extends Controller {
                 Storage::disk('public')->delete($user->profilepicturepath);
             }
             $user->profilepicturepath = null; // Define como null no banco
-        } 
+        }
         // CASO 2: Upload de nova foto (Só executa se NÃO estiver removendo)
         elseif ($request->hasFile('profile_picture') && $request->file('profile_picture')->isValid()) {
-            
+
             $oldPath = $user->profilepicturepath;
-            
+
             // Salva a nova
             $path = $request->file('profile_picture')->store('profiles', 'public');
             $user->profilepicturepath = $path;
@@ -176,7 +186,6 @@ class ProfileController extends Controller {
             }
 
             $jobSeeker->save();
-
         } elseif ($user->usertype === 'Employer') {
 
             $employer = Employer::find($user->id);

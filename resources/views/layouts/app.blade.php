@@ -58,8 +58,8 @@
             <nav class="menu">
                 @if (Auth::user()->usertype === 'Job Seeker')
                 {{-- JOB SEEKER Navigation --}}
-                <a href="{{ route('jobseeker.dashboard') }}">Dashboard</a>
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="{{ route('jobseeker.applications') }}">My Applications</a>
                 <a href="#">Favorites</a>
                 @elseif (Auth::user()->usertype === 'Employer')
                 {{-- EMPLOYER Navigation --}}
