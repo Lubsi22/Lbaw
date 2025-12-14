@@ -4,6 +4,7 @@ namespace App\Models;
 
 use PDO;
 use PDOException;
+use Illuminate\Support\Facades\DB;
 
 class Admin {
     private $db;
@@ -228,5 +229,11 @@ class Admin {
             'active_offers' => $activeOffers,
             'pending_reports' => $pendingReports,
         ];
+    }
+
+    public static function usernameExists($username) {
+        return DB::table('lbaw2524.admin')
+            -> where('username', $username)
+            -> exists();
     }
 }
