@@ -7,19 +7,60 @@ use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
-class JobOfferController extends Controller
-{
-    public function create()
-    {
+class JobOfferController extends Controller {
+    public function create() {
         return view('pages.job-offers.create');
     }
 
-     public function index()
-    {
-        $cards = JobOffer::where('isactive', true)
+    public function index(Request $request) {
+        $queryBuilder = JobOffer::where('isactive', true)
             ->with('employer.user')
-            ->orderBy('startdate', 'desc')
-            ->paginate(20);
+            ->orderBy('startdate', 'desc');
+
+        // Search query
+        if ($request->filled('query')) {
+            $q = trim($request->input('query'));
+            $queryBuilder->where(function ($qb) use ($q) {
+                $tsQuery = $q;
+                $qb->whereRaw(
+                    "to_tsvector('english', coalesce(title,'') || ' ' || coalesce(description,'')) @@ plainto_tsquery('english', ?)",
+                    [$tsQuery]
+                )
+                    ->orWhere('title', 'ilike', "%{$q}%")
+                    ->orWhere('description', 'ilike', "%{$q}%")
+                    ->orWhereHas('employer.user', function ($u) use ($q) {
+                        $u->whereRaw("to_tsvector('english', coalesce(name,'')) @@ plainto_tsquery('english', ?)", [$q])
+                            ->orWhere('name', 'ilike', "%{$q}%");
+                    });
+            });
+        }
+
+        // Category filter
+        if ($request->filled('category')) {
+            $queryBuilder->whereIn('tag', $request->category);
+        }
+
+        // Type filter
+        if ($request->filled('type')) {
+            $queryBuilder->whereIn('schedule', $request->type);
+        }
+
+        // Location filter
+        if ($request->filled('location')) {
+            $queryBuilder->whereHas('employer.user', function ($query) use ($request) {
+                $query->whereIn('location', $request->location);
+            });
+        }
+
+        // Salary range filter
+        if ($request->filled('min_salary')) {
+            $queryBuilder->where('salary', '>=', $request->min_salary);
+        }
+        if ($request->filled('max_salary')) {
+            $queryBuilder->where('salary', '<=', $request->max_salary);
+        }
+
+        $cards = $queryBuilder->paginate(20);
 
         // Data for filters
         $categories = JobOffer::where('isactive', true)->distinct()->pluck('tag')->filter()->sort();
@@ -248,8 +289,7 @@ class JobOfferController extends Controller
         return redirect()->route('job-offers.show', $id)->with('success', 'Job offer updated successfully!');
     }
 
-    public function close($id)
-    {
+    public function close($id) {
         $user = Auth::user();
         if ($user->usertype !== 'Employer') {
             abort(403, 'Unauthorized');

@@ -50,6 +50,11 @@
     letter-spacing: 1px;
 }
 
+#admin-container a {
+    text-decoration: none;
+    color: var(--text-dark);
+}
+
 #admin-container .nav-links {
     list-style: none;
     padding: 0;
