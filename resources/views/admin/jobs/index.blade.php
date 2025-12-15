@@ -7,6 +7,15 @@
     <h1>Active Job Postings</h1>
 </header>
 
+<div class="search-section-cards mt-4" style="display: flex; justify-content: center; margin-bottom: 20px;">
+    <div class="search-bar" style="background-color: white;">
+        <form action="{{ url('/admin/jobs') }}" method="GET" class="search-form">
+            <input type="text" name="search" placeholder="Search jobs..." class="search-input" value="{{ request('search') }}">
+            <button type="submit" class="search-button">Search</button>
+        </form>
+    </div>
+</div>
+
 <div class="table-container">
     <table>
         <thead>
@@ -19,22 +28,23 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($jobs as $job)
+            @forelse($jobs as $job)
             <tr>
-                <td>#{{ $job->idoffer ?? $job->idOffer ?? $job->idOffer ?? '' }}</td>
+                <td>#{{ $job->idoffer }}</td>
                 <td>{{ $job->title }}</td>
-                <td>{{ $job->company_name ?? $job->name ?? $job->poster_name ?? '' }}</td>
+                <td>{{ $job->employer->user->name }}</td>
                 <td>
-                    @php
-                    $end = $job->endDate ?? $job->enddate ?? null;
-                    @endphp
-                    {{ $end ? \Carbon\Carbon::parse($end)->toDateString() : '' }}
+                    {{ \Carbon\Carbon::parse($job->enddate)->toDateString() }}
                 </td>
                 <td>
-                    <a href="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" class="btn btn-outline">View</a>
+                    <a href="{{ url('/admin/jobs/' . $job->idoffer) }}" class="btn btn-outline">View</a>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="5" style="text-align: center;">No results found.</td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>

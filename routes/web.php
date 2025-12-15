@@ -17,6 +17,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\AdminController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminJobController;
+use App\Http\Controllers\AdminReportController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
@@ -83,14 +86,14 @@ Route::controller(LoginController::class)->group(function () {
     Route::post('/login', 'authenticate');
 });
 
-Route::controller(ForgotPasswordController::class)->group(function (){
+Route::controller(ForgotPasswordController::class)->group(function () {
     Route::get('/password/reset', 'showRequestForm')->name('password.request');
-    Route::post('/password/email', 'sendResetLink') -> name('password.email');
+    Route::post('/password/email', 'sendResetLink')->name('password.email');
 });
 
-Route::controller(ResetPasswordController::class)->group(function (){
+Route::controller(ResetPasswordController::class)->group(function () {
     Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
-    Route::post('/password/reset', 'reset') -> name('password.update');
+    Route::post('/password/reset', 'reset')->name('password.update');
 });
 
 Route::controller(LogoutController::class)->group(function () {
@@ -142,10 +145,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Users ---
-    Route::get('/users', function () {
-        $users = DB::select("SELECT * FROM lbaw2524.users WHERE userStatus <> 'Deleted' ORDER BY id DESC");
-        return view('admin.users.index', ['users' => $users]);
-    });
+    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
 
     Route::get('/users/{id}', function ($id) {
         $user = DB::selectOne("SELECT * FROM lbaw2524.users WHERE id = ?", [$id]);
@@ -170,17 +170,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Job Offers ---
-    Route::get('/jobs', function () {
-        $jobs = DB::select(
-            "SELECT j.*, j.idEmployer as idEmployer, j.idOffer as idOffer, u.name as company_name, u.username
-            FROM lbaw2524.job_offer j
-            JOIN lbaw2524.users u ON j.idEmployer = u.id
-            WHERE j.isActive = TRUE
-            AND j.endDate > NOW()
-            ORDER BY j.idOffer DESC"
-        );
-        return view('admin.jobs.index', ['jobs' => $jobs]);
-    })->name('admin.jobs');
+    Route::get('/jobs', [AdminJobController::class, 'index'])->name('admin.jobs');
 
     // Show a single job offer
     Route::get('/jobs/{id}', function ($id) {
@@ -203,28 +193,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Reports ---
-    Route::get('/reports', function () {
-        $reports = DB::select("
-        SELECT 
-            r.idReport,
-            r.comment,
-            r.timestamp,
-            r.idAdmin,
-            u.id as user_id,
-            u.name as user_name,
-            u.userType,
-            u.userStatus,
-            j.title as job_title,
-            j.idOffer
-        FROM lbaw2524.report r
-        -- Join Job Offer first to access the employer ID if needed
-        LEFT JOIN lbaw2524.job_offer j ON r.idOffer = j.idOffer
-        -- Join Users on: EITHER the reported User ID OR the Job's Employer ID
-        LEFT JOIN lbaw2524.users u ON u.id = COALESCE(r.id, j.idEmployer)
-        ORDER BY r.timestamp DESC
-    ");
-        return view('admin.reports.index', ['reports' => $reports]);
-    });
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports');
 
     Route::get('/reports/{id}', function ($id) {
         $report = DB::selectOne("
@@ -301,7 +270,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 });
 
 
-route::controller(NotificationsController::class)->group(function(){
+route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications', 'show')->name('notifications.show');
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
