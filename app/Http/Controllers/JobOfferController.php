@@ -335,4 +335,10 @@ class JobOfferController extends Controller {
 
         return redirect()->back()->with('success', 'Job offer closed successfully!');
     }
+
+    public function favorites()
+    {
+        $favoritedOffers = Auth::user()->favorites()->paginate(20);
+        return view('pages.favorites', ['jobOffers' => $favoritedOffers]);
+    }
 }
