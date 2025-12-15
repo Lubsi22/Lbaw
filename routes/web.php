@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -14,13 +16,14 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\AdminController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\InfoController;
+use App\Http\Controllers\JobSeekerApplicationController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -28,10 +31,12 @@ use App\Http\Controllers\Auth\DeleteController;
 // --- Routes ---
 
 // Home
-Route::redirect('/', '/pages/cards')->name('home');
+Route::redirect('/', '/pages/cards')->name('jobs');
 
 // Static pages
-Route::view('/about', 'pages.about')->name('about');
+Route::controller(InfoController::class)->group(function () {
+    Route::get('/info', 'showInfo')->name('info');
+});
 
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
@@ -72,11 +77,28 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
 });
 
+// Job Seeker Applications
+Route::middleware('auth')->controller(JobSeekerApplicationController::class)->group(function () {
+    Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
+    Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
+    Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
+});
+
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
+});
+
+Route::controller(ForgotPasswordController::class)->group(function (){
+    Route::get('/password/reset', 'showRequestForm')->name('password.request');
+    Route::post('/password/email', 'sendResetLink') -> name('password.email');
+});
+
+Route::controller(ResetPasswordController::class)->group(function (){
+    Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
+    Route::post('/password/reset', 'reset') -> name('password.update');
 });
 
 Route::controller(LogoutController::class)->group(function () {
@@ -107,15 +129,7 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::delete('/api/items/{item}', 'destroy');
 });
 
-
-// 1. Admin Login / Logout (Publicly accessible so they can log in)
-Route::prefix('admin')->group(function () {
-    Route::get('/login', [AdminController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [AdminController::class, 'login'])->name('admin.login.submit');
-    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
-});
-
-// 2. Protected Admin Panel
+// 1. Protected Admin Panel
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // --- Dashboard ---
