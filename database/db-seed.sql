@@ -536,24 +536,20 @@ BEGIN
         WHERE id = reported_user_id;
 
         -- 2. Handle warnings based on total reports
-        IF current_report_count = 0 THEN 
+        IF current_report_count = 1 THEN 
             INSERT INTO lbaw2524.notification(content, id)
             VALUES ('Warning: You have received 1 report. 3 reports will block your account.', reported_user_id);
-        ELSIF current_report_count = 1 THEN 
+        ELSIF current_report_count = 2 THEN 
             INSERT INTO lbaw2524.notification(content, id)
             VALUES ('Warning: You have received 2 reports. 1 more report will block your account.', reported_user_id);
         
-        ELSIF current_report_count >= 2 THEN 
+        ELSIF current_report_count >= 3 THEN 
             -- 3. Auto-block if 3 or more reports
             UPDATE lbaw2524.users
             SET userStatus = 'Blocked'
             WHERE id = reported_user_id
             AND userStatus <> 'Blocked';
         END IF;
-
-        -- 4. Notify user about the new report
-        INSERT INTO lbaw2524.notification(content, id)
-        VALUES ('A new report has been filed concerning your account or one of your job postings.', reported_user_id);
     END IF;
 
     RETURN NEW;
