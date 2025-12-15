@@ -224,10 +224,19 @@ class Admin {
             $pendingReports = 0;
         }
 
+        try {
+            $pendingAppeals = (int) $this->db
+                ->query("SELECT COUNT(*) FROM {$this->schemaPrefix}appeal_unblock WHERE status = 'pending'")
+                ->fetchColumn();
+        } catch (PDOException $e) {
+            $pendingAppeals = 0;
+        }
+
         return [
             'total_users' => $totalUsers,
             'active_offers' => $activeOffers,
             'pending_reports' => $pendingReports,
+            'pending_appeals' => $pendingAppeals,
         ];
     }
 
