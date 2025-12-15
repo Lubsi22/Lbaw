@@ -75,6 +75,36 @@
                     </div>
                 </div>
 
+                <div class="ordering-of-results mb-3">
+                    <h5>Order by</h5>
+
+                    @php
+                        $sortOptions = [
+                            'date_desc'   => 'Newest',
+                            'date_asc'    => 'Oldest',
+                            'end_asc'     => 'Expiring Soon',
+                            'end_desc'    => 'Expiring Latest',
+                            'salary_desc' => 'Highest Salary',
+                            'salary_asc'  => 'Lowest Salary',
+                        ];
+                    @endphp
+
+                    @foreach($sortOptions as $value => $label)
+                        <div class="form-check checkbox-wrapper-21">
+                            <label class="control control--checkbox">
+                                {{ $label }}
+                                
+                                <input type="radio" 
+                                    name="sort" 
+                                    value="{{ $value }}" 
+                                    id="sort_{{ $loop->index }}"
+                                    onclick="onlyOne(this)">
+                                
+                                <span class="control__indicator"></span>
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
                 <button type="submit" class="btn btn-primary">Apply Filters</button>
             </form>
         </aside>
