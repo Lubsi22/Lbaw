@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 
 @section('content')
+<div style="margin-bottom: 1rem;">
+    <a href="{{ url('/admin/appeals') }}" style="color: var(--text-light); text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Back to Users
+    </a>
+</div>
+
 <div class="detail-grid">
     <div class="detail-card">
         <h2>Appeal Details</h2>
