@@ -245,4 +245,21 @@ class Admin {
             -> where('username', $username)
             -> exists();
     }
+
+    public function getAllAdminEmails(): array
+    {
+        try {
+            $query = "SELECT email FROM {$this->schemaPrefix}{$this->adminTable}";
+            $stmt = $this->db->query($query);
+
+            return array_column(
+                $stmt->fetchAll(PDO::FETCH_ASSOC),
+                'email'
+            );
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+
 }

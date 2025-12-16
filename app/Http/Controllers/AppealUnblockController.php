@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\AppealUnblock;
+use App\Mail\NewAppealUnblock;
+use Illuminate\Support\Facades\Mail;
+use App\Models\Admin;
 
 class AppealUnblockController extends Controller
 {
@@ -24,6 +28,15 @@ class AppealUnblockController extends Controller
             'message'    => $request->message,
             'created_at' => now(),
         ]);
+
+        $pdo = DB::connection()->getPdo();
+
+        $adminModel = new Admin($pdo);
+        $adminEmails = $adminModel->getAllAdminEmails();
+
+        if (!empty($adminEmails)) {
+            Mail::to($adminEmails)->send(new NewAppealUnblock());
+        }
 
         return redirect()->back()->with(
             'success',
