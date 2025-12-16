@@ -4,11 +4,6 @@
 
 @section('content')
 
-@php
-    $activeTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-550 border border-b-0 border-gray-300 rounded-t-lg bg-white whitespace-nowrap focus:outline-none';
-    $inactiveTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-400 bg-transparent border-b border-gray-300 whitespace-nowrap cursor-pointer hover:text-gray-550 hover:bg-gray-50 focus:outline-none';
-@endphp
-
 <header>
     <h1>Job Postings</h1>
 </header>
@@ -45,11 +40,11 @@
                             $statusLabel = 'Active';
                             $badgeClass = 'active'; 
                         } elseif ($job->jobofferstatus === 'Pending') {
-                            $badgeClass = 'Pending'; 
+                            $badgeClass = 'pending'; 
                         } elseif ($job->jobofferstatus === 'Rejected') {
-                            $badgeClass = 'Rejected';
+                            $badgeClass = 'rejected';
                         } elseif ($job->jobofferstatus === 'Closed') {
-                            $badgeClass = 'Closed';
+                            $badgeClass = 'closed';
                         }
                     @endphp
                     <span class="badge {{ $badgeClass }}">
@@ -62,7 +57,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="5" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+                <td colspan="6" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
                     No job postings found in this category.
                 </td>
             </tr>
@@ -71,5 +66,3 @@
     </table>
 </div>
 @endsection
-
-<script src="https://cdn.tailwindcss.com"></script>

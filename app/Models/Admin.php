@@ -164,7 +164,7 @@ class Admin {
      * Delete a Job Offer (Moderation action)
      */
     public function deleteJobOffer($offerId) {
-        $queryFavs = "DELETE FROM " . $this->schemaPrefix . "favourite WHERE idOffer = :id"; 
+        $queryFavs = "DELETE FROM " . $this->schemaPrefix . "favorite WHERE idOffer = :id"; 
         $stmtFavorites = $this->db->prepare($queryFavs);
         $stmtFavorites->execute([':id' => $offerId]);
 

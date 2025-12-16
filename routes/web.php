@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\LogoutController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
+use App\Http\Controllers\AdminJobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
@@ -168,24 +169,6 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         return redirect('/admin/users')->with('success', 'User has been deleted (anonymized)');
     });
 
-    Route::get('/jobs', [JobOfferController::class, 'adminJobs'])->name('admin.jobs');
-    Route::patch('/jobs/{id}/status', [JobOfferController::class, 'adminUpdateStatus']);
-    Route::delete('/jobs/{id}', [JobOfferController::class, 'adminDestroy']);
-
-    // Show a single job offer
-    Route::get('/jobs/{id}', function ($id) {
-        $job = DB::selectOne(
-            "SELECT j.*, j.idEmployer as idEmployer, j.idOffer as idOffer, u.name as company_name, u.username, u.email as employer_email, u.id as userid
-            FROM lbaw2524.job_offer j
-            JOIN lbaw2524.users u ON j.idEmployer = u.id
-            WHERE j.idOffer = ?",
-            [$id]
-        );
-
-        if (!$job) abort(404);
-        return view('admin.jobs.show', ['job' => $job]);
-    });
-
     // --- Reports ---
     Route::get('/reports', function () {
         $reports = DB::select("
@@ -282,10 +265,16 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
+    
+    Route::controller(AdminJobOfferController::class)->group(function () {
+        Route::get('/jobs', 'index')->name('admin.jobs.index');
+        Route::get('/jobs/{id}', 'show')->name('admin.jobs.show');
+        Route::patch('/jobs/{id}/status', 'updateStatus')->name('admin.jobs.updateStatus');
+        Route::delete('/jobs/{id}', 'destroy')->name('admin.jobs.destroy');
+    });
 });
 
-
-route::controller(NotificationsController::class)->group(function(){
+Route::controller(NotificationsController::class)->group(function(){
     Route::get('/notifications', 'show')->name('notifications.show');
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
