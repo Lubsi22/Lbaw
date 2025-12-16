@@ -350,35 +350,43 @@ class JobOfferController extends Controller {
 
     public function adminJobs(Request $request) 
     {
-        $status = $request->get('status', 'active');
         $query = JobOffer::with('employer.user');
+        if ($request->has('status')) {
+            $status = $request->get('status');
+            
+            switch ($status) {
+                case 'active':
+                    $query->where('jobofferstatus', 'Approved')
+                        ->where('isactive', true)
+                        ->where('enddate', '>=', now());
+                    break;
 
-        switch ($status) {
-            case 'active':
-                $query->where('jobofferstatus', 'Approved')
-                    ->where('isactive', true)
-                    ->where('enddate', '>=', now());
-                break;
+                case 'rejected':
+                    $query->where('jobofferstatus', 'Rejected');
+                    break;
 
-            case 'rejected':
-                $query->where('jobofferstatus', 'Rejected');
-                break;
+                case 'closed':
+                    $query->where(function($q) {
+                        $q->where('jobofferstatus', 'Closed')
+                        ->orWhere('enddate', '<', now());
+                    });
+                    break;
 
-            case 'closed':
-                $query->where(function($q) {
-                    $q->where('jobofferstatus', 'Closed')
-                    ->orWhere('enddate', '<', now());
-                });
-                break;
-
-            default:
-            case 'pending':
-                $query->where('jobofferstatus', 'Pending');
-                break;
+                case 'pending':
+                    $query->where('jobofferstatus', 'Pending');
+                    break;
+            }
         }
 
-        $jobs = $query->orderBy('idoffer', 'asc')->get();
-
+        $jobs = $query->orderByRaw("
+            CASE jobofferstatus
+                WHEN 'Approved' THEN 1
+                WHEN 'Pending' THEN 2
+                WHEN 'Rejected' THEN 3
+                WHEN 'Closed' THEN 4
+                ELSE 5
+            END ASC
+        ")->orderBy('idoffer', 'asc')->get();
         return view('admin.jobs.index', compact('jobs'));
     }
 }

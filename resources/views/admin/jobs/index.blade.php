@@ -9,23 +9,9 @@
     $inactiveTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-400 bg-transparent border-b border-gray-300 whitespace-nowrap cursor-pointer hover:text-gray-550 hover:bg-gray-50 focus:outline-none';
 @endphp
 
-<div class="status-header flex overflow-x-auto whitespace-nowrap mb-0">
-    <a href="?status=active" class="status-card {{ (request('status') == 'active' || !request('status')) ? $activeTab : $inactiveTab }}">
-        Active Job Postings
-    </a>
-
-    <a href="?status=pending" class="status-card {{ request('status') == 'pending' ? $activeTab : $inactiveTab }}">
-        Pending Job Postings
-    </a>
-
-    <a href="?status=rejected" class="status-card {{ request('status') == 'rejected' ? $activeTab : $inactiveTab }}">
-        Rejected Job Postings
-    </a>
-
-    <a href="?status=closed" class="status-card {{ request('status') == 'closed' ? $activeTab : $inactiveTab }}">
-        Closed Job Postings
-    </a>
-</div>
+<header>
+    <h1>Job Postings</h1>
+</header>
 
 <div class="table-container">
     <table>
@@ -35,6 +21,7 @@
                 <th>Title</th>
                 <th>Posted By</th>
                 <th>Expiration Date</th>
+                <th>Status</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -49,6 +36,25 @@
                     $end = $job->endDate ?? $job->enddate ?? null;
                     @endphp
                     {{ $end ? \Carbon\Carbon::parse($end)->toDateString() : '' }}
+                </td>
+                <td>
+                    @php
+                        $statusLabel = $job->jobofferstatus;
+
+                        if ($job->jobofferstatus === 'Approved') {
+                            $statusLabel = 'Active';
+                            $badgeClass = 'active'; 
+                        } elseif ($job->jobofferstatus === 'Pending') {
+                            $badgeClass = 'Pending'; 
+                        } elseif ($job->jobofferstatus === 'Rejected') {
+                            $badgeClass = 'Rejected';
+                        } elseif ($job->jobofferstatus === 'Closed') {
+                            $badgeClass = 'Closed';
+                        }
+                    @endphp
+                    <span class="badge {{ $badgeClass }}">
+                        {{ $statusLabel }}
+                    </span>
                 </td>
                 <td>
                     <a href="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" class="btn btn-outline">View</a>
