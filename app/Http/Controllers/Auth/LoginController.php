@@ -70,6 +70,12 @@ class LoginController extends Controller
                 ]);
             }
 
+            if ($user->userstatus === 'Blocked') {
+                return back()->withErrors([
+                    'password' => 'This account has been banned.',
+                ]);
+            }
+
             if (Auth::attempt($credentials, $request->filled('remember'))) {
                 $request->session()->regenerate();
                 return redirect()->intended(route('pages.cards'));
