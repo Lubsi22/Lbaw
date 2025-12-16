@@ -67,6 +67,8 @@
                             @csrf @method('DELETE')
                             <button type="submit" class="js-app-btn js-app-btn-danger">Withdraw</button>
                         </form>
+                        @elseif($application->status === 'Accepted')
+                        <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">View Interview</a>
                         @elseif($view === 'rejected')
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
                             @csrf @method('PATCH')

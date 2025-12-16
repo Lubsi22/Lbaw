@@ -41,4 +41,9 @@ class Application extends Model
     {
         return $this->belongsTo(Employer::class, 'idemployer', 'idemployer');
     }
+
+    public function scheduledInterview()
+    {
+        return $this->hasOne(ScheduleInterview::class, 'idapplication', 'idapplication');
+    }
 }

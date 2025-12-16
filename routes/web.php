@@ -82,6 +82,7 @@ Route::middleware('auth')->controller(JobSeekerApplicationController::class)->gr
     Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
     Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
     Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
+    Route::get('/jobseeker/applications/{id}/interview', 'showInterviewDetails')->name('jobseeker.applications.interview');
 });
 
 

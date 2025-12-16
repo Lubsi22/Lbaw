@@ -43,4 +43,17 @@ class JobSeekerApplicationController extends Controller {
 
         return redirect()->route('jobseeker.applications', ['view' => 'hidden'])->with('success', 'Application restored successfully.');
     }
+
+    public function showInterviewDetails($id) {
+        $application = Application::with('scheduledInterview', 'jobOffer')
+            ->where('idjobseeker', Auth::user()->id)
+            ->findOrFail($id);
+
+        if (!$application->scheduledInterview) {
+            return redirect()->route('jobseeker.applications', ['view' => 'accepted'])
+                ->with('error', 'No interview scheduled for this application.');
+        }
+
+        return view('pages.jobseeker.interview-details', compact('application'));
+    }
 }

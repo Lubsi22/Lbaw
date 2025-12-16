@@ -116,9 +116,15 @@ class ApplicationController extends Controller
 
     public function reject($id)
     {
-        $application = Application::findOrFail($id);
+        $application = Application::with('jobOffer')->findOrFail($id);
         $application->status = 'Rejected';
         $application->save();
+
+        // Create notification for rejected application
+        Notifications::create([
+            'content' => "Your application for '{$application->jobOffer->title}' has been Rejected",
+            'id' => $application->idjobseeker,
+        ]);
 
         return redirect()->back()->with('success', 'Application rejected.');
     }
@@ -134,7 +140,7 @@ class ApplicationController extends Controller
     public function acceptApplication(Request $request, $id)
     {   
 
-        $application = Application::findOrFail($id);
+        $application = Application::with('jobOffer')->findOrFail($id);
 
         $request->validate([
             'date' => 'required|date',
@@ -156,7 +162,7 @@ class ApplicationController extends Controller
         // Create notification with interview details
         $formattedDateTime = date('d/m/Y \a\t H:i', strtotime($datetime));
         Notifications::create([
-            'content' => "Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
+            'content' => "Your application for '{$application->jobOffer->title}' has been Accepted. Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
             'id' => $application->idjobseeker,
         ]);
 
