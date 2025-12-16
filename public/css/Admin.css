@@ -210,13 +210,24 @@
     color: var(--white);
 }
 
-#admin-container .btn-delete {
+#admin-container .btn-delete,
+#admin-container .btn-reject {
     background-color: var(--danger);
     color: var(--white);
 }
 
-#admin-container .btn-delete:hover {
+#admin-container .btn-delete:hover,
+#admin-container .btn-reject:hover {
     background-color: var(--danger-hover);
+}
+
+#admin-container .btn-approve {
+    background-color: #008000;
+    color: var(--white);
+}
+
+#admin-container .btn-approve:hover {
+    background-color: var(--success-text);
 }
 
 #admin-container .btn-outline {
