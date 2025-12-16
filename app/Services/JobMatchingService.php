@@ -12,9 +12,15 @@ class JobMatchingService {
 
     public function notifyMatchingJobSeeker(JobOffer $job_offer) {
 
-        $searchText = $this -> buildSearchText($job_offer);
+        $profileMatches = $this->findMatchingJobSeekers(
+            $this->buildSearchText($job_offer)
+        );
+        $favoriteMatches = $this->findJobSeekersByFavoriteSimilarity($job_offer);
 
-        $jobSeekers = $this -> findMatchingJobSeekers($searchText);
+        $jobSeekers = $profileMatches
+        ->merge($favoriteMatches)
+        ->unique('idjobseeker');
+
 
         $this->createNotifications($jobSeekers, $job_offer);
 
@@ -32,7 +38,7 @@ class JobMatchingService {
     }
 
     protected function findMatchingJobSeekers(string $searchText)
-    {
+    {   
         // Transformar string em array de Palavras unicas e com tamanho maior que 2.
         $keywords = collect(preg_split('/\s+/', strtolower($searchText)))
             ->filter(fn ($k) => strlen($k) > 2)
@@ -64,12 +70,41 @@ class JobMatchingService {
     }
 
 
+    protected function findJobSeekersByFavoriteSimilarity(JobOffer $job_offer){
+        $searchText = $this->buildSearchText($job_offer);
 
+        $keywords = collect(preg_split('/\s+/', strtolower($searchText)))
+            ->filter(fn ($k) => strlen($k) > 2)
+            ->unique()
+            ->values();
+
+        if ($keywords->isEmpty()) {
+            return collect();
+        }
+
+        $tsQuery = implode(' | ', $keywords->all());
+
+        return DB::table('favorite')
+            ->join('job_offer', 'job_offer.idoffer', '=', 'favorite.idoffer')
+            ->join('users', 'users.id', '=', 'favorite.idjobseeker')
+            ->where('users.userstatus', 'Active')
+            ->whereRaw(
+                "to_tsvector('english',
+                    coalesce(job_offer.title,'') || ' ' ||
+                    coalesce(job_offer.tag,'') || ' ' ||
+                    coalesce(job_offer.description,'')
+                ) @@ to_tsquery('english', ?)",
+                [$tsQuery]
+            )
+            ->select('favorite.idjobseeker')
+            ->distinct()
+            ->get();
+    }
     protected function createNotifications($jobSeekers, JobOffer $job_offer): void {
 
         foreach($jobSeekers as $jobSeeker){
             DB::table('notification') -> insert([
-                'content'   => 'New job matching your profile: ' . $job_offer->title,
+                'content'   => 'New job for you: ' . $job_offer->title,
                 'id'        => $jobSeeker->idjobseeker,
                 'timestamp' => now(),
                 'isread'    => false,
