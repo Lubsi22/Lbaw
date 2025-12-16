@@ -15,6 +15,7 @@ class JobOfferController extends Controller {
 
     public function index(Request $request) {
         $queryBuilder = JobOffer::where('isactive', true)
+            ->where('enddate', '>', now())
             ->with('employer.user');
 
         // Search query
@@ -103,7 +104,9 @@ class JobOfferController extends Controller {
     public function search(Request $request) {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user');
+        $cardsQuery = JobOffer::with('employer.user')
+            ->where('isactive', true)
+            ->where('enddate', '>', now());
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
@@ -175,7 +178,7 @@ class JobOfferController extends Controller {
             'salary' => 'nullable|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
             'startdate' => 'required|date',
-            'enddate' => 'required|date|after:startDate',
+            'enddate' => 'required|date|after:startdate',
         ]);
 
         if ($validator->fails()) {

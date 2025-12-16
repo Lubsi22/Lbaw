@@ -36,8 +36,8 @@ class ApplicationController extends Controller
 
         $jobOffer = JobOffer::findOrFail($id);
 
-        if (!$jobOffer->isactive) {
-            return redirect()->back()->with('error', 'This job offer is closed.');
+        if ($jobOffer->enddate < now() || !$jobOffer->isactive) {
+            return redirect()->back()->with('error', 'This job offer has expired and is no longer accepting applications.');
         }
 
         $validator = Validator::make($request->all(), [
