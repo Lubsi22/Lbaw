@@ -5,8 +5,8 @@
 @section('content')
 
 @php
-    $activeTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-900 border border-b-0 border-gray-300 rounded-t-lg bg-white whitespace-nowrap focus:outline-none';
-    $inactiveTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-400 bg-transparent border-b border-gray-300 whitespace-nowrap cursor-pointer hover:text-gray-600 hover:bg-gray-50 focus:outline-none';
+    $activeTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-550 border border-b-0 border-gray-300 rounded-t-lg bg-white whitespace-nowrap focus:outline-none';
+    $inactiveTab = 'inline-flex items-center h-20 px-12 text-2xl font-bold text-center text-gray-400 bg-transparent border-b border-gray-300 whitespace-nowrap cursor-pointer hover:text-gray-550 hover:bg-gray-50 focus:outline-none';
 @endphp
 
 <div class="status-header flex overflow-x-auto whitespace-nowrap mb-0">
