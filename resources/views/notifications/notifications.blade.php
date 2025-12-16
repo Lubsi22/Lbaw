@@ -20,7 +20,12 @@
             @php
                 $href = route('notifications.detail', $notification->idnotification);
                 $content = strtolower($notification->content);
-                if (str_contains($content, 'job offer')) {
+                
+                // Check for application status notifications
+                if (str_contains($content, 'application for') && (str_contains($content, 'accepted') || str_contains($content, 'rejected'))) {
+                    // Redirect to general My Applications page
+                    $href = route('jobseeker.applications');
+                } elseif (str_contains($content, 'job offer')) {
                     $job = null;
                     $pos = strpos($notification->content, 'job offer');
                     if ($pos !== false) {
@@ -71,8 +76,8 @@
                 }
             @endphp
             <div class="notifications-title-card-row">
-                <a href="{{ $href }}" style="text-decoration: none; color: inherit;"><h3>{{ $notification->content }}</h3></a>
-                <img src="/images/Eliminate.png" alt="Eliminate" class="eliminate-icon" style="cursor: pointer;">
+                <a href="{{ $href }}" style="text-decoration: none; color: inherit; flex: 1;"><h3>{{ $notification->content }}</h3></a>
+                <img src="/images/Eliminate.png" alt="Eliminate" class="eliminate-icon" style="cursor: pointer;" onclick="event.stopPropagation();">
             </div>
             <div class="notifications-content-card-row">
                 <p>{{ $notification->timestamp }}</p>
