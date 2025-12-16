@@ -29,6 +29,7 @@ class JobOffer extends Model
         'schedule',
         'startdate',
         'enddate',
+        'jobofferstatus',
         'isactive',
         'idemployer'
     ];
@@ -37,6 +38,7 @@ class JobOffer extends Model
     {
         return [
             'salary' => 'float',
+            'jobofferstatus' => 'string',
             'isactive' => 'boolean',
             'startdate' => 'datetime',
             'enddate' => 'datetime',

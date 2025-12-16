@@ -12,13 +12,25 @@
         <h3>Total Users</h3>
         <div class="number">{{ $stats['total_users'] }}</div>
     </a>
+    <a class="stat-card" href="{{ url('/admin/reports') }}" style="text-decoration: none; color: inherit;">
+        <h3>Pending Reports</h3>
+        <div class="number" style="color: var(--danger)">{{ $stats['pending_reports'] }}</div>
+    </a>
     <a class="stat-card" href="{{ url('/admin/jobs') }}" style="text-decoration: none; color: inherit;">
         <h3>Active Job Offers</h3>
         <div class="number">{{ $stats['active_offers'] }}</div>
     </a>
-    <a class="stat-card" href="{{ url('/admin/reports') }}" style="text-decoration: none; color: inherit;">
-        <h3>Pending Reports</h3>
-        <div class="number" style="color: var(--danger)">{{ $stats['pending_reports'] }}</div>
+    <a class="stat-card" href="{{ url('/admin/jobs') }}" style="text-decoration: none; color: inherit;">
+        <h3>Pending Job Offers</h3>
+        <div class="number">{{ $stats['pending_offers'] }}</div>
+    </a>
+    <a class="stat-card" href="{{ url('/admin/jobs') }}" style="text-decoration: none; color: inherit;">
+        <h3>Rejected Job Offers</h3>
+        <div class="number" style="color: var(--danger)">{{ $stats['rejected_offers'] }}</div>
+    </a>
+    <a class="stat-card" href="{{ url('/admin/jobs') }}" style="text-decoration: none; color: inherit;">
+        <h3>Closed Job Offers</h3>
+        <div class="number">{{ $stats['closed_offers'] }}</div>
     </a>
 </div>
 @endsection

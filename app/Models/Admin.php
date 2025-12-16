@@ -198,6 +198,24 @@ class Admin {
     }
 
     /**
+     * Approve a Job Posting
+     */
+    public function approveJobPosting($jobOfferId) {
+        $query = "UPDATE " . $this->schemaPrefix . "job_offer SET jobofferstatus = 'Approved' WHERE idOffer = :id";
+        $stmt = $this->db->prepare($query);
+        return $stmt->execute([':id' => $jobOfferId]);
+    }
+
+    /**
+     * Reject a Job Posting
+     */
+    public function rejectJobPosting($jobOfferId) {
+        $query = "UPDATE " . $this->schemaPrefix . "job_offer SET jobofferstatus = 'Rejected' WHERE idOffer = :id";
+        $stmt = $this->db->prepare($query);
+        return $stmt->execute([':id' => $jobOfferId]);
+    }
+
+    /**
      * Stats for the Admin Dashboard
      */
     public function getDashboardStats() {
@@ -213,9 +231,25 @@ class Admin {
         }
 
         try {
-            $activeOffers = (int) $this->db->query("SELECT COUNT(*) FROM " . $this->schemaPrefix . "job_offer WHERE isactive = TRUE")->fetchColumn();
+            $sql = "SELECT 
+                        COUNT(*) FILTER (WHERE isactive = TRUE) as active,
+                        COUNT(*) FILTER (WHERE jobofferstatus = 'Pending') as pending,
+                        COUNT(*) FILTER (WHERE jobofferstatus = 'Rejected') as rejected,
+                        COUNT(*) FILTER (WHERE jobofferstatus = 'Closed') as closed
+                    FROM " . $this->schemaPrefix . "job_offer";
+                    
+            $stats = $this->db->query($sql)->fetch(PDO::FETCH_ASSOC);
+            
+            $activeOffers = (int) $stats['active'];
+            $pendingOffers = (int) $stats['pending'];
+            $rejectedOffers = (int) $stats['rejected'];
+            $closedOffers = (int) $stats['closed'];
+
         } catch (PDOException $e) {
             $activeOffers = 0;
+            $pendingOffers = 0;
+            $rejectedOffers = 0;
+            $closedOffers = 0;
         }
 
         try {
@@ -228,6 +262,9 @@ class Admin {
             'total_users' => $totalUsers,
             'active_offers' => $activeOffers,
             'pending_reports' => $pendingReports,
+            'pending_offers' => $pendingOffers,
+            'rejected_offers' => $rejectedOffers,
+            'closed_offers' => $closedOffers,
         ];
     }
 

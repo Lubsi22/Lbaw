@@ -170,17 +170,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Job Offers ---
-    Route::get('/jobs', function () {
-        $jobs = DB::select(
-            "SELECT j.*, j.idEmployer as idEmployer, j.idOffer as idOffer, u.name as company_name, u.username
-            FROM lbaw2524.job_offer j
-            JOIN lbaw2524.users u ON j.idEmployer = u.id
-            WHERE j.isActive = TRUE
-            AND j.endDate > NOW()
-            ORDER BY j.idOffer DESC"
-        );
-        return view('admin.jobs.index', ['jobs' => $jobs]);
-    })->name('admin.jobs');
+    Route::get('/jobs', [JobOfferController::class, 'adminJobs'])->name('admin.jobs');
 
     // Show a single job offer
     Route::get('/jobs/{id}', function ($id) {

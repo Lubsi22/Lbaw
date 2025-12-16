@@ -14,6 +14,7 @@ class JobOfferController extends Controller {
 
     public function index(Request $request) {
         $queryBuilder = JobOffer::where('isactive', true)
+            ->where('jobofferstatus', 'Approved')
             ->with('employer.user');
 
         // Search query
@@ -90,7 +91,7 @@ class JobOfferController extends Controller {
 
 
         // Data for filters
-        $categories = JobOffer::where('isactive', true)->distinct()->pluck('tag')->filter()->sort();
+        $categories = JobOffer::where('isactive', true)->where('jobofferstatus', 'Approved')->distinct()->pluck('tag')->filter()->sort();
         $types = ['Full-Time', 'Part-Time', 'Remote', 'Hybrid'];
         $locations = \App\Models\User::whereHas('employer')->whereNotNull('location')->distinct()->pluck('location')->filter()->sort();
 
@@ -102,7 +103,9 @@ class JobOfferController extends Controller {
     public function search(Request $request) {
         $q = trim((string) $request->query('query', ''));
 
-        $cardsQuery = JobOffer::with('employer.user');
+        $cardsQuery = JobOffer::with('employer.user')
+            ->where('isactive', true)
+            ->where('jobofferstatus', 'Approved');;
 
         if ($q !== '') {
             $cardsQuery->where(function ($qb) use ($q) {
@@ -208,7 +211,8 @@ class JobOfferController extends Controller {
             'schedule' => $request->schedule,
             'startdate' => $request->startdate,
             'enddate' => $request->enddate,
-            'isactive' => true,
+            'jobofferstatus' => 'Pending', 
+            'isactive' => false,
             'idemployer' => $employer->idemployer,
         ]);
 
@@ -222,7 +226,7 @@ class JobOfferController extends Controller {
 
     public function showApply($id) {
         $jobOffer = JobOffer::findOrFail($id);
-        if (!$jobOffer->isactive) {
+        if (!$jobOffer->isactive || $jobOffer->jobofferstatus !== 'Approved') {
             abort(404, 'Job offer is closed.');
         }
         return view('pages.job-offers.apply', compact('jobOffer'));
@@ -275,6 +279,8 @@ class JobOfferController extends Controller {
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
             'startdate' => 'required|date',
             'enddate' => 'required|date|after:startdate',
+            'jobofferstatus' => 'Pending',
+            'isactive' => false
         ]);
 
         if ($validator->fails()) {
@@ -331,7 +337,7 @@ class JobOfferController extends Controller {
             abort(403, 'Unauthorized');
         }
 
-        $jobOffer->update(['isactive' => false]);
+        $jobOffer->update(['jobofferstatus' => 'Closed', 'isactive' => false]);
 
         return redirect()->back()->with('success', 'Job offer closed successfully!');
     }
@@ -340,5 +346,39 @@ class JobOfferController extends Controller {
     {
         $favoritedOffers = Auth::user()->favorites()->paginate(20);
         return view('pages.favorites', ['jobOffers' => $favoritedOffers]);
+    }
+
+    public function adminJobs(Request $request) 
+    {
+        $status = $request->get('status', 'active');
+        $query = JobOffer::with('employer.user');
+
+        switch ($status) {
+            case 'active':
+                $query->where('jobofferstatus', 'Approved')
+                    ->where('isactive', true)
+                    ->where('enddate', '>=', now());
+                break;
+
+            case 'rejected':
+                $query->where('jobofferstatus', 'Rejected');
+                break;
+
+            case 'closed':
+                $query->where(function($q) {
+                    $q->where('jobofferstatus', 'Closed')
+                    ->orWhere('enddate', '<', now());
+                });
+                break;
+
+            default:
+            case 'pending':
+                $query->where('jobofferstatus', 'Pending');
+                break;
+        }
+
+        $jobs = $query->orderBy('idoffer', 'asc')->get();
+
+        return view('admin.jobs.index', compact('jobs'));
     }
 }
