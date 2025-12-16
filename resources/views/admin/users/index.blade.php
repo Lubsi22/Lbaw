@@ -8,12 +8,12 @@
 </header>
 
 <div class="search-section-cards mt-4" style="display: flex; justify-content: center; margin-bottom: 20px;">
-    <div class="search-bar" style="background-color: white;">
-        <form action="{{ url('/admin/users') }}" method="GET" class="search-form">
+    <form action="{{ url('/admin/users') }}" method="GET" class="search-form" style="display: flex; align-items: center;">
+        <div class="search-bar" style="background-color: white; display: flex; border-radius: 5px;">
             <input type="text" name="search" placeholder="Search users..." class="search-input" value="{{ request('search') }}">
-            <button type="submit" class="search-button">Search</button>
-        </form>
-    </div>
+        </div>
+        <button type="submit" class="search-button" style="margin-left: 10px;">Search</button>
+    </form>
 </div>
 
 <div class="table-container">

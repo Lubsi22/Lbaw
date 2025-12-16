@@ -7,12 +7,6 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 
 class AdminUserController extends Controller {
-    /**
-     * Display a listing of the users.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\View\View
-     */
     public function index(Request $request) {
         $q = trim((string) $request->query('search', ''));
 

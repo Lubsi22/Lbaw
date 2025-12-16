@@ -1,9 +1,9 @@
 #admin-container {
     --bg-main: #f0f4f8;
     --sidebar-bg: #375b7c;
-    --primary: #6E8498;
+    --primary: #6e8498;
     --primary-hover: #4f5c6f;
-    --secondary: #BBC8D4;
+    --secondary: #bbc8d4;
     --text-dark: #333333;
     --text-light: #606c76;
     --white: #ffffff;
@@ -38,7 +38,7 @@
     padding: 20px;
     box-sizing: border-box;
     z-index: 100;
-     text-align: right; 
+    text-align: right;
 }
 
 #admin-container .logo {
@@ -69,7 +69,7 @@
 
 #admin-container .nav-links a,
 #admin-container .nav-links button {
-     text-align: center; 
+    text-align: center;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -98,7 +98,7 @@
 #admin-container .nav-links a.active {
     background-color: var(--white);
     color: var(--text-dark);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 #admin-container .admin-content {
@@ -126,7 +126,7 @@
     background-color: var(--white);
     border-radius: 8px;
     padding: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     margin-bottom: 25px;
     border: 1px solid #eef2f5;
     height: fit-content;
@@ -141,7 +141,7 @@
 #admin-container .posted-by-card .posted-by-footer {
     margin-top: 20px;
     display: flex;
-    justify-content: center; 
+    justify-content: center;
 }
 
 #admin-container .posted-by-card .posted-by-footer .view-employer-btn {
@@ -153,11 +153,12 @@
     background-color: var(--white);
     border-radius: 8px;
     padding: 0;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     margin-bottom: 25px;
     border: 1px solid #eef2f5;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    max-height: fit-content;
 }
 
 #admin-container .table-container::-webkit-scrollbar {
@@ -186,7 +187,7 @@
     padding: 0 2rem;
     font-size: 1.08rem;
     font-weight: 700;
-    letter-spacing: .1rem;
+    letter-spacing: 0.1rem;
     text-transform: uppercase;
     border-radius: 4px;
     cursor: pointer;
@@ -225,7 +226,7 @@
 }
 
 #admin-container .btn-outline {
-    background-color: #eef2f5 ;
+    background-color: #eef2f5;
     color: var(--primary-dark);
     border: 2px solid var(--primary-dark);
 }
@@ -255,7 +256,7 @@
 #admin-container td {
     padding: 18px 15px;
     color: var(--text-dark);
-    font-size: 1.32rem; 
+    font-size: 1.32rem;
     border-bottom: 1px solid #f0f4f8;
     vertical-align: middle;
     white-space: nowrap;
@@ -293,7 +294,7 @@
 #admin-container .badge {
     padding: 6px 12px;
     border-radius: 4px;
-    --primary: #6E8498;
+    --primary: #6e8498;
     --primary-hover: #4f5c6f;
     --primary-dark: #4f6a7f;
     letter-spacing: 0.05rem;
@@ -329,7 +330,7 @@
     background-color: var(--white);
     padding: 30px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     margin-bottom: 20px;
 }
 
@@ -384,6 +385,126 @@
     font-weight: 500;
 }
 
+.filter-group {
+    margin-bottom: 20px;
+}
+.filter-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+.filter-select,
+.search-sidebar .search-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+}
+.apply-filters-btn {
+    width: 100%;
+    padding: 0 15px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 42px;
+    margin-top: 0;
+    box-sizing: border-box;
+}
+.apply-filters-btn:hover {
+    background-color: #546676;
+}
+
+.faceted-search-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 20px;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+}
+
+.search-sidebar {
+    width: 100%;
+    height: auto;
+    flex-shrink: 0;
+    background-color: var(--white);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border: 1px solid #eef2f5;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.search-sidebar h4 {
+    margin-top: 0 0 10px 0;
+    font-size: 1.2rem;
+    color: var(--text-dark);
+}
+
+#faceted-search-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+.search-results {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    justify-content: flex-start;
+}
+
+.search-results .table-container {
+    flex: 0 1 auto;
+    overflow: auto;
+    max-height: 100%;
+    margin-bottom: 0;
+}
+
+.filter-select,
+.search-sidebar .search-input {
+    width: 100%;
+    padding: 0 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+    height: 42px;
+    line-height: 42px;
+    box-sizing: border-box;
+}
+
+#faceted-search-form .filter-group {
+    margin-bottom: 0;
+}
+
+
+@media (max-width: 992px) {
+    .faceted-search-container {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .search-sidebar {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .search-results {
+        display: block;
+        height: auto;
+    }
+}
+
 @media (max-width: 992px) {
     #admin-container .admin-sidebar {
         width: 80px;
@@ -394,20 +515,20 @@
         font-size: 0.9rem;
         margin-bottom: 2rem;
     }
-    
+
     #admin-container .logo i {
         display: block;
         font-size: 1.5rem;
         margin-bottom: 5px;
     }
 
-    #admin-container .nav-links a, 
+    #admin-container .nav-links a,
     #admin-container .nav-links button {
         justify-content: center;
         padding: 15px;
         font-size: 0;
     }
-    
+
     #admin-container .nav-links i {
         font-size: 1.4rem;
         margin: 0;
@@ -425,11 +546,11 @@
     #admin-container .detail-grid {
         grid-template-columns: 1fr;
     }
-    
+
     #admin-container h1 {
         font-size: 1.8rem;
     }
-    
+
     #admin-container .profile-header {
         flex-direction: column;
         gap: 15px;
@@ -439,7 +560,7 @@
     #admin-container .action-buttons form {
         width: 100%;
     }
-    
+
     #admin-container .btn {
         width: 100%;
         margin-bottom: 10px;
