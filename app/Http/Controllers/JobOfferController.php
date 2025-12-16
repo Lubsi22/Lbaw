@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
+use App\Models\Admin;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class JobOfferController extends Controller {
@@ -245,6 +247,8 @@ class JobOfferController extends Controller {
             abort(403, 'Unauthorized');
         }
 
+        $jobOffer->favorites()->detach();
+
         $jobOffer->delete();
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
@@ -344,7 +348,10 @@ class JobOfferController extends Controller {
 
     public function favorites()
     {
-        $favoritedOffers = Auth::user()->favorites()->paginate(20);
+        $favoritedOffers = Auth::user()->favorites()
+            ->where('jobofferstatus', 'Approved')
+            ->where('isactive', true)
+            ->paginate(20);
         return view('pages.favorites', ['jobOffers' => $favoritedOffers]);
     }
 
@@ -388,5 +395,29 @@ class JobOfferController extends Controller {
             END ASC
         ")->orderBy('idoffer', 'asc')->get();
         return view('admin.jobs.index', compact('jobs'));
+    }
+
+    public function adminUpdateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:Approved,Rejected',
+        ]);
+        $adminModel = new Admin(DB::connection()->getPdo());
+        
+        if ($request->status === 'Approved') {
+            $adminModel->approveJobPosting($id);
+        } else {
+            $adminModel->rejectJobPosting($id);
+        }
+
+        return redirect()->route('admin.jobs')->with('success', 'Job status updated to ' . $request->status);
+    }
+
+    public function adminDestroy($id)
+    {
+        $adminModel = new Admin(DB::connection()->getPdo());
+        $adminModel->deleteJobOffer($id);
+
+        return redirect()->route('admin.jobs')->with('success', 'Job offer deleted successfully.');
     }
 }

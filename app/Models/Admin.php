@@ -164,6 +164,14 @@ class Admin {
      * Delete a Job Offer (Moderation action)
      */
     public function deleteJobOffer($offerId) {
+        $queryFavs = "DELETE FROM " . $this->schemaPrefix . "favourite WHERE idOffer = :id"; 
+        $stmtFavorites = $this->db->prepare($queryFavs);
+        $stmtFavorites->execute([':id' => $offerId]);
+
+        $queryReports = "DELETE FROM " . $this->schemaPrefix . "report WHERE idOffer = :id";
+        $stmtReports = $this->db->prepare($queryReports);
+        $stmtReports->execute([':id' => $offerId]);
+
         $query = "DELETE FROM " . $this->schemaPrefix . "job_offer WHERE idOffer = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $offerId]);

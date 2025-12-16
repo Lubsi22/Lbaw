@@ -26,7 +26,7 @@
                     <i class="fas fa-trash"></i> Delete Job Posting
                 </button>
             </form>
-            <a class="btn" style="margin-left:.5rem; background:#b45309; color:white;" href="#">
+            <a class="btn open-report-modal" style="margin-left:.5rem; background:#b45309; color:white;" href="#" data-idoffer="{{ $job->idoffer ?? $job->idOffer ?? '' }}">
                 <i class="fas fa-flag"></i> Report
             </a>
 

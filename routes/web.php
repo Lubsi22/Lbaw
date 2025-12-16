@@ -168,9 +168,9 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         return redirect('/admin/users')->with('success', 'User has been deleted (anonymized)');
     });
 
-
-    // --- Job Offers ---
     Route::get('/jobs', [JobOfferController::class, 'adminJobs'])->name('admin.jobs');
+    Route::patch('/jobs/{id}/status', [JobOfferController::class, 'adminUpdateStatus']);
+    Route::delete('/jobs/{id}', [JobOfferController::class, 'adminDestroy']);
 
     // Show a single job offer
     Route::get('/jobs/{id}', function ($id) {
@@ -185,12 +185,6 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         if (!$job) abort(404);
         return view('admin.jobs.show', ['job' => $job]);
     });
-
-    Route::delete('/jobs/{id}', function ($id) {
-        DB::delete("DELETE FROM lbaw2524.job_offer WHERE idOffer = ?", [$id]);
-        return redirect()->route('admin.jobs')->with('success', 'Job offer has been deleted');
-    });
-
 
     // --- Reports ---
     Route::get('/reports', function () {
