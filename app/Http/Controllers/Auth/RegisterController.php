@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,7 @@ use Illuminate\View\View;
 use App\Models\User;
 use App\Models\Job_Seeker;
 use App\Models\Employer;
+Use App\Models\Admin;
 
 class RegisterController extends Controller {
     /**
@@ -47,20 +49,28 @@ class RegisterController extends Controller {
 
         $beforeDate = Carbon::now()->subYears(18)->format('Y-m-d');
 
-        // Registration inputs
         $rules = [
-            'role' => 'required|in:seeker,employer',
-            'name' => 'required_if:role,seeker|string|max:250',
-            'company_name' => 'required_if:role,employer|string|max:250',
-            'username' => 'required|string|max:150|unique:users,username',
-            'email' => 'required|email|max:250|unique:users,email',
-            'phoneNumber' => 'required|digits:9|unique:users,phonenumber',
-            'location' => 'required|string|max:30',
-            'password' => 'required|min:8|max:255|confirmed',
+            'role' => ['required', 'in:seeker,employer'], 
+            'name' => ['required_if:role,seeker', 'string', 'max:250'],
+            'company_name' => ['required_if:role,employer', 'string', 'max:250'],
+            'username' => ['required', 'string', 'max:150', 'unique:users,username',
+                function ($attribute, $value, $fail) {
+                    if (Admin::usernameExists($value)) {
+                        $fail('The username has already been taken.');
+                    }
+                }, 
+            ],
+            'email' => ['required', 'email', 'max:250', 'unique:users,email'],
+            'phoneNumber' => ['required', 'digits:9', 'unique:users,phonenumber'],
+            'location' => ['required', 'string', 'max:30'],
+            'password' => ['required', 'min:8', 'max:255', 'confirmed'],
         ];
 
-        // birthdate is required only for seekers
-        $rules['birthdate'] = 'required_if:role,seeker|date_format:Y-m-d|before_or_equal:' . $beforeDate;
+        $rules['birthdate'] = [
+            'required_if:role,seeker',
+            'date_format:Y-m-d',
+            'before_or_equal:' . $beforeDate
+        ];
 
         $messages = [
             'birthdate.date_format' => 'Please use the format YYYY-MM-DD',

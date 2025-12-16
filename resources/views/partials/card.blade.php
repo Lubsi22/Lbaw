@@ -7,34 +7,42 @@
 
 <article class="job-card">
     @php
-    $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
-    $employerUser = optional(optional($job->employer)->user);
+        $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
+        $employerUser = optional(optional($job->employer)->user);
+        $user = Auth::user();
+        $isJobSeeker = $user && $user->jobSeeker; 
+        $isFav = $isJobSeeker && $user->favorites->contains($jobId);
     @endphp
     <div class="container">
         <header class="card-header">
-            <a href=" {{ route('job-offers.show', ['id' => $jobId]) }} " class="card-link">
-                <div class="job-title">
-                    {{ $job->title }}
-                </div>
-            </a>
-            <div class="company-logo-info">
-                <div class="company-logo">
-                    @php $profilePath = $employerUser->profilepicturepath ?? $employerUser->profilePicturePath ?? null; @endphp
-                    @if($profilePath)
-                    <img class="logo" src="{{ Storage::url($profilePath) }}" alt="Company Logo">
-                    @else
-                    <img class="logo" src="{{ asset('images/defaultCompany.png') }}" alt="Default Company Logo">
-                    @endif
-                </div>
+            <div class="fav-link">
+                <a href=" {{ route('job-offers.show', ['id' => $jobId]) }} " class="card-link">
+                    <div class="job-title">
+                        {{ $job->title }}
+                    </div>
+                </a>
+                @if($isJobSeeker)
+                    <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
+                @endif
+            </div>
+            <div class="card">
+                <div class="company-logo-info">
+                    <div class="company-logo">
+                        @php $profilePath = $employerUser->profilepicturepath ?? $employerUser->profilePicturePath ?? null; @endphp
+                        @if($profilePath)
+                        <img class="logo" src="{{ Storage::url($profilePath) }}" alt="Company Logo">
+                        @else
+                        <img class="logo" src="{{ asset('images/defaultCompany.png') }}" alt="Default Company Logo">
+                        @endif
+                    </div>
 
-                <div class="company-info">
-                    <div class="company-name">
-                        {{ $employerUser->name ?? $employerUser->username ?? 'Unknown Company' }}
+                    <div class="company-info">
+                        <div class="company-name">
+                            {{ $employerUser->name ?? $employerUser->username ?? 'Unknown Company' }}
+                        </div>
                     </div>
                 </div>
             </div>
-
-            {{-- Acrescentar Coração --}}
         </header>
 
         <body class="card-body">
@@ -69,3 +77,7 @@
 
     </div>
 </article>
+
+@push('scripts')
+    <script src="{{ asset('js/favorites.js') }}"></script>
+@endpush

@@ -54,19 +54,19 @@
             <a class="logo" href="{{ route('pages.cards') }}">JobLens</a>
 
             @auth
-                {{-- Esta secção só é mostrada a utilizadores autenticados --}}
-                <nav class="menu">
-                    @if (Auth::user()->usertype === 'Job Seeker')
-                        {{-- JOB SEEKER Navigation --}}
-                        <a href="#">Dashboard (Seeker)</a>
-                        <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                        <a href="#">Favorites</a>
-                    @elseif (Auth::user()->usertype === 'Employer')
-                        {{-- EMPLOYER Navigation --}}
-                        <a href="#">Dashboard (Employer)</a>
-                        <a href="{{ route('job-offers.create') }}">Post New Job</a>
-                        <a href="{{ route('applications.show') }}">Applicants</a>
-                    @endif
+            {{-- Esta secção só é mostrada a utilizadores autenticados --}}
+            <nav class="menu">
+                @if (Auth::user()->usertype === 'Job Seeker')
+                {{-- JOB SEEKER Navigation --}}
+                <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="{{ route('jobseeker.applications') }}">My Applications</a>
+                <a href="{{ route('job-offers.favorites') }}">Favorites</a>
+                @elseif (Auth::user()->usertype === 'Employer')
+                {{-- EMPLOYER Navigation --}}
+                <a href="#">Dashboard</a>
+                <a href="{{ route('job-offers.create') }}">Post New Job</a>
+                <a href="{{ route('applications.show') }}">Applicants</a>
+                @endif
 
                 <a href="#">
                     <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
@@ -100,16 +100,13 @@
                         </form>
                     </div>
                 </div>
-            </nav>
-
-
+            </nav> 
             @else
             <nav class="menu">
                 {{-- Simple navigation for guests --}}
-                <a href="{{ url('/admin/login') }}"> Admin Login</a>
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                <a href="{{ route('about') }}">About Us</a>
-                <a href="#">Contact Us</a>
+                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}#contacts">Contact Us</a>
                 @if (!$isAuthFlow)
                 <div class="Login-button-container">
                     <a class="button shimmer-button" href="{{ route('login') }}">
@@ -121,14 +118,7 @@
                 </div>
                 @endif
             </nav>
-            @php
-            $isAuthFlow = request()->routeIs('login') ||
-            request()->routeIs('register') ||
-            request()->routeIs('register.form');
-            @endphp
-
             @endauth
-
         </header>
 
         <section id="content">
@@ -136,6 +126,11 @@
         </section>
 
         <footer class="siteLicence">
+            <div id="footerLinks" class="hidden-footer">
+                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}#main-features">Main Features</a>
+                <a href="{{ route('info') }}#contacts">Contact Us</a>
+            </div>
             <p> © 2025 JobLens. All rights reserved. </p>
         </footer>
     </main>

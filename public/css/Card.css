@@ -55,9 +55,6 @@
 
 
 
-
-
-
 .card-header {
     display: flex;
     flex-direction: column;
@@ -69,6 +66,12 @@
 .card-link {
     text-decoration: none;
     display: block;
+}
+
+.fav-link {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
 }
 
 .job-title {
@@ -136,4 +139,32 @@
     color: #1a8a4d;
 }
 .salary::before { content: "💶"; font-size: 1.4rem; }
+
+.heart-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    
+    background-image: url('/images/heartOutline.png');
+    
+    transition: transform 0.1s;
+}
+
+.heart-btn:hover {
+    transform: scale(1.1); 
+}
+
+.heart-btn:active {
+    transform: scale(0.9); 
+}
+
+.heart-btn.fav {
+    background-image: url('/images/heartFilled.png');
+}
 

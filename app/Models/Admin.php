@@ -4,6 +4,7 @@ namespace App\Models;
 
 use PDO;
 use PDOException;
+use Illuminate\Support\Facades\DB;
 
 class Admin {
     private $db;
@@ -223,10 +224,42 @@ class Admin {
             $pendingReports = 0;
         }
 
+        try {
+            $pendingAppeals = (int) $this->db
+                ->query("SELECT COUNT(*) FROM {$this->schemaPrefix}appeal_unblock WHERE status = 'pending'")
+                ->fetchColumn();
+        } catch (PDOException $e) {
+            $pendingAppeals = 0;
+        }
+
         return [
             'total_users' => $totalUsers,
             'active_offers' => $activeOffers,
             'pending_reports' => $pendingReports,
+            'pending_appeals' => $pendingAppeals,
         ];
     }
+
+    public static function usernameExists($username) {
+        return DB::table('lbaw2524.admin')
+            -> where('username', $username)
+            -> exists();
+    }
+
+    public function getAllAdminEmails(): array
+    {
+        try {
+            $query = "SELECT email FROM {$this->schemaPrefix}{$this->adminTable}";
+            $stmt = $this->db->query($query);
+
+            return array_column(
+                $stmt->fetchAll(PDO::FETCH_ASSOC),
+                'email'
+            );
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+
 }

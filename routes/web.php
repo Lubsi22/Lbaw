@@ -16,12 +16,16 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\AdminController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\InfoController;
+use App\Http\Controllers\JobSeekerApplicationController;
+use App\Http\Controllers\AppealUnblockController;
+use App\Http\Controllers\AdminAppealController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -29,10 +33,12 @@ use App\Http\Controllers\Auth\DeleteController;
 // --- Routes ---
 
 // Home
-Route::redirect('/', '/pages/cards')->name('home');
+Route::redirect('/', '/pages/cards')->name('jobs');
 
 // Static pages
-Route::view('/about', 'pages.about')->name('about');
+Route::controller(InfoController::class)->group(function () {
+    Route::get('/info', 'showInfo')->name('info');
+});
 
 // Authenticated Profile Routes
 Route::middleware('auth')->controller(ProfileController::class)->group(function () {
@@ -50,6 +56,7 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
+    Route::get('/job-offers/favorites', 'favorites')->name('job-offers.favorites');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
@@ -57,6 +64,10 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
+});
+
+Route::middleware('auth')->controller(FavoriteController::class)->group(function() {
+    Route::post('/job-offers/{id}/favorite', 'toggle')->name('favorites.toggle');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
@@ -68,6 +79,18 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
 });
 
+// Job Seeker Applications
+Route::middleware('auth')->controller(JobSeekerApplicationController::class)->group(function () {
+    Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
+    Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
+    Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
+});
+
+
+Route::controller(AppealUnblockController::class)->group(function () {
+    Route::get('/appeal-unblock', 'create')->name('appeal.create');
+    Route::post('/appeal-unblock', 'store')->name('appeal.store');
+});
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
@@ -113,15 +136,7 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::delete('/api/items/{item}', 'destroy');
 });
 
-
-// 1. Admin Login / Logout (Publicly accessible so they can log in)
-Route::prefix('admin')->group(function () {
-    Route::get('/login', [AdminController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [AdminController::class, 'login'])->name('admin.login.submit');
-    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
-});
-
-// 2. Protected Admin Panel
+// 1. Protected Admin Panel
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // --- Dashboard ---
@@ -290,6 +305,12 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
+
+    Route::get('/appeals', [AdminAppealController::class, 'index'])->name('admin.appeals.index');
+    Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show');
+    Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
+    Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
+
 });
 
 

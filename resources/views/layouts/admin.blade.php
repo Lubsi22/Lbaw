@@ -25,8 +25,9 @@
                 <li><a href="{{ url('/admin/users') }}" class="{{ Request::is('admin/users*') ? 'active' : '' }}"><i class="fas fa-users"></i> Users</a></li>
                 <li><a href="{{ url('/admin/jobs') }}" class="{{ Request::is('admin/jobs*') ? 'active' : '' }}"><i class="fas fa-briefcase"></i> Job Postings</a></li>
                 <li><a href="{{ url('/admin/reports') }}" class="{{ Request::is('admin/reports*') ? 'active' : '' }}"><i class="fas fa-flag"></i> Reports</a></li>
+                <li><a href="{{ route('admin.appeals.index') }}"class="{{ Request::is('admin/appeals*') ? 'active' : '' }}"><i class="fas fa-trash"></i>Appeal Unblocks</a></li>
                 <li>
-                    <form action="{{ route('admin.logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="GET">
                         @csrf
                         <button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button>
                     </form>
