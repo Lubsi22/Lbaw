@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Job_Seeker;
 use App\Models\ScheduleInterview;
+use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use App\Models\Application; 
@@ -150,6 +151,13 @@ class ApplicationController extends Controller
             'date' => $datetime,
             'locationurl' => $request->locationurl,
             'idapplication' => $application->idapplication,
+        ]);
+
+        // Create notification with interview details
+        $formattedDateTime = date('d/m/Y \a\t H:i', strtotime($datetime));
+        Notifications::create([
+            'content' => "Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
+            'id' => $application->idjobseeker,
         ]);
 
         return redirect()->route('applications.show')
