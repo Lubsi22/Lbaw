@@ -33,11 +33,6 @@ class Job_Seeker extends Model {
     protected function casts(): array {
         return [
             'birthdate' => 'date',
-            'personallinks' => 'array',
-            'experience' => 'array',
-            'education' => 'array',
-            'certifications' => 'array',
-            'languages' => 'array',
         ];
     }
 
