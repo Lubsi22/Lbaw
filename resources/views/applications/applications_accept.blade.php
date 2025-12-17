@@ -4,9 +4,31 @@
 <link rel="stylesheet" href="{{ asset('css/ApplicationFormPage.css') }}">
 @endpush
 
+@push('scripts')
+<script>
+    // Hide the error alert after 5 seconds
+    setTimeout(function() {
+        const alert = document.getElementById('error-alert');
+        if (alert) {
+            alert.style.display = 'none';
+        }
+    }, 5000);
+</script>
+@endpush
+
 @section('content')
 
 <div class = "applications-page-wrapper">
+    
+@if ($errors->any())
+    <div class="alert alert-danger" id="error-alert">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
     
 <form action="{{ route('applications.accept', $application->idapplication) }}" method="POST">
         @csrf
