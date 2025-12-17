@@ -7,7 +7,7 @@
     <h1>Reports</h1>
 </header>
 
-<div class="faceted-search-container">
+<div class="admin-faceted-search-container">
     <div class="search-sidebar">
         <form id="faceted-search-form" action="{{ url('/admin/reports') }}" method="GET">
             

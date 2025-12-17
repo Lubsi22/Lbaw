@@ -418,7 +418,7 @@
     background-color: #546676;
 }
 
-.faceted-search-container {
+.admin-faceted-search-container {
     display: flex;
     flex-direction: column;
     gap: 25px;
@@ -488,7 +488,7 @@
 
 
 @media (max-width: 992px) {
-    .faceted-search-container {
+    .admin-faceted-search-container {
         display: block;
         height: auto;
         overflow: visible;
