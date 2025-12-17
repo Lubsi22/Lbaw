@@ -45,7 +45,10 @@
             <p>
                 Forgot your Password? Click <a href="{{ route('password.request') }}">Here</a>
             </p>
-
+            
+            <p>
+                Account blocked? Request <a href="{{ route('appeal.create') }}">Unblock</a>
+            </p>
         </div>
     </div>
 

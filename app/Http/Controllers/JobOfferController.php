@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use App\Services\JobMatchingService;
 
 class JobOfferController extends Controller {
 
@@ -84,7 +85,7 @@ class JobOfferController extends Controller {
         return view('pages.job-offers.create');
     }
 
-    public function store(Request $request) {
+    public function store(Request $request, JobMatchingService $jobMatchingService) {
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'tag' => 'nullable|string|max:255',
@@ -96,7 +97,7 @@ class JobOfferController extends Controller {
             'salary' => 'nullable|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
             'startdate' => 'required|date',
-            'enddate' => 'required|date|after:startDate',
+            'enddate' => 'required|date|after:startdate',
         ]);
 
         if ($validator->fails()) {
@@ -116,7 +117,7 @@ class JobOfferController extends Controller {
         $requirements_pg = '{' . implode(',', array_map(fn($r) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $r) . '"', $requirements)) . '}';
         $contacts_pg = '{' . implode(',', array_map(fn($c) => '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $c) . '"', $contacts)) . '}';
 
-        JobOffer::create([
+        $job_offer = JobOffer::create([
             'tag' => $request->tag,
             'title' => $request->title,
             'details' => $request->details,
@@ -132,6 +133,8 @@ class JobOfferController extends Controller {
             'isactive' => false,
             'idemployer' => $employer->idemployer,
         ]);
+
+        $jobMatchingService->notifyMatchingJobSeeker($job_offer);
 
         return redirect()->route('profile.show')->with('success', 'Job offer created successfully!');
     }

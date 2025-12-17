@@ -16,6 +16,17 @@ class ScheduleInterview extends Model{
         'idapplication'
     ];
 
+    // Map the database column name to the model attribute
+    protected $casts = [
+        'date' => 'datetime',
+    ];
+
+    // Accessor for locationURL to handle case sensitivity
+    public function getLocationURLAttribute()
+    {
+        return $this->attributes['locationurl'] ?? null;
+    }
+
     public function application()
     {
         return $this->belongsTo(Application::class, 'idapplication', 'idapplication');

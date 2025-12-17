@@ -11,13 +11,14 @@ Class Notifications extends Model{
 
     protected $table = 'notification';
     protected $primaryKey = 'idnotification';
-    public $timestamps = false;
+    public $timestamps = true;
+    const CREATED_AT = 'timestamp';
+    const UPDATED_AT = null;
 
 
     protected $fillable = [
         'idnotification',
         'content',
-        'timestamp',
         'isread',
         'id',
     ];
@@ -26,7 +27,7 @@ Class Notifications extends Model{
 
     protected function casts(): array {
         return [
-            'timestamp' => 'date',
+            'timestamp' => 'datetime',
             'isread' => 'boolean'
         ];
     }

@@ -114,10 +114,12 @@
                                 </button>
                             </form>
                         </div>
-                    @elseif($job_offer->isactive)
-                        <a href="{{ route('job-offers.apply', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
                     @else
-                        <p class="closed-notice">This job offer is closed.</p>
+                        @if($job_offer->enddate > now() && $job_offer->isactive)
+                            <a href="{{ route('job-offers.apply', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
+                        @else
+                            <p>This job offer has expired and is no longer accepting applications.</p>
+                        @endif
                     @endif
 
                 @endif

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Job_Seeker;
 use App\Models\ScheduleInterview;
+use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use App\Models\Application; 
@@ -36,8 +37,8 @@ class ApplicationController extends Controller
 
         $jobOffer = JobOffer::findOrFail($id);
 
-        if (!$jobOffer->isactive) {
-            return redirect()->back()->with('error', 'This job offer is closed.');
+        if ($jobOffer->enddate < now() || !$jobOffer->isactive) {
+            return redirect()->back()->with('error', 'This job offer has expired and is no longer accepting applications.');
         }
 
         $validator = Validator::make($request->all(), [
@@ -115,9 +116,15 @@ class ApplicationController extends Controller
 
     public function reject($id)
     {
-        $application = Application::findOrFail($id);
+        $application = Application::with('jobOffer')->findOrFail($id);
         $application->status = 'Rejected';
         $application->save();
+
+        // Create notification for rejected application
+        Notifications::create([
+            'content' => "Your application for '{$application->jobOffer->title}' has been Rejected",
+            'id' => $application->idjobseeker,
+        ]);
 
         return redirect()->back()->with('success', 'Application rejected.');
     }
@@ -133,7 +140,7 @@ class ApplicationController extends Controller
     public function acceptApplication(Request $request, $id)
     {   
 
-        $application = Application::findOrFail($id);
+        $application = Application::with('jobOffer')->findOrFail($id);
 
         $request->validate([
             'date' => 'required|date',
@@ -150,6 +157,13 @@ class ApplicationController extends Controller
             'date' => $datetime,
             'locationurl' => $request->locationurl,
             'idapplication' => $application->idapplication,
+        ]);
+
+        // Create notification with interview details
+        $formattedDateTime = date('d/m/Y \a\t H:i', strtotime($datetime));
+        Notifications::create([
+            'content' => "Your application for '{$application->jobOffer->title}' has been Accepted. Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
+            'id' => $application->idjobseeker,
         ]);
 
         return redirect()->route('applications.show')

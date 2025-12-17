@@ -25,6 +25,8 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
+use App\Http\Controllers\AppealUnblockController;
+use App\Http\Controllers\AdminAppealController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -83,8 +85,14 @@ Route::middleware('auth')->controller(JobSeekerApplicationController::class)->gr
     Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
     Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
     Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
+    Route::get('/jobseeker/applications/{id}/interview', 'showInterviewDetails')->name('jobseeker.applications.interview');
 });
 
+
+Route::controller(AppealUnblockController::class)->group(function () {
+    Route::get('/appeal-unblock', 'create')->name('appeal.create');
+    Route::post('/appeal-unblock', 'store')->name('appeal.store');
+});
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
@@ -265,6 +273,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
+<<<<<<< routes/web.php
     
     Route::controller(AdminJobOfferController::class)->group(function () {
         Route::get('/jobs', 'index')->name('admin.jobs.index');
@@ -272,6 +281,11 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::patch('/jobs/{id}/status', 'updateStatus')->name('admin.jobs.updateStatus');
         Route::delete('/jobs/{id}', 'destroy')->name('admin.jobs.destroy');
     });
+
+    Route::get('/appeals', [AdminAppealController::class, 'index'])->name('admin.appeals.index');
+    Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show');
+    Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
+    Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
 });
 
 Route::controller(NotificationsController::class)->group(function(){
