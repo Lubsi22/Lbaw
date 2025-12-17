@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Job_Seeker;
+use App\Events\NewNotification;
 use App\Models\ScheduleInterview;
 use App\Models\Notifications;
 use Illuminate\Http\Request;
@@ -74,10 +75,12 @@ class ApplicationController extends Controller
             ]);
 
             // Create notification for employer
-            Notifications::create([
+            $notification = Notifications::create([
                 'content' => "You have received a new application for '{$jobOffer->title}'",
                 'id' => $jobOffer->idemployer,
             ]);
+
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
 
         } catch (\Exception $e) {
             if (Storage::disk('public')->exists($cvPath)) {
@@ -127,10 +130,12 @@ class ApplicationController extends Controller
         $application->save();
 
         // Create notification for rejected application
-        Notifications::create([
+        $notification = Notifications::create([
             'content' => "Your application for '{$application->jobOffer->title}' has been Rejected",
             'id' => $application->idjobseeker,
         ]);
+
+        broadcast(new NewNotification($notification, $notification->id))->toOthers();
 
         return redirect()->back()->with('success', 'Application rejected.');
     }
@@ -172,10 +177,12 @@ class ApplicationController extends Controller
 
         // Create notification with interview details
         $formattedDateTime = date('d/m/Y \a\t H:i', strtotime($datetime));
-        Notifications::create([
+        $notification = Notifications::create([
             'content' => "Your application for '{$application->jobOffer->title}' has been Accepted. Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
             'id' => $application->idjobseeker,
         ]);
+
+        broadcast(new NewNotification($notification, $notification->id))->toOthers();
 
         return redirect()->route('applications.show')
                         ->with('success', 'Application accepted and interview scheduled.');
