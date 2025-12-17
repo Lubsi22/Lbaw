@@ -209,7 +209,7 @@ class Admin {
      * Approve a Job Posting
      */
     public function approveJobPosting($jobOfferId) {
-        $query = "UPDATE " . $this->schemaPrefix . "job_offer SET jobofferstatus = 'Approved' WHERE idOffer = :id";
+        $query = "UPDATE " . $this->schemaPrefix . "job_offer SET jobofferstatus = 'Approved', isActive = true WHERE idOffer = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $jobOfferId]);
     }
