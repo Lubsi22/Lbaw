@@ -273,7 +273,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
             return response('Failed: ' . $e->getMessage(), 500);
         }
     });
-<<<<<<< routes/web.php
+
     
     Route::controller(AdminJobOfferController::class)->group(function () {
         Route::get('/jobs', 'index')->name('admin.jobs.index');
