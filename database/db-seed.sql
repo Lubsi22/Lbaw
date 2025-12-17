@@ -527,8 +527,8 @@ EXECUTE FUNCTION notify_user_blocked_status();
 CREATE OR REPLACE FUNCTION notify_employer_offer_expiring()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- Check if the offer is about to enter the 3-day warning window
-    IF NEW.endDate <= now() + interval '3 days' AND OLD.endDate > now() + interval '3 days' THEN
+    -- Check if the offer is about to enter the 3-day warning window or is created with endDate within 3 days
+    IF NEW.endDate <= now() + interval '3 days' AND (TG_OP = 'INSERT' OR OLD.endDate > now() + interval '3 days') THEN
         INSERT INTO lbaw2524.notification(content, id)
         VALUES ('Your job offer "' || NEW.title || '" is about to expire in less than 3 days.', NEW.idEmployer);
     END IF;
@@ -537,7 +537,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_notify_offer_expiring
-AFTER UPDATE OF endDate ON job_offer
+AFTER INSERT OR UPDATE OF endDate ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_employer_offer_expiring();
 
@@ -1109,7 +1109,7 @@ VALUES
 ('You have a new message from Outsystems.', '2024-02-04 11:01:00+00', FALSE, 1),
 ('Your application for Junior Frontend Developer has been updated to: Accepted', '2024-02-06 09:59:00+00', TRUE, 3),
 ('You have a new message from Farfetch.', '2024-02-06 10:01:00+00', FALSE, 3),
-('A job offer you favorited is expiring soon: React Frontend Developer', '2026-04-07 18:00:00+00', FALSE, 1),
+('A job offer you favorited is expiring soon: React Frontend Developer', '2024-04-07 18:00:00+00', FALSE, 1),
 ('Your application for Senior Java Developer has been received.', '2024-02-07 10:01:00+00', TRUE, 16),
 ('You have a new message from Pipedrive.', '2024-02-07 10:31:00+00', TRUE, 16),
 ('Your application for Mobile Developer (React Native) has been updated to: Accepted', '2024-02-07 11:01:00+00', TRUE, 12),
