@@ -16,9 +16,9 @@
     <link rel="stylesheet" href="{{ asset(path: 'css/faceted-search.css') }}">
     <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
 
+    @vite(['resources/js/app.js'])
     @stack('styles')
-
-    <script src="{{ asset('js/app.js') }}" defer></script>
+  
     <script>
         function toggleDropdown() {
             const dropdown = document.getElementById('profileDropdown');
@@ -40,7 +40,6 @@
             }
         }
     </script>
-    @stack('scripts')
 </head>
 
 <body>
@@ -134,6 +133,7 @@
             <p> © 2025 JobLens. All rights reserved. </p>
         </footer>
     </main>
+    @stack('scripts')
 </body>
 
 </html>

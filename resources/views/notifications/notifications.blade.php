@@ -14,6 +14,7 @@
         </div>
     </div>
 
+<div class="notifications-list">
 
 @foreach ($notifications as $notification)
     <div class="notifications-content-card" data-id="{{ $notification->idnotification }}">
@@ -22,7 +23,7 @@
             @endphp
             <div class="notifications-title-card-row">
                 <a href="{{ $href }}" style="text-decoration: none; color: inherit; flex: 1;"><h3>{{ $notification->content }}</h3></a>
-                <img src="/images/Eliminate.png" alt="Eliminate" class="eliminate-icon" style="cursor: pointer;" onclick="event.stopPropagation();">
+                <img src="/images/Eliminate.png" alt="Eliminate" class="eliminate-icon" style="cursor: pointer;">
             </div>
             <div class="notifications-content-card-row">
                 <p>{{ $notification->timestamp }}</p>
@@ -36,59 +37,92 @@
     </div>
 
 @endforeach
-
+</div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.notification-icon').forEach(function(icon) {
-        icon.addEventListener('click', function() {
-            if (icon.src.includes('notRead.png')) {
-                const card = this.closest('.notifications-content-card');
-                const notificationId = card.getAttribute('data-id');
+document.addEventListener('DOMContentLoaded', function () {
 
-                fetch(`/notifications/${notificationId}/mark-read`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        icon.src = '/images/read.png';
-                    }
-                })
-                .catch(error => console.error('Error:', error));
-            }
+    const container = document.querySelector('.notifications-list');
+    const userId = {{ auth()->id() }};
+
+    Echo.private(`notifications.${userId}`)
+        .listen('.new-notification', (e) => {
+
+            const n = e.notification;
+
+            const card = document.createElement('div');
+            card.className = 'notifications-content-card';
+            card.dataset.id = n.idnotification;
+
+            card.innerHTML = `
+                <div class="notifications-title-card-row">
+                    <h3>${n.content}</h3>
+                    <img src="/images/Eliminate.png"
+                         class="eliminate-icon"
+                         style="cursor:pointer">
+                </div>
+                <div class="notifications-content-card-row">
+                    <p>${new Date(n.timestamp).toLocaleString()}</p>
+                    <img src="/images/notRead.png"
+                         class="notification-icon"
+                         style="cursor:pointer">
+                </div>
+            `;
+
+            container.prepend(card);
         });
-    });
 
-    document.querySelectorAll('.eliminate-icon').forEach(function(icon) {
-        icon.addEventListener('click', function() {
-            const card = this.closest('.notifications-content-card');
-            const notificationId = card.getAttribute('data-id');
 
-            fetch(`/notifications/${notificationId}`, {
+    container.addEventListener('click', function (e) {
+
+        if (e.target.classList.contains('notification-icon') ||
+            e.target.classList.contains('eliminate-icon')) {
+            e.preventDefault();
+        }
+
+        if (e.target.classList.contains('notification-icon')) {
+
+            if (!e.target.src.includes('notRead.png')) return;
+
+            const card = e.target.closest('.notifications-content-card');
+            const id = card.dataset.id;
+
+            fetch(`/notifications/${id}/mark-read`, {
+                method: 'PATCH',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    e.target.src = '/images/read.png';
+                }
+            });
+
+            return;
+        }
+
+        if (e.target.classList.contains('eliminate-icon')) {
+
+            const card = e.target.closest('.notifications-content-card');
+            const id = card.dataset.id;
+
+            fetch(`/notifications/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 }
             })
-            .then(response => {
-                if (response.ok) {
-                    card.remove();
-                } else {
-                    console.error('Failed to delete notification');
-                }
-            })
-            .catch(error => console.error('Error:', error));
-        });
+            .then(res => {
+                if (res.ok) card.remove();
+            });
+        }
     });
+
 });
 </script>
 @endpush

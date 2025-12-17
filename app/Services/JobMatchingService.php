@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\DB;
+use App\Models\Notifications;
+use App\Events\NewNotification;
 
 use Illuminate\Support\Facades\Log;
 
@@ -103,12 +105,14 @@ class JobMatchingService {
     protected function createNotifications($jobSeekers, JobOffer $job_offer): void {
 
         foreach($jobSeekers as $jobSeeker){
-            DB::table('notification') -> insert([
+             $notification = Notifications::create([
                 'content'   => 'New job for you: ' . $job_offer->title,
                 'id'        => $jobSeeker->idjobseeker,
                 'timestamp' => now(),
                 'isread'    => false,
             ]);
+
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
         }
 
     }
