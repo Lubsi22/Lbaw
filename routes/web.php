@@ -67,14 +67,16 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
-Route::middleware('auth')->controller(FavoriteController::class)->group(function() {
+Route::middleware('auth')->controller(FavoriteController::class)->group(function () {
     Route::post('/job-offers/{id}/favorite', 'toggle')->name('favorites.toggle');
 });
 
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
     Route::get('/applications', 'show')->name('applications.show');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
-    Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
+    Route::delete('/applications/{id}', 'destroy')
+        ->name('applications.destroy')
+        ->whereNumber('id');
     Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
     Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
@@ -100,14 +102,14 @@ Route::controller(LoginController::class)->group(function () {
     Route::post('/login', 'authenticate');
 });
 
-Route::controller(ForgotPasswordController::class)->group(function (){
+Route::controller(ForgotPasswordController::class)->group(function () {
     Route::get('/password/reset', 'showRequestForm')->name('password.request');
-    Route::post('/password/email', 'sendResetLink') -> name('password.email');
+    Route::post('/password/email', 'sendResetLink')->name('password.email');
 });
 
-Route::controller(ResetPasswordController::class)->group(function (){
+Route::controller(ResetPasswordController::class)->group(function () {
     Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
-    Route::post('/password/reset', 'reset') -> name('password.update');
+    Route::post('/password/reset', 'reset')->name('password.update');
 });
 
 Route::controller(LogoutController::class)->group(function () {
@@ -274,7 +276,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         }
     });
 
-    
+
     Route::controller(AdminJobOfferController::class)->group(function () {
         Route::get('/jobs', 'index')->name('admin.jobs.index');
         Route::get('/jobs/{id}', 'show')->name('admin.jobs.show');
@@ -288,7 +290,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
 });
 
-Route::controller(NotificationsController::class)->group(function(){
+Route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications', 'show')->name('notifications.show');
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');

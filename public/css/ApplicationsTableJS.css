@@ -1,12 +1,11 @@
 :root {
-    --js-app-primary-color: #6E8498;
+    --js-app-primary-color: #6e8498;
     --js-app-text-dark: #222;
     --js-app-text-muted: #606c76;
     --js-app-bg-white: #ffffff;
     --js-app-border-light: #e6e9ee;
     --js-app-shadow-card: 0 4px 15px rgba(0, 0, 0, 0.08);
-    --js-app-page-title:#255D8E;
-    
+    --js-app-page-title: #255d8e;
 }
 
 .js-app-container {
@@ -24,7 +23,7 @@
     text-align: left;
     padding-left: 10px;
 }
-.js-app-row a{
+.js-app-row a {
     text-decoration: none;
     color: var(--js-app-text-dark);
 }
@@ -66,7 +65,6 @@
 .js-app-nav-item:not(:last-child) .js-app-nav-link::after {
     display: none;
 }
-
 
 .js-app-table-wrapper {
     background-color: var(--js-app-bg-white);
@@ -120,7 +118,7 @@
 
 .js-app-badge {
     padding: 8px 14px;
-    font-size: .8em;
+    font-size: 0.8em;
     font-weight: 600;
     border-radius: 20px;
     text-transform: capitalize;
@@ -153,7 +151,7 @@
 }
 
 .js-app-table td form {
-    display: block; 
+    display: block;
     margin: 5px 0;
 }
 
@@ -189,21 +187,6 @@
     background-color: #c82333;
 }
 
-@media (max-width: 768px) {
-    .js-app-container {
-        padding: 16px 0;
-    }
-
-    .js-app-table-wrapper {
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    .js-app-table td {
-        padding: 12px 20px;
-    }
-}
-
 /* Empty State */
 .js-app-empty-state {
     text-align: center;
@@ -225,4 +208,219 @@
 .js-app-empty-state .js-app-btn {
     margin-top: 10px;
     min-width: 200px;
+}
+
+/* Css for modal */
+
+.js-modal {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    padding: 0;
+    background: #fff;
+    max-width: 500px;
+    width: 90%;
+    margin: auto;
+}
+
+/* Larger modal for the CV Viewer */
+.js-modal.js-modal-lg {
+    max-width: 900px;
+    width: 95%;
+}
+
+.js-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.js-modal-content {
+    padding: 25px 30px;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+}
+
+.js-modal-title {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    color: var(--js-app-text-dark);
+    font-weight: 700;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+.js-modal-body {
+    margin-bottom: 25px;
+    text-align: left;
+    overflow-y: auto;
+}
+
+.js-modal-text {
+    font-size: 1.1em;
+    color: #555;
+    line-height: 1.5;
+}
+
+.js-modal-label {
+    display: block;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.js-modal-description-text {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border: 1px solid #eee;
+    color: #333;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.js-cv-image-container {
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+.js-modal-cv-img {
+    max-width: 100%;
+    height: auto;
+    max-height: 500px;
+    display: block;
+    margin: 0 auto;
+}
+
+.js-modal-cv-iframe {
+    width: 100%;
+    height: 500px;
+    border: none;
+    border-radius: 4px;
+}
+
+.js-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.js-hidden {
+    display: none !important;
+}
+
+.js-app-btn {
+    width: 100%;
+    margin-bottom: 8px;
+    text-decoration: none;
+}
+
+@media screen and (max-width: 768px) {
+    .js-modal {
+        width: 95%;
+        margin: 10px auto;
+    }
+
+    .js-modal-cv-iframe,
+    .js-modal-cv-img {
+        max-height: 300px; /* Smaller CV view on mobile */
+        height: 300px;
+    }
+
+    .js-app-heading {
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    .js-app-nav-tabs {
+        justify-content: center;
+    }
+
+    /* Force Table to act like Cards */
+    .js-app-table,
+    .js-app-table thead,
+    .js-app-table tbody,
+    .js-app-table th,
+    .js-app-table td,
+    .js-app-table tr {
+        display: block;
+    }
+
+    /* Hide Headers */
+    .js-app-table thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+
+    .js-app-table tr {
+        margin-bottom: 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        background: #fff;
+        padding: 10px;
+    }
+
+    .js-app-table td {
+        /* Behave like a "row" */
+        border: none;
+        position: relative;
+        padding-left: 40%;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        text-align: right;
+        border-bottom: 1px solid #f4f4f4;
+    }
+
+    .js-app-table td:last-child {
+        border-bottom: none;
+        padding-left: 0;
+        text-align: center; /* Center buttons on mobile */
+        padding-top: 20px;
+    }
+
+    /* Add labels via CSS */
+    .js-app-table td:before {
+        position: absolute;
+        top: 12px;
+        left: 15px;
+        width: 35%;
+        padding-right: 10px;
+        white-space: nowrap;
+        content: attr(data-label);
+        text-align: left;
+        font-weight: 700;
+        color: var(--js-app-text-muted);
+        text-transform: uppercase;
+        font-size: 0.85em;
+    }
+
+    /* Buttons full width on mobile cards */
+    .js-app-btn {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    /* Modal Tweaks for Mobile */
+    .js-modal {
+        width: 95%;
+        margin: 10px auto;
+    }
+
+    .js-modal-cv-iframe {
+        height: 350px; /* Smaller height for mobile */
+    }
 }
