@@ -10,6 +10,7 @@ DROP TYPE IF EXISTS schedule_types CASCADE;
 DROP TYPE IF EXISTS status_types CASCADE;
 DROP TYPE IF EXISTS user_types CASCADE;
 DROP TYPE IF EXISTS user_status CASCADE;
+DROP TYPE IF EXISTS job_offer_status CASCADE;
 
 DROP TABLE IF EXISTS notification CASCADE;
 DROP TABLE IF EXISTS report CASCADE;
@@ -50,6 +51,7 @@ CREATE TYPE schedule_types AS ENUM ('Full-Time', 'Part-Time', 'Remote', 'Hybrid'
 CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
 CREATE TYPE user_types AS ENUM ('Job Seeker', 'Employer');
 CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
+CREATE TYPE job_offer_status AS ENUM ('Approved', 'Rejected', 'Pending', 'Closed');
 
 ---------- Tables ----------
 
@@ -116,8 +118,10 @@ CREATE TABLE job_offer (
     schedule schedule_types NOT NULL,
     startDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (startDate >= CURRENT_DATE),
     endDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (endDate > startDate),
-    isActive BOOLEAN NOT NULL DEFAULT TRUE,
-    idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE 
+    jobOfferStatus job_offer_status NOT NULL DEFAULT 'Pending',
+    isActive BOOLEAN NOT NULL DEFAULT FALSE,
+    idEmployer INTEGER REFERENCES employer(idEmployer) ON UPDATE CASCADE,  
+    CONSTRAINT check_active_implies_approved CHECK (isActive = FALSE OR jobOfferStatus = 'Approved')
 );
 
 --* Messages
@@ -200,7 +204,7 @@ BEGIN
         setweight(to_tsvector('english', coalesce(description, '')), 'C') ||
         setweight(to_tsvector('english', coalesce(details, '')), 'D') ||
         setweight(to_tsvector('english', coalesce(companyContext, '')), 'D') ||
-        setweight(to_tsvector('english', array_to_string(listOfContacts, ' ', '')), 'D') -- Corrigido: Agora inclui os contactos
+        setweight(to_tsvector('english', array_to_string(listOfContacts, ' ', '')), 'D')
     );
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
@@ -274,6 +278,7 @@ FROM
     job_offer
 WHERE
     endDate > NOW()
+    AND jobOfferStatus = 'Approved'
     AND isActive = TRUE;
 
 
@@ -828,38 +833,38 @@ VALUES
 
 
 -- 5. JOB OFFERS 
-INSERT INTO job_offer (tag, title, details, companyContext, "description", listOfRequirements, listOfContacts, salary, schedule, startDate, endDate, idEmployer) 
+INSERT INTO job_offer (tag, title, details, companyContext, "description", listOfRequirements, listOfContacts, salary, schedule, startDate, endDate, jobOfferStatus, isActive, idEmployer) 
 VALUES
-('Technology', 'Full-Stack Developer', 'Position for web application development', 'SONAE Technology Department', 'We are looking for a full-stack developer to join our digital innovation team', ARRAY['Experience with React and Node.js', 'SQL database knowledge', 'Fluent English'], ARRAY['hr@sonae.pt', '+351 221234567'], 35000.00, 'Full-Time', '2026-02-01 09:00:00+00', '2026-03-15 18:00:00+00', 36),
-('Data Science', 'Data Scientist', 'Data analysis and modeling for business optimization', 'Altice Analytics Team', 'Work with large data volumes to improve telecommunications services', ARRAY['Python and R', 'Machine Learning', 'Advanced SQL', '3+ years experience'], ARRAY['careers@altice.pt', '+351 219876543'], 45000.00, 'Full-Time', '2026-01-20 09:00:00+00', '2026-02-28 18:00:00+00', 37),
-('Fashion Tech', 'React Frontend Developer', 'Interface development for luxury platform', 'Farfetch Engineering Department', 'Create exceptional experiences for our global customers', ARRAY['Advanced React.js', 'TypeScript', 'Unit testing', 'Fluent English'], ARRAY['recruitment@farfetch.pt', '+351 225558888'], 40000.00, 'Hybrid', '2026-02-10 09:00:00+00', '2026-04-10 18:00:00+00', 38),
-('Energy', 'Systems Engineer', 'Technology infrastructure management', 'EDP IT Department', 'Ensure stability and security of critical systems', ARRAY['Linux/Windows Server', 'Networks and security', 'VMware/AWS', '5+ years experience'], ARRAY['jobs@edp.pt', '+351 213334444'], 42000.00, 'Full-Time', '2026-01-25 09:00:00+00', '2026-03-20 18:00:00+00', 39),
-('Retail', 'Junior Data Analyst', 'Sales and operations data analysis', 'Continente Business Intelligence Team', 'Support decision making through data analysis', ARRAY['SQL', 'Advanced Excel', 'Power BI/Tableau', 'Completed professional internship'], ARRAY['hr@continente.pt', '+351 227779999'], 25000.00, 'Full-Time', '2026-02-05 09:00:00+00', '2026-03-30 18:00:00+00', 40),
-('Technology', 'DevOps Engineer', 'CI/CD pipeline automation and management', 'Farfetch Cloud Team', 'Implement and maintain scalable cloud infrastructures', ARRAY['Docker/Kubernetes', 'AWS/Azure', 'Terraform', 'GitLab CI/Jenkins'], ARRAY['tech.recruitment@farfetch.pt', '+351 226667777'], 50000.00, 'Remote', '2026-02-15 09:00:00+00', '2026-04-30 18:00:00+00', 38),
-('Technology', 'Senior Backend Engineer (Go)', 'Develop high-performance microservices', 'Critical TechWorks', 'Join the BMW automotive projects', ARRAY['Golang (5+ years)', 'Microservices', 'PostgreSQL', 'English'], ARRAY['hr@critical.pt'], 60000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 41),
-('Design', 'Lead UX/UI Designer', 'Lead a team of designers for our mobile app', 'Blip', 'Sports betting platform design', ARRAY['UX/UI (7+ years)', 'Team Leadership', 'Figma', 'Mobile First'], ARRAY['careers@blip.pt'], 48000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-15 18:00:00+00', 42),
-('Marketing', 'Digital Marketing Manager', 'Manage SEO/SEM campaigns', 'WebSummit', 'Promote the worlds largest tech events', ARRAY['SEO/SEM (5+ years)', 'Google Ads', 'Google Analytics'], ARRAY['recruitment@websummit.pt'], 40000.00, 'Remote', '2026-02-20 09:00:00+00', '2026-03-20 18:00:00+00', 43),
-('Cloud', 'Senior DevOps Engineer', 'Manage cloud infrastructure (AWS/GCP)', 'Talkdesk', 'SaaS platform reliability', ARRAY['AWS/GCP (5+ years)', 'Kubernetes', 'Terraform', 'CI/CD'], ARRAY['jobs@talkdesk.pt'], 65000.00, 'Remote', '2026-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 44),
-('Technology', 'Low-Code Developer', 'Build enterprise apps with Outsystems', 'Outsystems', 'Platform development team', ARRAY['Outsystems Certified', 'SQL', 'Web Development'], ARRAY['hr@outsystems.pt'], 38000.00, 'Full-Time', '2026-02-25 09:00:00+00', '2026-03-31 18:00:00+00', 45),
-('QA', 'QA Automation Engineer', 'Automate testing for web platforms', 'SONAE', 'E-commerce platform testing', ARRAY['Selenium', 'Cypress', 'Java/JS', 'ISTQB'], ARRAY['hr@sonae.pt'], 32000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-05 18:00:00+00', 36),
-('Data Science', 'BI Developer', 'Develop dashboards in PowerBI', 'EDP Portugal', 'Energy consumption analysis', ARRAY['PowerBI', 'SQL Server', 'ETL'], ARRAY['jobs@edp.pt'], 34000.00, 'Full-Time', '2026-03-12 09:00:00+00', '2026-04-20 18:00:00+00', 39),
-('Technology', 'Junior Frontend Developer', 'Entry-level position for React', 'Farfetch', 'Internal tools team', ARRAY['React', 'HTML', 'CSS', 'Git'], ARRAY['recruitment@farfetch.pt'], 24000.00, 'Hybrid', '2026-03-15 09:00:00+00', '2026-04-30 18:00:00+00', 38),
-('Telecom', 'Network Engineer', 'Manage internal network infrastructure', 'Altice Portugal', 'Core network team', ARRAY['CCNA/CCNP', 'BGP', 'OSPF', '5+ years experience'], ARRAY['careers@altice.pt'], 43000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-10 18:00:00+00', 37),
-('Retail', 'Logistics Manager', 'Manage supply chain operations', 'Continente', 'National distribution center', ARRAY['Logistics Degree', '5+ years experience', 'SAP'], ARRAY['hr@continente.pt'], 37000.00, 'Full-Time', '2026-02-28 09:00:00+00', '2026-03-28 18:00:00+00', 40),
-('Technology', 'Senior Java Developer', 'Backend development for CRM', 'Pipedrive', 'Core services team', ARRAY['Java 11+', 'Spring Boot', 'Microservices', 'PostgreSQL'], ARRAY['hr@pipedrive.pt'], 58000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-15 18:00:00+00', 46),
-('Technology', 'Mobile Developer (React Native)', 'Cross-platform mobile app development', 'Mindera', 'Mobile craft', ARRAY['React Native', 'TypeScript', 'Redux/MobX', 'CI/CD'], ARRAY['careers@mindera.pt'], 42000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 47),
-('AI', 'Machine Learning Engineer', 'Develop fraud detection models', 'Feedzai', 'AI Core Team', ARRAY['Python', 'TensorFlow/PyTorch', 'Spark', 'MSc/PhD required'], ARRAY['recruitment@feedzai.pt'], 62000.00, 'Hybrid', '2026-03-20 09:00:00+00', '2026-04-30 18:00:00+00', 48),
-('Cloud', 'Site Reliability Engineer (SRE)', 'Ensure reliability of monitoring services', 'DataDog', 'SRE Team', ARRAY['Go/Python', 'Kubernetes', 'AWS/GCP/Azure', 'Terraform'], ARRAY['jobs@datadog.pt'], 70000.00, 'Remote', '2026-03-15 09:00:00+00', '2026-04-20 18:00:00+00', 49),
-('Security', 'Network Security Engineer', 'Protect global network infrastructure', 'Cloudflare', 'Security Team', ARRAY['BGP', 'DNS', 'DDoS Mitigation', 'Firewalls'], ARRAY['hr@cloudflare.pt'], 68000.00, 'Remote', '2026-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 50),
-('Product', 'Product Manager', 'Manage roadmap for SaaS product', 'Pipedrive', 'Product Team', ARRAY['5+ years PM', 'Agile/Scrum', 'SaaS B2B', 'User Research'], ARRAY['hr@pipedrive.pt'], 65000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-10 18:00:00+00', 46),
-('Technology', 'Senior QA Automation (Cypress)', 'Build test automation frameworks', 'Mindera', 'QA Craft', ARRAY['Cypress.io', 'JavaScript/TypeScript', 'CI/CD', 'API Testing'], ARRAY['careers@mindera.pt'], 45000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 47),
-('Data Science', 'Senior Data Scientist', 'Lead data science projects for anti-fraud', 'Feedzai', 'Data Science Team', ARRAY['Python', 'Machine Learning', 'NLP', 'PhD preferred'], ARRAY['recruitment@feedzai.pt'], 70000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-15 18:00:00+00', 48),
-('Design', 'Product Designer', 'Design for cloud monitoring products', 'DataDog', 'Design Team', ARRAY['Figma', 'UX/UI', 'SaaS', 'Data Visualization'], ARRAY['jobs@datadog.pt'], 55000.00, 'Remote', '2026-03-12 09:00:00+00', '2026-04-20 18:00:00+00', 49),
-('Technology', 'Full-stack Engineer (Rust)', 'Develop core proxy services', 'Cloudflare', 'Engineering', ARRAY['Rust', 'Go', 'C++', 'Systems Design'], ARRAY['hr@cloudflare.pt'], 80000.00, 'Remote', '2026-03-18 09:00:00+00', '2026-04-30 18:00:00+00', 50),
-('Technology', 'Elixir Developer', 'Backend development for betting platform', 'Blip', 'Backend Team', ARRAY['Elixir', 'Phoenix', 'RabbitMQ', 'PostgreSQL'], ARRAY['careers@blip.pt'], 52000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-10 18:00:00+00', 42),
-('HR', 'Tech Recruiter', 'Find the best talent for our teams', 'Talkdesk', 'People Team', ARRAY['3+ years Tech Recruiting', 'SaaS', 'Boolean Search', 'English'], ARRAY['jobs@talkdesk.pt'], 38000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 44),
-('Marketing', 'Events Coordinator', 'Organize international tech events', 'WebSummit', 'Events Team', ARRAY['2+ years Event Planning', 'Logistics', 'English C2', 'Excel'], ARRAY['recruitment@websummit.pt'], 30000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 43),
-('Technology', 'Solution Architect', 'Design solutions with Low-Code platform', 'Outsystems', 'Solutions Team', ARRAY['Outsystems Architect', 'Enterprise Architecture', 'Pre-Sales', 'English'], ARRAY['hr@outsystems.pt'], 75000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-20 18:00:00+00', 45);
+('Technology', 'Full-Stack Developer', 'Position for web application development', 'SONAE Technology Department', 'We are looking for a full-stack developer to join our digital innovation team', ARRAY['Experience with React and Node.js', 'SQL database knowledge', 'Fluent English'], ARRAY['hr@sonae.pt', '+351 221234567'], 35000.00, 'Full-Time', '2026-02-01 09:00:00+00', '2026-03-15 18:00:00+00', 'Approved', TRUE, 36),
+('Data Science', 'Data Scientist', 'Data analysis and modeling for business optimization', 'Altice Analytics Team', 'Work with large data volumes to improve telecommunications services', ARRAY['Python and R', 'Machine Learning', 'Advanced SQL', '3+ years experience'], ARRAY['careers@altice.pt', '+351 219876543'], 45000.00, 'Full-Time', '2026-01-20 09:00:00+00', '2026-02-28 18:00:00+00', 'Approved', TRUE, 37),
+('Fashion Tech', 'React Frontend Developer', 'Interface development for luxury platform', 'Farfetch Engineering Department', 'Create exceptional experiences for our global customers', ARRAY['Advanced React.js', 'TypeScript', 'Unit testing', 'Fluent English'], ARRAY['recruitment@farfetch.pt', '+351 225558888'], 40000.00, 'Hybrid', '2026-02-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 38),
+('Energy', 'Systems Engineer', 'Technology infrastructure management', 'EDP IT Department', 'Ensure stability and security of critical systems', ARRAY['Linux/Windows Server', 'Networks and security', 'VMware/AWS', '5+ years experience'], ARRAY['jobs@edp.pt', '+351 213334444'], 42000.00, 'Full-Time', '2026-01-25 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 39),
+('Retail', 'Junior Data Analyst', 'Sales and operations data analysis', 'Continente Business Intelligence Team', 'Support decision making through data analysis', ARRAY['SQL', 'Advanced Excel', 'Power BI/Tableau', 'Completed professional internship'], ARRAY['hr@continente.pt', '+351 227779999'], 25000.00, 'Full-Time', '2026-02-05 09:00:00+00', '2026-03-30 18:00:00+00', 'Approved', TRUE, 40),
+('Technology', 'DevOps Engineer', 'CI/CD pipeline automation and management', 'Farfetch Cloud Team', 'Implement and maintain scalable cloud infrastructures', ARRAY['Docker/Kubernetes', 'AWS/Azure', 'Terraform', 'GitLab CI/Jenkins'], ARRAY['tech.recruitment@farfetch.pt', '+351 226667777'], 50000.00, 'Remote', '2026-02-15 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 38),
+('Technology', 'Senior Backend Engineer (Go)', 'Develop high-performance microservices', 'Critical TechWorks', 'Join the BMW automotive projects', ARRAY['Golang (5+ years)', 'Microservices', 'PostgreSQL', 'English'], ARRAY['hr@critical.pt'], 60000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Approved', TRUE, 41),
+('Design', 'Lead UX/UI Designer', 'Lead a team of designers for our mobile app', 'Blip', 'Sports betting platform design', ARRAY['UX/UI (7+ years)', 'Team Leadership', 'Figma', 'Mobile First'], ARRAY['careers@blip.pt'], 48000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-15 18:00:00+00', 'Approved', TRUE, 42),
+('Marketing', 'Digital Marketing Manager', 'Manage SEO/SEM campaigns', 'WebSummit', 'Promote the worlds largest tech events', ARRAY['SEO/SEM (5+ years)', 'Google Ads', 'Google Analytics'], ARRAY['recruitment@websummit.pt'], 40000.00, 'Remote', '2026-02-20 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 43),
+('Cloud', 'Senior DevOps Engineer', 'Manage cloud infrastructure (AWS/GCP)', 'Talkdesk', 'SaaS platform reliability', ARRAY['AWS/GCP (5+ years)', 'Kubernetes', 'Terraform', 'CI/CD'], ARRAY['jobs@talkdesk.pt'], 65000.00, 'Remote', '2026-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 44),
+('Technology', 'Low-Code Developer', 'Build enterprise apps with Outsystems', 'Outsystems', 'Platform development team', ARRAY['Outsystems Certified', 'SQL', 'Web Development'], ARRAY['hr@outsystems.pt'], 38000.00, 'Full-Time', '2026-02-25 09:00:00+00', '2026-03-31 18:00:00+00', 'Approved', TRUE, 45),
+('QA', 'QA Automation Engineer', 'Automate testing for web platforms', 'SONAE', 'E-commerce platform testing', ARRAY['Selenium', 'Cypress', 'Java/JS', 'ISTQB'], ARRAY['hr@sonae.pt'], 32000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-05 18:00:00+00', 'Approved', TRUE, 36),
+('Data Science', 'BI Developer', 'Develop dashboards in PowerBI', 'EDP Portugal', 'Energy consumption analysis', ARRAY['PowerBI', 'SQL Server', 'ETL'], ARRAY['jobs@edp.pt'], 34000.00, 'Full-Time', '2026-03-12 09:00:00+00', '2026-04-20 18:00:00+00', 'Approved', TRUE, 39),
+('Technology', 'Junior Frontend Developer', 'Entry-level position for React', 'Farfetch', 'Internal tools team', ARRAY['React', 'HTML', 'CSS', 'Git'], ARRAY['recruitment@farfetch.pt'], 24000.00, 'Hybrid', '2026-03-15 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 38),
+('Telecom', 'Network Engineer', 'Manage internal network infrastructure', 'Altice Portugal', 'Core network team', ARRAY['CCNA/CCNP', 'BGP', 'OSPF', '5+ years experience'], ARRAY['careers@altice.pt'], 43000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 37),
+('Retail', 'Logistics Manager', 'Manage supply chain operations', 'Continente', 'National distribution center', ARRAY['Logistics Degree', '5+ years experience', 'SAP'], ARRAY['hr@continente.pt'], 37000.00, 'Full-Time', '2026-02-28 09:00:00+00', '2026-03-28 18:00:00+00', 'Approved', TRUE, 40),
+('Technology', 'Senior Java Developer', 'Backend development for CRM', 'Pipedrive', 'Core services team', ARRAY['Java 11+', 'Spring Boot', 'Microservices', 'PostgreSQL'], ARRAY['hr@pipedrive.pt'], 58000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-15 18:00:00+00', 'Approved', TRUE, 46),
+('Technology', 'Mobile Developer (React Native)', 'Cross-platform mobile app development', 'Mindera', 'Mobile craft', ARRAY['React Native', 'TypeScript', 'Redux/MobX', 'CI/CD'], ARRAY['careers@mindera.pt'], 42000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Approved', TRUE, 47),
+('AI', 'Machine Learning Engineer', 'Develop fraud detection models', 'Feedzai', 'AI Core Team', ARRAY['Python', 'TensorFlow/PyTorch', 'Spark', 'MSc/PhD required'], ARRAY['recruitment@feedzai.pt'], 62000.00, 'Hybrid', '2026-03-20 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 48),
+('Cloud', 'Site Reliability Engineer (SRE)', 'Ensure reliability of monitoring services', 'DataDog', 'SRE Team', ARRAY['Go/Python', 'Kubernetes', 'AWS/GCP/Azure', 'Terraform'], ARRAY['jobs@datadog.pt'], 70000.00, 'Remote', '2026-03-15 09:00:00+00', '2026-04-20 18:00:00+00', 'Approved', TRUE, 49),
+('Security', 'Network Security Engineer', 'Protect global network infrastructure', 'Cloudflare', 'Security Team', ARRAY['BGP', 'DNS', 'DDoS Mitigation', 'Firewalls'], ARRAY['hr@cloudflare.pt'], 68000.00, 'Remote', '2026-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 50),
+('Product', 'Product Manager', 'Manage roadmap for SaaS product', 'Pipedrive', 'Product Team', ARRAY['5+ years PM', 'Agile/Scrum', 'SaaS B2B', 'User Research'], ARRAY['hr@pipedrive.pt'], 65000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 46),
+('Technology', 'Senior QA Automation (Cypress)', 'Build test automation frameworks', 'Mindera', 'QA Craft', ARRAY['Cypress.io', 'JavaScript/TypeScript', 'CI/CD', 'API Testing'], ARRAY['careers@mindera.pt'], 45000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Approved', TRUE, 47),
+('Data Science', 'Senior Data Scientist', 'Lead data science projects for anti-fraud', 'Feedzai', 'Data Science Team', ARRAY['Python', 'Machine Learning', 'NLP', 'PhD preferred'], ARRAY['recruitment@feedzai.pt'], 70000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-15 18:00:00+00', 'Approved', TRUE, 48),
+('Design', 'Product Designer', 'Design for cloud monitoring products', 'DataDog', 'Design Team', ARRAY['Figma', 'UX/UI', 'SaaS', 'Data Visualization'], ARRAY['jobs@datadog.pt'], 55000.00, 'Remote', '2026-03-12 09:00:00+00', '2026-04-20 18:00:00+00', 'Approved', TRUE, 49),
+('Technology', 'Full-stack Engineer (Rust)', 'Develop core proxy services', 'Cloudflare', 'Engineering', ARRAY['Rust', 'Go', 'C++', 'Systems Design'], ARRAY['hr@cloudflare.pt'], 80000.00, 'Remote', '2026-03-18 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', FALSE, 50),
+('Technology', 'Elixir Developer', 'Backend development for betting platform', 'Blip', 'Backend Team', ARRAY['Elixir', 'Phoenix', 'RabbitMQ', 'PostgreSQL'], ARRAY['careers@blip.pt'], 52000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-10 18:00:00+00', 'Pending', FALSE, 42),
+('HR', 'Tech Recruiter', 'Find the best talent for our teams', 'Talkdesk', 'People Team', ARRAY['3+ years Tech Recruiting', 'SaaS', 'Boolean Search', 'English'], ARRAY['jobs@talkdesk.pt'], 38000.00, 'Remote', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Pending', FALSE, 44),
+('Marketing', 'Events Coordinator', 'Organize international tech events', 'WebSummit', 'Events Team', ARRAY['2+ years Event Planning', 'Logistics', 'English C2', 'Excel'], ARRAY['recruitment@websummit.pt'], 30000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Rejected', FALSE, 43),
+('Technology', 'Solution Architect', 'Design solutions with Low-Code platform', 'Outsystems', 'Solutions Team', ARRAY['Outsystems Architect', 'Enterprise Architecture', 'Pre-Sales', 'English'], ARRAY['hr@outsystems.pt'], 75000.00, 'Hybrid', '2026-03-10 09:00:00+00', '2026-04-20 18:00:00+00', 'Rejected', FALSE, 45);
 
 -- Reset the job_offer ID sequence to the max ID + 1
 SELECT setval(pg_get_serial_sequence('job_offer', 'idoffer'), (SELECT MAX(idoffer) FROM job_offer));

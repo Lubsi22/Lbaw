@@ -3,8 +3,9 @@
 @section('title', 'Job Postings')
 
 @section('content')
+
 <header>
-    <h1>Active Job Postings</h1>
+    <h1>Job Postings</h1>
 </header>
 
 <div class="table-container">
@@ -15,15 +16,16 @@
                 <th>Title</th>
                 <th>Posted By</th>
                 <th>Expiration Date</th>
+                <th>Status</th>
                 <th>Action</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($jobs as $job)
+            @forelse($jobs as $job)
             <tr>
                 <td>#{{ $job->idoffer ?? $job->idOffer ?? $job->idOffer ?? '' }}</td>
                 <td>{{ $job->title }}</td>
-                <td>{{ $job->company_name ?? $job->name ?? $job->poster_name ?? '' }}</td>
+                <td>{{ $job->employer->user->name ?? $job->company_name ?? $job->name ?? $job->poster_name ?? '' }}</td>
                 <td>
                     @php
                     $end = $job->endDate ?? $job->enddate ?? null;
@@ -31,10 +33,35 @@
                     {{ $end ? \Carbon\Carbon::parse($end)->toDateString() : '' }}
                 </td>
                 <td>
+                    @php
+                        $statusLabel = $job->jobofferstatus;
+
+                        if ($job->jobofferstatus === 'Approved') {
+                            $statusLabel = 'Active';
+                            $badgeClass = 'active'; 
+                        } elseif ($job->jobofferstatus === 'Pending') {
+                            $badgeClass = 'pending'; 
+                        } elseif ($job->jobofferstatus === 'Rejected') {
+                            $badgeClass = 'rejected';
+                        } elseif ($job->jobofferstatus === 'Closed') {
+                            $badgeClass = 'closed';
+                        }
+                    @endphp
+                    <span class="badge {{ $badgeClass }}">
+                        {{ $statusLabel }}
+                    </span>
+                </td>
+                <td>
                     <a href="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" class="btn btn-outline">View</a>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+                    No job postings found in this category.
+                </td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>

@@ -18,16 +18,46 @@
         </div>
     </div>
     <div class="action-buttons">
-        <form action="{{ url('/admin/jobs/' . ($job->idoffer ?? $job->idOffer ?? '')) }}" method="POST" onsubmit="return confirm('Delete this job offer?');" style="display:inline-block;">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-delete">
-                <i class="fas fa-trash"></i> Delete Job Offer
-            </button>
-        </form>
-        <a class="btn open-report-modal" style="margin-left:.5rem; background:#b45309; color:white;" href="#" data-idoffer="{{ $job->idoffer ?? $job->idOffer ?? '' }}">
-            <i class="fas fa-flag"></i> Report
-        </a>
+        @if($job->jobofferstatus == 'Approved')
+            <form action="{{ url('/admin/jobs/' . $job->idoffer) }}" method="POST" onsubmit="return confirm('Delete this job offer?');" style="display:inline-block;">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-delete">
+                    <i class="fas fa-trash"></i> Delete Job Posting
+                </button>
+            </form>
+            <a class="btn open-report-modal" style="margin-left:.5rem; background:#b45309; color:white;" href="#" data-idoffer="{{ $job->idoffer ?? $job->idOffer ?? '' }}">
+                <i class="fas fa-flag"></i> Report
+            </a>
+
+        @elseif($job->jobofferstatus == 'Pending')
+            <form action="{{ url('/admin/jobs/' . $job->idoffer . '/status') }}" method="POST" style="display:inline-block;">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="Approved">
+                <button type="submit" class="btn btn-approve">
+                    <i class="fas fa-check"></i> Approve Job Posting
+                </button>
+            </form>
+
+            <form action="{{ url('/admin/jobs/' . $job->idoffer . '/status') }}" method="POST" style="display:inline-block; margin-left:.5rem;">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="Rejected">
+                <button type="submit" class="btn btn-reject">
+                    <i class="fas fa-times"></i> Reject Job Posting
+                </button>
+            </form>
+
+        @else
+            <form action="{{ url('/admin/jobs/' . $job->idoffer) }}" method="POST" onsubmit="return confirm('Delete this job offer?');" style="display:inline-block;">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-delete">
+                    <i class="fas fa-trash"></i> Delete Job Posting
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
