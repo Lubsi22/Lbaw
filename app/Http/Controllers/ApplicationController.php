@@ -73,6 +73,12 @@ class ApplicationController extends Controller
                 'timestamp' => now()
             ]);
 
+            // Create notification for employer
+            Notifications::create([
+                'content' => "You have received a new application for '{$jobOffer->title}'",
+                'id' => $jobOffer->idemployer,
+            ]);
+
         } catch (\Exception $e) {
             if (Storage::disk('public')->exists($cvPath)) {
                 Storage::disk('public')->delete($cvPath);
@@ -143,7 +149,12 @@ class ApplicationController extends Controller
         $application = Application::with('jobOffer')->findOrFail($id);
 
         $request->validate([
-            'date' => 'required|date',
+            'date' => ['required', 'date', function ($attribute, $value, $fail) use ($request) {
+                $datetime = $value . ' ' . $request->time;
+                if (\Carbon\Carbon::parse($datetime)->isPast()) {
+                    $fail('The interview date and time must be in the future.');
+                }
+            }],
             'time' => 'required',
             'locationurl' => 'required|string|max:255'
         ]);
