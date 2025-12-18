@@ -30,8 +30,23 @@ class ApplicationController extends Controller {
             'applications' => $applications
         ]);
     }
+    public function interview($id){
+        $application = Application::with([
+            'jobOffer.employer.user',
+            'scheduledInterview'
+        ])->findOrFail($id);
 
-    public function apply(Request $request, $id) {
+        return view('applications.interview-details',[
+            'application' => $application,
+        ]);
+    }
+    public function apply(Request $request, $id)
+    {
+        $user = Auth::user();
+
+        if (! $user || ! $user->jobSeeker) {
+            return redirect()->back()->with('error', 'Only job seekers may apply to job offers.');
+        }
 
         $jobOffer = JobOffer::findOrFail($id);
 
