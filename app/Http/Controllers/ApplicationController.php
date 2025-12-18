@@ -16,15 +16,28 @@ use Illuminate\Support\Facades\Storage;
 class ApplicationController extends Controller
 {   
 
-    public function show(){
+    public function show(Request $request){
         $employer = Auth()->user()->id;
-        $applications = Application::where('idemployer', $employer)
-            ->  with('jobseeker', 'joboffer') 
-            ->  orderBy('timestamp', 'desc')
-            ->  get();
-            
+
+        $view = $request->get('view', 'pending');
+
+        $applications = Application::with(['jobseeker.user', 'jobOffer'])
+            ->where('idemployer', $employer)
+            ->when($view === 'pending', function ($q) {
+                $q->whereNotIn('status', ['Accepted', 'Rejected']);
+            })
+            ->when($view === 'accepted', function ($q) {
+                $q->where('status', 'Accepted');
+            })
+            ->when($view === 'rejected', function ($q) {
+                $q->where('status', 'Rejected');
+            })
+            ->orderByDesc('timestamp')
+            ->get();
+
         return view('applications.applications',[
-            'applications' => $applications
+            'applications' => $applications,
+            'view' => $view 
         ]);
     }
 
