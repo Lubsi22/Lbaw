@@ -84,6 +84,7 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
     Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
+    Route::get('applications/{id}/interview', 'interview')->name('applications.interview');
 });
 
 // Job Seeker Applications
