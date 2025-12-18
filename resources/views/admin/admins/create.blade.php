@@ -2,14 +2,11 @@
 
 <div id="admin-modal" class="edit-modal" style="display:none;">
     <div class="admin-modal-content">
-        <h3>Edit User Information</h3>
+        <h3>Create New Admin</h3>
 
         <form id="admin-model-form" method="POST">
             @csrf
-            @method('POST') <div style="margin: .5rem 0;">
-                <label for="name">Full Name</label>
-                <input id="name" name="name" type="text" required style="width:100%; padding:.5rem;">
-            </div>
+            @method('POST')
 
             <div style="margin: .5rem 0;">
                 <label for="username">Username</label>
@@ -17,18 +14,23 @@
             </div>
 
             <div style="margin: .5rem 0;">
-                <label for="edit-password">New Password (leave blank to keep current)</label>
-                <input id="edit-password" name="password" type="password" style="width:100%; padding:.5rem;">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="text" required style="width:100%; padding:.5rem;">
             </div>
 
             <div style="margin: .5rem 0;">
-                <label for="edit-password-confirmation">Confirm New Password</label>
-                <input id="edit-password-confirmation" name="password_confirmation" type="password" style="width:100%; padding:.5rem;">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" style="width:100%; padding:.5rem;">
+            </div>
+
+            <div style="margin: .5rem 0;">
+                <label for="password-confirmation">Confirm Password</label>
+                <input id="password-confirmation" name="password_confirmation" type="password" style="width:100%; padding:.5rem;">
             </div>
 
             <div style="text-align:right; margin-top: 1rem;">
                 <button type="button" class="btn btn-cancel" id="edit-cancel">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="edit-submit">Update User</button>
+                <button type="submit" class="btn btn-primary" id="edit-submit">Create Admin</button>
             </div>
         </form>
     </div>
