@@ -40,7 +40,16 @@ class ApplicationController extends Controller
             'view' => $view 
         ]);
     }
+    public function interview($id){
+        $application = Application::with([
+            'jobOffer.employer.user',
+            'scheduledInterview'
+        ])->findOrFail($id);
 
+        return view('applications.interview-details',[
+            'application' => $application,
+        ]);
+    }
     public function apply(Request $request, $id)
     {
         $user = Auth::user();

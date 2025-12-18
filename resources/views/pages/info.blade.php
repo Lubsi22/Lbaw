@@ -52,7 +52,58 @@
             </div>
         </section>
         <section id="main-features">
-        
+            <div class="features-section">
+                <h2>Main Features</h2>
+                <p class="features-subtitle">
+                    Everything you need to hire smarter or get hired faster — all in one place.
+                </p>
+
+                <div class="features-grid">
+
+                    <div class="feature-card">
+                        <h3>Smart Job Matching</h3>
+                        <p>
+                            Discover job opportunities tailored to your skills, experience, and preferences.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Application Tracking</h3>
+                        <p>
+                            Track your applications in real time — from submission to interview.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Employer Dashboard</h3>
+                        <p>
+                            Manage applications, review candidates, and make decisions efficiently.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Interview Scheduling</h3>
+                        <p>
+                            Schedule interviews seamlessly and keep communication organized.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Secure & Reliable</h3>
+                        <p>
+                            Your data is protected with industry-standard security and privacy measures.
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Fast Hiring Process</h3>
+                        <p>
+                            Reduce hiring time with intuitive workflows and smart notifications.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
         </section>
         <section id="contacts">
             <div class="contacts-section">

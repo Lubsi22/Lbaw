@@ -100,7 +100,10 @@
                                     onclick="openViewModal(this)">
                                     View
                             </button>
-
+                                <a href="{{ route('applications.interview', $application->idapplication) }}"
+                                class="js-app-btn js-app-btn-primary">
+                                    View Interview
+                                </a>
                             @elseif ($application->status === 'Rejected')
                                 <button type="button"
                                     class="js-app-btn js-app-btn-secondary"
@@ -108,7 +111,8 @@
                                     data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
                                     onclick="openViewModal(this)">
                                     View
-                            </button>
+                                </button>
+                            
                             @else
                                 <button type="button"
                                     class="js-app-btn js-app-btn-secondary"
