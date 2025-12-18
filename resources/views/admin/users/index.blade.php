@@ -20,7 +20,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($users as $user)
+            @forelse($users as $user)
             <tr>
                 <td>#{{ $user->id }}</td>
                 <td>
@@ -38,8 +38,13 @@
                 <td>
                     <a href="{{ url('/admin/users/' . $user->id) }}" class="btn btn-outline">View</a>
                 </td>
+            </tr>@empty
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+                    No users found.
+                </td>
             </tr>
-            @endforeach
+            @endforelse
         </tbody>
     </table>
 </div>

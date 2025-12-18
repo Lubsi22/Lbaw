@@ -73,11 +73,6 @@ class User extends Authenticatable {
         return $this->hasOne(Employer::class, 'idemployer', 'id');
     }
 
-
-    public function cards(): HasMany {
-        return $this->hasMany(Card::class);
-    }
-
     public function favorites()
     {
         return $this->belongsToMany(
@@ -86,5 +81,22 @@ class User extends Authenticatable {
             'idjobseeker',   
             'idoffer'       
         );
+    }
+
+    public static function blockUser(int $userId)
+    {
+        return User::where('id', $userId)
+            ->update(['userstatus' => 'Blocked']);
+    }
+
+    public static function activateUser(int $userId)
+    {
+        return User::where('id', $userId)
+            ->update(['userstatus' => 'Active']);
+    }
+
+    public static function deleteUser(int $userId)
+    {
+        return User::where('id', $userId)->delete();
     }
 }
