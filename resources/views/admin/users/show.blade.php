@@ -40,6 +40,10 @@
             </form>
             @endif
 
+            <a class="btn btn-outline open-edit-trigger" style="margin-bottom: 15px;" 
+            href="#" data-id="{{ $user->id ?? $user->ID ?? '' }}" data-name="{{ $user->name ?? '' }}" data-username="{{ $user->username ?? '' }}">
+                <i class="fas fa-pencil"></i> Edit
+            </a>
             <form action="{{ url('/admin/users/' . ($user->id ?? $user->ID ?? '') ) }}" method="POST" onsubmit="return confirm('Delete permanently?');">
                 @csrf
                 @method('DELETE')
@@ -78,3 +82,4 @@
 @endsection
 
 @include('admin.reports.form')
+@include('admin.users.form')
