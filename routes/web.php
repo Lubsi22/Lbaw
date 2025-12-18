@@ -11,19 +11,17 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\AdminAuth;
 
 // Controllers
-use App\Http\Controllers\CardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Auth\AdminController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\AdminReportController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
-use App\Http\Controllers\AdminJobOfferController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
@@ -133,41 +131,18 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
-
-// 1. Protected Admin Panel
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
-    // --- Dashboard ---
-    Route::get('/dashboard', function () {
-        $pdo = DB::connection()->getPdo();
-        $adminModel = new \App\Models\Admin($pdo);
-        $stats = $adminModel->getDashboardStats();
-        return view('admin.dashboard', ['stats' => $stats]);
-    })->name('admin.dashboard');
+    // Dashboard
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
-
-    // --- Users ---
-    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
-
-    Route::get('/users/{id}', function ($id) {
-        $user = DB::selectOne("SELECT * FROM lbaw2524.users WHERE id = ?", [$id]);
-        if (!$user) abort(404);
-        return view('admin.users.show', ['user' => $user]);
-    });
-
-    Route::patch('/users/{id}/block', function ($id) {
-        DB::update("UPDATE lbaw2524.users SET userStatus = 'Blocked' WHERE id = ?", [$id]);
-        return back()->with('success', 'User blocked successfully.');
-    });
-
-    Route::patch('/users/{id}/activate', function ($id) {
-        DB::update("UPDATE lbaw2524.users SET userStatus = 'Active' WHERE id = ?", [$id]);
-        return back()->with('success', 'User activated successfully.');
-    });
-
-    Route::delete('/users/{id}', function ($id) {
-        DB::delete("DELETE FROM lbaw2524.users WHERE id = ?", [$id]);
-        return redirect('/admin/users')->with('success', 'User has been deleted (anonymized)');
+    // Users Management
+    Route::prefix('users')->group(function () {
+        Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
+        Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
+        Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
+        Route::patch('/{id}/activate', [AdminController::class, 'activate'])->name('users.activate');
+        Route::delete('/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
     });
 
 
@@ -194,90 +169,24 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     });
 
 
-    // --- Reports ---
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports');
-
-    Route::get('/reports/{id}', function ($id) {
-        $report = DB::selectOne("
-        SELECT 
-            r.*,
-            u.id as user_id,
-            u.name as user_name,
-            u.email as user_email,
-            u.userType,
-            j.title as job_title,
-            j.idOffer
-        FROM lbaw2524.report r
-        LEFT JOIN lbaw2524.job_offer j ON r.idOffer = j.idOffer
-        -- COALESCE picks the first non-null value (r.id or j.idEmployer)
-        LEFT JOIN lbaw2524.users u ON u.id = COALESCE(r.id, j.idEmployer)
-        WHERE r.idReport = ?
-    ", [$id]);
-
-        if (!$report) abort(404);
-        return view('admin.reports.show', ['report' => $report]);
-    })->where('id', '[0-9]+');
-
-    Route::delete('/reports/{id}', function ($id) {
-        DB::delete("DELETE FROM lbaw2524.report WHERE idReport = ?", [$id]);
-        return redirect('/admin/reports')->with('success', 'Report dismissed.');
-    })->where('id', '[0-9]+');
-
-    // Submit Report Action
-    Route::post('/reports', function (Request $request) {
-        // Accept either a user id or an offer id
-        $request->validate([
-            'title'   => 'required|string|max:255',
-            'comment' => 'required|string',
-            'id'      => 'nullable|integer',
-            'idOffer' => 'nullable|integer'
-        ]);
-
-        // Require at least one target (user or offer)
-        if (empty($request->id) && empty($request->idOffer)) {
-            return response()->json(['error' => 'Either id (user) or idOffer (job) must be provided.'], 422);
-        }
-
-        $id = $request->input('id') ?: null;
-        $idOffer = $request->input('idOffer') ?: null;
-
-        try {
-            // `idadmin` will be filled later when another admin handles the report
-            DB::insert("INSERT INTO lbaw2524.report (title, comment, id, idOffer, idAdmin, timestamp) VALUES (?, ?, ?, ?, ?, NOW())", [
-                $request->title,
-                $request->comment,
-                $id,
-                $idOffer,
-                null
-            ]);
-
-            return response()->json(['success' => true], 201);
-        } catch (\Exception $e) {
-            Log::error('Report insert failed', ['error' => $e->getMessage(), 'payload' => $request->all()]);
-            return response()->json(['error' => 'Failed to create report.'], 500);
-        }
+    // Reports Management
+    Route::prefix('reports')->group(function () {
+        Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
+        Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
+        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show');
+        Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
+        Route::patch('/reports/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
     });
 
-    Route::get('/fix-report-sequence', function () {
-        try {
-            $max = DB::selectOne('SELECT COALESCE(MAX(idReport), 0) as max_id FROM lbaw2524.report')->max_id;
-            $next = $max + 1;
-            DB::statement("ALTER SEQUENCE lbaw2524.report_idreport_seq RESTART WITH $next");
-            return "Report sequence reset to $next.";
-        } catch (\Exception $e) {
-            Log::error('Failed to reset report sequence', ['error' => $e->getMessage()]);
-            return response('Failed: ' . $e->getMessage(), 500);
-        }
+    // Jobs Management
+    Route::prefix('jobs')->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('jobs.index');
+        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show');
+        Route::patch('/{id}/status', [AdminController::class, 'updateStatus'])->name('jobs.updateStatus');
+        Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');
     });
 
-
-    Route::controller(AdminJobOfferController::class)->group(function () {
-        Route::get('/jobs', 'index')->name('admin.jobs.index');
-        Route::get('/jobs/{id}', 'show')->name('admin.jobs.show');
-        Route::patch('/jobs/{id}/status', 'updateStatus')->name('admin.jobs.updateStatus');
-        Route::delete('/jobs/{id}', 'destroy')->name('admin.jobs.destroy');
-    });
-
+    // Appeals
     Route::get('/appeals', [AdminAppealController::class, 'index'])->name('admin.appeals.index');
     Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show');
     Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');

@@ -8,11 +8,11 @@
 </header>
 
 <div class="form-container">
-    <form action="{{ url('/admin/reports') }}" method="POST">
+    <form action="{{ route('reports.store') }}" method="POST">
         @csrf
 
-        <input type="hidden" name="id" value="{{ $id ?? '' }}">
-        <input type="hidden" name="idOffer" value="{{ $idOffer ?? '' }}">
+        <input type="hidden" name="idOffer" value="{{ $idOffer ?? $job->idoffer ?? $idoffer ?? '' }}">
+        <input type="hidden" name="id" value="{{ $user->id ?? '' }}">
 
         <div class="field-group">
             <label for="title">Title</label>
