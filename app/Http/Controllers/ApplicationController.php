@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EmployerApplicationStatus;
+use App\Mail\JobSeekerApply;
 use App\Models\Job_Seeker;
 use App\Events\NewNotification;
 use App\Models\ScheduleInterview;
@@ -12,6 +14,7 @@ use App\Models\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Mail;
 
 class ApplicationController extends Controller
 {   
@@ -95,7 +98,12 @@ class ApplicationController extends Controller
                 'idemployer' => $jobOffer->idemployer,
                 'timestamp' => now()
             ]);
-
+            
+            Mail::to($jobOffer->employer->user->email)
+                ->send(new JobSeekerApply(
+                    $jobOffer,
+                    $user->jobSeeker
+            ));
             // Create notification for employer
             $notification = Notifications::create([
                 'content' => "You have received a new application for '{$jobOffer->title}'",
@@ -147,7 +155,7 @@ class ApplicationController extends Controller
 
     public function reject($id)
     {
-        $application = Application::with('jobOffer')->findOrFail($id);
+        $application = Application::with(['jobOffer', 'jobSeeker.user'])->findOrFail($id);
         $application->status = 'Rejected';
         $application->save();
 
@@ -158,6 +166,12 @@ class ApplicationController extends Controller
         ]);
 
         broadcast(new NewNotification($notification, $notification->id))->toOthers();
+
+        Mail::to($application->jobSeeker->user->email)
+            ->send(new EmployerApplicationStatus(
+                $application->jobOffer,
+                'Rejected'
+            ));
 
         return redirect()->back()->with('success', 'Application rejected.');
     }
@@ -173,7 +187,7 @@ class ApplicationController extends Controller
     public function acceptApplication(Request $request, $id)
     {   
 
-        $application = Application::with('jobOffer')->findOrFail($id);
+        $application = Application::with(['jobOffer', 'jobSeeker.user'])->findOrFail($id);
 
         $request->validate([
             'date' => ['required', 'date', function ($attribute, $value, $fail) use ($request) {
@@ -190,6 +204,12 @@ class ApplicationController extends Controller
         $application->save();
         
         $datetime = $request->date . ' ' . $request->time;
+
+        Mail::to($application->jobSeeker->user->email)
+            ->send(new EmployerApplicationStatus(
+                $application->jobOffer,
+                'Accepted'
+            ));
 
         ScheduleInterview::create([
             'date' => $datetime,

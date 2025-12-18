@@ -3,6 +3,10 @@
 namespace App\Services;
 
 use App\Models\JobOffer;
+use Illuminate\Support\Facades\Mail;
+use App\Models\User;
+use App\Models\Job_Seeker;
+use App\Mail\MatchingJob;
 use Illuminate\Support\Facades\DB;
 use App\Models\Notifications;
 use App\Events\NewNotification;
@@ -19,9 +23,15 @@ class JobMatchingService {
         );
         $favoriteMatches = $this->findJobSeekersByFavoriteSimilarity($job_offer);
 
-        $jobSeekers = $profileMatches
-        ->merge($favoriteMatches)
-        ->unique('idjobseeker');
+        $jobSeekerIds = $profileMatches
+            ->merge($favoriteMatches)
+            ->pluck('idjobseeker')
+            ->unique()
+            ->values();
+
+        $jobSeekers = Job_Seeker::with('user')
+            ->whereIn('idjobseeker', $jobSeekerIds)
+            ->get();
 
 
         $this->createNotifications($jobSeekers, $job_offer);
@@ -105,6 +115,7 @@ class JobMatchingService {
     protected function createNotifications($jobSeekers, JobOffer $job_offer): void {
 
         foreach($jobSeekers as $jobSeeker){
+
              $notification = Notifications::create([
                 'content'   => 'New job for you: ' . $job_offer->title,
                 'id'        => $jobSeeker->idjobseeker,
