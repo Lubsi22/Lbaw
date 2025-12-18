@@ -2799,36 +2799,6 @@ VALUES (
         '2025-12-02 15:00:00+00'
     );
 
--- 10. REPORTS
-INSERT INTO
-    report (
-        comment,
-        "timestamp",
-        idOffer,
-        id,
-        idAdmin
-    )
-VALUES (
-        'Excellent selection process and transparent communication',
-        '2024-01-28 12:00:00+00',
-        1,
-        1,
-        1
-    ),
-    (
-        'Company with good culture and growth opportunities',
-        '2024-01-26 15:30:00+00',
-        3,
-        3,
-        1
-    ),
-    (
-        'Competitive salary and interesting benefits',
-        '2024-01-29 10:15:00+00',
-        2,
-        2,
-        2
-    );
 
 -- Reset Report Sequence
 SELECT setval (
