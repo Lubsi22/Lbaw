@@ -16,6 +16,10 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\AdminController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminJobController;
+use App\Http\Controllers\AdminReportController;
 
 // Controllers
 use App\Http\Controllers\JobOfferController;
@@ -106,10 +110,12 @@ Route::controller(LoginController::class)->group(function () {
 Route::controller(ForgotPasswordController::class)->group(function () {
     Route::get('/password/reset', 'showRequestForm')->name('password.request');
     Route::post('/password/email', 'sendResetLink')->name('password.email');
+    Route::post('/password/email', 'sendResetLink')->name('password.email');
 });
 
 Route::controller(ResetPasswordController::class)->group(function () {
     Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
+    Route::post('/password/reset', 'reset')->name('password.update');
     Route::post('/password/reset', 'reset')->name('password.update');
 });
 
@@ -127,19 +133,6 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
-// Cards / Items (User Dashboard Logic)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-    Route::post('/api/cards', 'store');
-    Route::delete('/api/cards/{card}', 'destroy');
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store');
-    Route::patch('/api/items/{item}', 'update');
-    Route::delete('/api/items/{item}', 'destroy');
-});
 
 // 1. Protected Admin Panel
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
@@ -154,10 +147,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Users ---
-    Route::get('/users', function () {
-        $users = DB::select("SELECT * FROM lbaw2524.users WHERE userStatus <> 'Deleted' ORDER BY id DESC");
-        return view('admin.users.index', ['users' => $users]);
-    });
+    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
 
     Route::get('/users/{id}', function ($id) {
         $user = DB::selectOne("SELECT * FROM lbaw2524.users WHERE id = ?", [$id]);
@@ -180,29 +170,32 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         return redirect('/admin/users')->with('success', 'User has been deleted (anonymized)');
     });
 
-    // --- Reports ---
-    Route::get('/reports', function () {
-        $reports = DB::select("
-        SELECT 
-            r.idReport,
-            r.comment,
-            r.timestamp,
-            r.idAdmin,
-            u.id as user_id,
-            u.name as user_name,
-            u.userType,
-            u.userStatus,
-            j.title as job_title,
-            j.idOffer
-        FROM lbaw2524.report r
-        -- Join Job Offer first to access the employer ID if needed
-        LEFT JOIN lbaw2524.job_offer j ON r.idOffer = j.idOffer
-        -- Join Users on: EITHER the reported User ID OR the Job's Employer ID
-        LEFT JOIN lbaw2524.users u ON u.id = COALESCE(r.id, j.idEmployer)
-        ORDER BY r.timestamp DESC
-    ");
-        return view('admin.reports.index', ['reports' => $reports]);
+
+    // --- Job Offers ---
+    Route::get('/jobs', [AdminJobController::class, 'index'])->name('admin.jobs');
+
+    // Show a single job offer
+    Route::get('/jobs/{id}', function ($id) {
+        $job = DB::selectOne(
+            "SELECT j.*, j.idEmployer as idEmployer, j.idOffer as idOffer, u.name as company_name, u.username, u.email as employer_email, u.id as userid
+            FROM lbaw2524.job_offer j
+            JOIN lbaw2524.users u ON j.idEmployer = u.id
+            WHERE j.idOffer = ?",
+            [$id]
+        );
+
+        if (!$job) abort(404);
+        return view('admin.jobs.show', ['job' => $job]);
     });
+
+    Route::delete('/jobs/{id}', function ($id) {
+        DB::delete("DELETE FROM lbaw2524.job_offer WHERE idOffer = ?", [$id]);
+        return redirect()->route('admin.jobs')->with('success', 'Job offer has been deleted');
+    });
+
+
+    // --- Reports ---
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports');
 
     Route::get('/reports/{id}', function ($id) {
         $report = DB::selectOne("

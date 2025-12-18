@@ -1,5 +1,5 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -11,8 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Admin;
 
-class LoginController extends Controller
-{
+class LoginController extends Controller {
 
     /**
      * Show the login form.
@@ -38,8 +37,7 @@ class LoginController extends Controller
      * credentials, and logs the user in if successful.
      * The session is regenerated to protect against session fixation.
      */
-    public function authenticate(Request $request): RedirectResponse
-    {
+    public function authenticate(Request $request): RedirectResponse {
         // Validate the request data.
         $credentials = $request->validate([
             'username' => ['required', 'string', 'max: 255'],
@@ -81,7 +79,7 @@ class LoginController extends Controller
                 return redirect()->intended(route('pages.cards'));
             }
         }
- 
+
         // Authentication failed: return back with an error message.
         return back()->withErrors([
             'password' => 'Credential Wrong.',

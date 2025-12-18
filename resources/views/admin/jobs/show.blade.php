@@ -4,8 +4,8 @@
 
 @section('content')
 <div style="margin-bottom: 1rem;">
-    <a href="{{ url('/admin/jobs') }}" style="color: var(--text-light); text-decoration: none;">
-        <i class="fas fa-arrow-left"></i> Back to Job Postings
+    <a href="{{ url()->previous() }}" style="color: var(--text-light); text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 

@@ -3,82 +3,82 @@
 @section('title', 'Report #' . $report->idreport)
 
 @section('content')
-    <div style="margin-bottom: 1rem;">
-        <a href="{{ url('/admin/reports') }}" style="color: var(--text-light); text-decoration: none;">
-            <i class="fas fa-arrow-left"></i> Back to Reports
-        </a>
-    </div>
+<div style="margin-bottom: 1rem;">
+    <a href="{{ url()->previous() }}" style="color: var(--text-light); text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
 
-    <div class="profile-header">
-        <div class="user-info">
-            <h1>Report #{{ $report->idreport }}: {{ $report->title ?? 'Untitled' }}</h1>
-            <div class="user-meta">
-                <span>Created: {{ \Carbon\Carbon::parse($report->timestamp)->toDayDateTimeString() }}</span>
-            </div>
-        </div>
-        
-        <div class="action-buttons">
-            <form action="{{ url('/admin/reports/' . $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss and delete this report?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-outline">
-                    <i class="fas fa-check"></i> Mark as Resolved (Delete)
-                </button>
-            </form>
+<div class="profile-header">
+    <div class="user-info">
+        <h1>Report #{{ $report->idreport }}: {{ $report->title ?? 'Untitled' }}</h1>
+        <div class="user-meta">
+            <span>Created: {{ \Carbon\Carbon::parse($report->timestamp)->toDayDateTimeString() }}</span>
         </div>
     </div>
 
-    <div class="detail-grid">
-        <div class="detail-card">
-            <h3>Report Details</h3>
-            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
-            
-            <div class="field-group">
-                <label>Subject / Title</label>
-                <div class="field-value">{{ $report->title ?? 'No Title' }}</div>
-            </div>
+    <div class="action-buttons">
+        <form action="{{ url('/admin/reports/' . $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss and delete this report?');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-outline">
+                <i class="fas fa-check"></i> Mark as Resolved (Delete)
+            </button>
+        </form>
+    </div>
+</div>
 
-            <div class="field-group">
-                <label>Full Comment / Description</label>
-                <div style="background: #f9fafb; padding: 15px; border-radius: 6px; border: 1px solid #eee; line-height: 1.6;">
-                    {{ $report->comment }}
-                </div>
-            </div>
+<div class="detail-grid">
+    <div class="detail-card">
+        <h3>Report Details</h3>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
 
-            @if($report->job_title)
-            <div class="field-group">
-                <label>Related Job Offer</label>
-                <div class="field-value">
-                    <a href="#" style="color: var(--primary);">{{ $report->job_title }}</a>
-                </div>
-            </div>
-            @endif
+        <div class="field-group">
+            <label>Subject / Title</label>
+            <div class="field-value">{{ $report->title ?? 'No Title' }}</div>
         </div>
 
-        <div class="detail-card">
-            <h3>User Involved</h3>
-            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
-            
-            <div class="field-group">
-                <label>Name</label>
-                <div class="field-value">{{ $report->user_name }}</div>
+        <div class="field-group">
+            <label>Full Comment / Description</label>
+            <div style="background: #f9fafb; padding: 15px; border-radius: 6px; border: 1px solid #eee; line-height: 1.6;">
+                {{ $report->comment }}
             </div>
+        </div>
 
-            <div class="field-group">
-                <label>User ID</label>
-                <div class="field-value">#{{ $report->user_id }}</div>
+        @if($report->job_title)
+        <div class="field-group">
+            <label>Related Job Offer</label>
+            <div class="field-value">
+                <a href="#" style="color: var(--primary);">{{ $report->job_title }}</a>
             </div>
+        </div>
+        @endif
+    </div>
 
-            <div class="field-group">
-                <label>Email</label>
-                <div class="field-value" style="font-size: 1rem;">{{ $report->user_email }}</div>
-            </div>
+    <div class="detail-card">
+        <h3>User Involved</h3>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
 
-            <div style="margin-top: 2rem;">
-                <a href="{{ url('/admin/users/' . $report->user_id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                    View User Information
-                </a>
-            </div>
+        <div class="field-group">
+            <label>Name</label>
+            <div class="field-value">{{ $report->user_name }}</div>
+        </div>
+
+        <div class="field-group">
+            <label>User ID</label>
+            <div class="field-value">#{{ $report->user_id }}</div>
+        </div>
+
+        <div class="field-group">
+            <label>Email</label>
+            <div class="field-value" style="font-size: 1rem;">{{ $report->user_email }}</div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ url('/admin/users/' . $report->user_id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                View User Information
+            </a>
         </div>
     </div>
+</div>
 @endsection
