@@ -140,6 +140,8 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     Route::prefix('users')->group(function () {
         Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
         Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
+        Route::get('/{id}/edit', [AdminController::class, 'editUser'])->name('users.edit');
+        Route::put('/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
         Route::patch('/{id}/activate', [AdminController::class, 'activate'])->name('users.activate');
         Route::delete('/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');

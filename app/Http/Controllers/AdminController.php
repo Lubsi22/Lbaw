@@ -105,6 +105,33 @@ class AdminController extends Controller {
         $user = User::findOrFail($id);
         return view('admin.users.show', compact('user'));
     }
+
+    public function editUser($id) {
+        $user = User::findOrFail($id);
+        return view('admin.users.edit', compact('user'));
+    }
+
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        $user->name = $request->name;
+        $user->username = $request->username;
+
+        if ($request->filled('password')) {
+            $user->password = bcrypt($request->password);
+        }
+
+        $user->save();
+
+        return redirect()->route('users.show', $id)->with('success', 'User updated successfully.');
+    }
     
     public function block($id)
     {
