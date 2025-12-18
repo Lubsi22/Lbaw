@@ -136,6 +136,10 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Dashboard
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
+    Route::prefix('admins')->group(function () {
+        Route::get('/', [AdminController::class, 'indexAdmin'])->name('admin.admins.index');
+    });
+
     // Users Management
     Route::prefix('users')->group(function () {
         Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');

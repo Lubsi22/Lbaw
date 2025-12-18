@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller {
 
+    public function indexAdmin(Request $request) 
+    {
+        $admins = Admin::all();
+        return view('admin.admins.index', compact('admins'));
+    }
+
     /**
      * List all jobs for the Admin Panel
      */
@@ -67,7 +73,25 @@ class AdminController extends Controller {
         $job = JobOffer::with('employer.user')->findOrFail($id);
         return view('admin.jobs.show', compact('job'));
     }
-    
+
+    public function create()
+    {
+        return view('admin.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'username' => 'required|unique:admin,username|max:255',
+            'email'    => 'required|email|unique:admin,email',
+            'password' => 'required|min:8',
+        ]);
+
+        Admin::create($validated);
+
+        return redirect()->route('admin.index')->with('success', 'Admin successfully created');
+    }
+
     /**
      * Update Status (Approve or Reject)
     */

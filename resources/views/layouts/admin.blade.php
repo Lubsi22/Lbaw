@@ -28,6 +28,7 @@
             </div>
             <ul class="nav-links">
                 <li><a href="{{ url('/admin/dashboard') }}" class="{{ Request::is('admin/dashboard') ? 'active' : '' }}"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url('/admin/admins') }}" class="{{ Request::is('admin/admins') ? 'active' : '' }}"><i class="fas fa-gear"></i> Admins</a></li>
                 <li><a href="{{ url('/admin/users') }}" class="{{ Request::is('admin/users*') ? 'active' : '' }}"><i class="fas fa-users"></i> Users</a></li>
                 <li><a href="{{ url('/admin/jobs') }}" class="{{ Request::is('admin/jobs*') ? 'active' : '' }}"><i class="fas fa-briefcase"></i> Job Postings</a></li>
                 <li><a href="{{ url('/admin/reports') }}" class="{{ Request::is('admin/reports*') ? 'active' : '' }}"><i class="fas fa-flag"></i> Reports</a></li>
