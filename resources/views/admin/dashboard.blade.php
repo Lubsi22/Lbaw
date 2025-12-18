@@ -12,7 +12,7 @@
         <h3>Total Users</h3>
         <div class="number">{{ $stats['total_users'] }}</div>
     </a>
-    <a class="stat-card" style="text-decoration: none; color: inherit;">
+    <a class="stat-card" href="{{ url('/admin/admins') }}" style="text-decoration: none; color: inherit;">
         <h3>Total Admins</h3>
         <div class="number">{{ $stats['total_admins'] }}</div>
     </a>
