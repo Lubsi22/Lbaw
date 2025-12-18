@@ -1,55 +1,242 @@
 @extends('layouts.app')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/ApplicationPage.css') }}">
+<link rel="stylesheet" href="{{ asset('css/ApplicationsTableJS.css') }}">
 @endpush
 
 @section('content')
 
-<div class = "applications-page-wrapper">
+<div class="js-app-container">
 
-<div class="applications-page-header">
-        <div class="applications-page-header-content">
-            <h1>Applications</h1>
-        </div>
+    <h1 class="js-app-heading">Applications</h1>
+
+    <div class="js-app-tabs-wrapper">
+        <ul class="js-app-nav-tabs">
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'pending' ? 'active' : '' }}"
+                   href="{{ route('applications.show', ['view' => 'pending']) }}">
+                    Pending
+                </a>
+            </li>
+
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'accepted' ? 'active' : '' }}"
+                   href="{{ route('applications.show', ['view' => 'accepted']) }}">
+                    Accepted
+                </a>
+            </li>
+
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'rejected' ? 'active' : '' }}"
+                   href="{{ route('applications.show', ['view' => 'rejected']) }}">
+                    Rejected
+                </a>
+            </li>
+        </ul>
     </div>
 
 
-@foreach ($applications as $application)
-    <div class = "applications-content-card">
-        <a href="{{route('job-offers.show', $application->idoffer)}}">
-            <h3>{{ $application->briefdescription }}</h3>
-        </a>
-        <a href="{{ route('profile.show.other', $application->idjobseeker) }}">
-            <h4>{{ $application->jobseeker->user->name }}</h3>
-        </a>
-        <div class = "applications-content-card-row">
-            <p>{{ $application->timestamp }}</p>
-            <div class="application-buttons">
-                @if ($application->status == 'Rejected')
-                    <span class="status-label rejected">Rejected</span>
-                @elseif ($application->status == 'Accepted')
-                    <span class="status-label accepted">Accepted</span>
-                @else
-                    <a href="{{ route('applications.accept.form', $application->idapplication) }}" class="status-btn accept">
-                        Accept
+    @if ($applications->isEmpty())
+        <div class="js-app-empty-state">
+            <p>No applications found.</p>
+        </div>
+    @else
+        <div class="js-app-table-wrapper">
+            <table class="js-app-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Applicant</th>
+                        <th>Status</th>
+                        <th>Applied At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                @foreach ($applications as $application)
+                    <tr class="js-app-row">
+
+                        <td data-label="Job Title">
+                            <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">
+                                {{ $application->jobOffer->title }}
+                            </a>
+                        </td>
+
+                        <td data-label="Applicant">
+                            <a href="{{ route('profile.show.other', $application->jobseeker->user->id) }}">
+                                {{ $application->jobseeker->user->name }}
+                            </a>
+                        </td>
+
+                        <td data-label="Status">
+                            @php
+                                $badgeClass = match ($application->status) {
+                                    'Accepted' => 'js-app-badge-success',
+                                    'Rejected' => 'js-app-badge-danger',
+                                    default => 'js-app-badge-info',
+                                };
+                            @endphp
+
+                            <span class="js-app-badge {{ $badgeClass }}">
+                                @if ( $application->status === "Sent")
+                                    Waiting Approval
+                                @else
+                                    {{ $application->status }}
+                                @endif
+                            </span>
+                        </td>
+
+                        <td data-label="Applied At">
+                            {{ optional($application->timestamp)->format('Y-m-d') }}
+                        </td>
+
+                        <td data-label="Actions">
+                            @if ($application->status === 'Accepted')
+                                <button type="button"
+                                    class="js-app-btn js-app-btn-secondary"
+                                    data-description="{{ $application->briefdescription }}"
+                                    data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                                    onclick="openViewModal(this)">
+                                    View
+                            </button>
+
+                            @elseif ($application->status === 'Rejected')
+                                <button type="button"
+                                    class="js-app-btn js-app-btn-secondary"
+                                    data-description="{{ $application->briefdescription }}"
+                                    data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                                    onclick="openViewModal(this)">
+                                    View
+                            </button>
+                            @else
+                                <button type="button"
+                                    class="js-app-btn js-app-btn-secondary"
+                                    data-description="{{ $application->briefdescription }}"
+                                    data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                                    onclick="openViewModal(this)">
+                                    View
+                                </button>
+
+                                <a href="{{ route('applications.accept.form', $application->idapplication) }}"
+                                   class="js-app-btn js-app-btn-primary">
+                                    Accept
+                                </a>
+
+                                <form action="{{ route('applications.reject', $application->idapplication) }}"
+                                      method="POST" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                            class="js-app-btn js-app-btn-danger">
+                                        Reject
+                                    </button>
+                                </form>
+                            @endif
+                        </td>
+
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+<dialog id="js-view-modal" class="js-modal js-modal-lg">
+    <div class="js-modal-content">
+        <h3 class="js-modal-title">Application Details</h3>
+
+        <div class="js-modal-body">
+            <strong class="js-modal-label">Applicant Description:</strong>
+            <div id="js-view-description" class="js-modal-description-text"></div>
+
+            <strong class="js-modal-label">Submitted CV:</strong>
+            <div class="js-cv-image-container">
+                <p id="js-view-cv-error" class="js-hidden" style="color:#dc3545;font-weight:600;">
+                    CV could not be loaded.
+                </p>
+
+                <img id="js-view-cv-img" class="js-modal-cv-img js-hidden">
+                <iframe id="js-view-cv-iframe" class="js-modal-cv-iframe js-hidden"></iframe>
+
+                <div id="js-view-cv-actions" class="js-hidden" style="margin-top:10px;text-align:right;">
+                    <a id="js-view-cv-link" target="_blank"
+                       class="js-app-btn js-app-btn-secondary">
+                        Open in New Tab
                     </a>
-
-                    <form action="{{ route('applications.reject', $application->idapplication) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="status-btn reject">
-                            Reject
-                        </button>
-                    </form>
-                @endif
+                </div>
             </div>
-            
         </div>
 
+        <div class="js-modal-actions">
+            <button type="button"
+                    class="js-app-btn js-app-btn-secondary"
+                    onclick="this.closest('dialog').close()">
+                Close
+            </button>
+        </div>
     </div>
-
-@endforeach
-
+</dialog>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const viewModal = document.getElementById('js-view-modal');
+    const viewDescriptionEl = document.getElementById('js-view-description');
+    const viewCvImgEl = document.getElementById('js-view-cv-img');
+    const viewCvIframeEl = document.getElementById('js-view-cv-iframe');
+    const viewCvLinkEl = document.getElementById('js-view-cv-link');
+    const viewCvErrorEl = document.getElementById('js-view-cv-error');
+    const viewCvActionsEl = document.getElementById('js-view-cv-actions');
+
+    window.openViewModal = function (btn) {
+        const description = btn.dataset.description || 'No description provided.';
+        const cvPath = btn.dataset.cvPath;
+
+
+        viewCvImgEl.classList.add('js-hidden');
+        viewCvIframeEl.classList.add('js-hidden');
+        viewCvErrorEl.classList.add('js-hidden');
+        viewCvActionsEl.classList.add('js-hidden');
+
+        viewDescriptionEl.textContent = description;
+
+        if (!cvPath) {
+            viewCvErrorEl.classList.remove('js-hidden');
+            viewModal.showModal();
+            return;
+        }
+
+        viewCvLinkEl.href = cvPath;
+
+        fetch(cvPath, { method: 'HEAD' })
+            .then(res => {
+                if (!res.ok) throw new Error();
+
+                viewCvActionsEl.classList.remove('js-hidden');
+                const ext = cvPath.split('.').pop().toLowerCase();
+
+                if (ext === 'pdf') {
+                    viewCvIframeEl.src = cvPath;
+                    viewCvIframeEl.classList.remove('js-hidden');
+                } else {
+                    viewCvImgEl.src = cvPath;
+                    viewCvImgEl.classList.remove('js-hidden');
+                }
+            })
+            .catch(() => {
+                viewCvErrorEl.classList.remove('js-hidden');
+            });
+
+        viewModal.showModal();
+    };
+
+    viewModal.addEventListener('click', e => {
+        if (e.target === viewModal) viewModal.close();
+    });
+});
+</script>
+
 @endsection
+
+
