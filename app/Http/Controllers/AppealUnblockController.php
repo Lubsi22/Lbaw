@@ -2,40 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\AppealUnblock;
-use App\Mail\NewAppealUnblock;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Admin;
+use App\Mail\NewAppealUnblock;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class AppealUnblockController extends Controller
 {
-    public function create()
-    {
-        return view('appeal.create');
-    }
-
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'email'   => 'required|email|max:255',
             'message' => 'required|string|max:2000',
         ]);
 
-        AppealUnblock::create([
-            'email'      => $request->email,
-            'message'    => $request->message,
+        $appeal = AppealUnblock::create(array_merge($validated, [
             'created_at' => now(),
-        ]);
+            'status' => 'pending', 
+        ]));
 
-        $pdo = DB::connection()->getPdo();
+        $adminEmails = Admin::pluck('email');
 
-        $adminModel = new Admin($pdo);
-        $adminEmails = $adminModel->getAllAdminEmails();
-
-        if (!empty($adminEmails)) {
-            Mail::to($adminEmails)->send(new NewAppealUnblock());
+        if ($adminEmails->isNotEmpty()) {
+            Mail::to($adminEmails)->send(new NewAppealUnblock($appeal));
         }
 
         return redirect()->back()->with(
