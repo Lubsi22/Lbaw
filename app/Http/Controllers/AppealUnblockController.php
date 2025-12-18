@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\AppealUnblock;
-use App\Mail\NewAppealUnblock;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Admin;
+use App\Mail\NewAppealUnblock;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class AppealUnblockController extends Controller {
     public function create() {
