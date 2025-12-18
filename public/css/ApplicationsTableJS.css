@@ -265,13 +265,13 @@
     letter-spacing: 1px;
 }
 
-.js-modal-separator {
-    display: block;
-    height: 1px;
-    border: 0;
-    border-top: 2px dashed #e5e7eb;
-    margin: 0 0 30px 0;
+.js-interview-separator {
+    height: 0;
+    border: none;
+    border-top: 2px dashed #e6e9ee;
+    margin: 35px 0;
     width: 100%;
+    display: block;
 }
 
 .js-cv-container {
@@ -308,7 +308,6 @@
     background: white;
     border-radius: 6px;
 }
-
 
 .js-form-control {
     width: 100%;
@@ -452,5 +451,120 @@
         width: 100%;
         margin: 0;
         display: flex;
+    }
+}
+
+/* INTERVIEW DETAILS PAGE STYLES */
+
+.js-interview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.js-interview-header .js-app-heading {
+    margin-bottom: 0;
+}
+
+.js-interview-card {
+    background-color: var(--js-app-bg-white);
+    border-radius: 16px;
+    box-shadow: var(--js-app-shadow-card);
+    border: 1px solid var(--js-app-border-light);
+    padding: 40px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.js-interview-subtitle {
+    font-size: 1.6rem;
+    color: var(--js-app-text-dark);
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+.js-interview-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.js-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-start;
+}
+
+.js-info-label {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--js-app-text-muted);
+    font-weight: 700;
+}
+
+.js-info-value,
+.js-info-value-link,
+.js-info-value-highlight {
+    font-size: 1.5rem;
+    color: #333;
+    font-weight: 500;
+    text-decoration: none;
+    padding-top: 5px;
+}
+
+.js-info-value-link a{
+    text-decoration: none;
+    color: var(--js-app-page-title);
+}
+.js-info-value-link:hover {
+    text-decoration: underline;
+}
+
+.js-interview-card .js-app-badge {
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 4px;
+    vertical-align: middle;
+    display: inline-block;
+    margin-top: 5px;
+}
+
+.js-interview-note {
+    margin-top: 40px;
+    padding: 20px;
+    background-color: #f8fafc;
+    border-left: 4px solid var(--js-app-page-title);
+    border-radius: 6px;
+    color: var(--js-app-text-muted);
+    font-size: 1.2rem;
+    line-height: 1.5;
+}
+
+.js-interview-header .js-app-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    min-width: 140px;
+}
+
+@media screen and (max-width: 768px) {
+    .js-interview-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .js-interview-header .js-app-btn {
+        width: 100%;
+    }
+
+    .js-interview-card {
+        padding: 25px;
     }
 }
