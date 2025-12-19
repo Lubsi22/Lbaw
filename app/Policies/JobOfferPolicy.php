@@ -3,81 +3,78 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Models\Admin;
 use App\Models\JobOffer;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class JobOfferPolicy {
-    /**
-     * Admin Override
-     * Todo: mudar isto pq o admin n é um tipo de user
-     */
-    public function before(User $user, $ability) {
-        if ($user->usertype === 'Admin') {
+    use HandlesAuthorization;
+
+
+    public function before($user, $ability) {
+        if ($user instanceof Admin) {
             return true;
         }
     }
 
     /**
-     * Any user can view Available Job Offers
+     * View Available Job Offers
      */
-    public function viewAny(?User $user) {
+    public function viewAny($user) {
         return true;
     }
 
     /**
-     * Determine whether the user can view a SPECIFIC job offer
-     * 1. If Active & Approved -> Everyone can view
-     * 2. If Draft/Pending/Closed -> Only the Owner (Employer) can view
+     * View a SPECIFIC job offer
      */
-    public function view(?User $user, JobOffer $jobOffer) {
-        // Publicly visible
+    public function view($user, JobOffer $jobOffer) {
+        // 1. If Active & Approved -> Everyone can view
         if ($jobOffer->isactive && $jobOffer->jobofferstatus === 'Approved') {
             return true;
         }
 
-        // If hidden, only allow the Owner
+        // 2. If user is not logged in, they can't see hidden jobs
         if (!$user) {
             return false;
         }
 
-        return $user->usertype === 'Employer' &&
-            $user->id === $jobOffer->idemployer;
+        // 3. Only the Owner (Employer) can view hidden jobs
+        // (Admins are already handled by 'before')
+        return $user instanceof User && 
+               $user->usertype === 'Employer' &&
+               $user->id === $jobOffer->idemployer;
     }
 
     /**
-     * Only Employers can create job offers
+     * Create: Only Employers
      */
-    public function create(User $user) {
-        return $user->usertype === 'Employer';
+    public function create($user) {
+        return $user instanceof User && $user->usertype === 'Employer';
     }
 
     /**
-     * Only the Employer can update their job offer
+     * Update: Only Owner
      */
-    public function update(User $user, JobOffer $jobOffer) {
-        return $user->usertype === 'Employer' &&
-            $user->id === $jobOffer->idemployer;
+    public function update($user, JobOffer $jobOffer) {
+        return $user instanceof User && 
+               $user->usertype === 'Employer' &&
+               $user->id === $jobOffer->idemployer;
     }
 
     /**
-     * Only the Employer can delete their job offer
+     * Delete: Only Owner
      */
-    public function delete(User $user, JobOffer $jobOffer) {
-        return $user->usertype === 'Employer' &&
-            $user->id === $jobOffer->idemployer;
+    public function delete($user, JobOffer $jobOffer) {
+        return $user instanceof User && 
+               $user->usertype === 'Employer' &&
+               $user->id === $jobOffer->idemployer;
     }
 
     /**
-     * Only the Employer can close their own job offer
+     * Custom Permission: Approve/Reject Status
+     * Only Admins can do this.
      */
-    public function close(User $user, JobOffer $jobOffer) {
-        return $user->usertype === 'Employer' &&
-            $user->id === $jobOffer->idemployer;
-    }
-
-    /**
-     * Only Job Seekers can favorite job offers
-     */
-    public function toggleFavorite(User $user, JobOffer $jobOffer) {
-        return $user->usertype === 'Job Seeker';
+    public function updateStatus($user, JobOffer $jobOffer) {
+        return false; 
     }
 }

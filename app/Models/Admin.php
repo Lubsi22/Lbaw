@@ -4,30 +4,25 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 
-class Admin extends Model 
-{
+
+class Admin extends Authenticatable {
     use HasFactory, Notifiable;
-    
+
     protected $table = 'admin';
     protected $primaryKey = 'idadmin';
     public $timestamps = false;
 
-    protected $fillable = [
-        'username', 
-        'email', 
-        'password'
-    ];
-    
+    protected $fillable = ['username', 'email', 'password'];
     protected $hidden = ['password'];
 
     public function checkLogin($identifier, $password) {
         $admin = self::where('username', $identifier)
-                     ->orWhere('email', $identifier)
-                     ->first();
+            ->orWhere('email', $identifier)
+            ->first();
 
         if ($admin && Hash::check($password, $admin->password)) {
             return $admin;
@@ -35,36 +30,33 @@ class Admin extends Model
 
         return false;
     }
-    
+
     /**
      * Stats for the Admin Dashboard
-    */
-    public static function getDashboardStats(): array
-    {
+     */
+    public static function getDashboardStats(): array {
         return [
             'total_users' => User::where('userstatus', 'Active')->count(),
             'total_admins' => self::count(),
-            
+
             'active_offers' => JobOffer::where('isactive', true)->count(),
             'pending_offers' => JobOffer::where('jobofferstatus', 'Pending')->count(),
             'rejected_offers' => JobOffer::where('jobofferstatus', 'Rejected')->count(),
             'closed_offers' => JobOffer::where('jobofferstatus', 'Closed')->count(),
-            
+
             'pending_reports' => Report::whereNull('idadmin')->count(),
-            
+
             'pending_appeals' => DB::table('appeal_unblock')
-            ->where('status', 'pending')
-            ->count(),
+                ->where('status', 'pending')
+                ->count(),
         ];
     }
 
-    public static function usernameExists(string $username): bool
-    {
+    public static function usernameExists(string $username): bool {
         return self::where('username', $username)->exists();
     }
-    
-    public static function getAllAdminEmails(): array
-    {
+
+    public static function getAllAdminEmails(): array {
         return self::pluck('email')->toArray();
     }
 
@@ -80,11 +72,10 @@ class Admin extends Model
         return User::where('id', $userId)->delete();
     }
 
-    public function reports()
-    {
+    public function reports() {
         return $this->hasMany(Report::class, 'idadmin');
     }
-    
+
     public static function getAllReports() {
         return Report::with(['user', 'jobOffer'])->orderByDesc('timestamp')->get();
     }
