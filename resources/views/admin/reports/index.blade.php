@@ -74,7 +74,7 @@
                         <td>{{ $report->jobOffer->employer->idemployer ?? $report->user->id ?? '' }}</td>
                         <td>
                             @if($report->user || $report->jobOffer)
-                                <a href="{{ url('/admin/users/' . $report->user) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
+                                <a href="{{ url('/admin/users/' . ($report->user->id ?? $report->jobOffer->employer->user->id)) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
                                     {{ $report->jobOffer->employer->user->name ?? $report->user->name ?? '' }}
                                 </a>
                             @else
