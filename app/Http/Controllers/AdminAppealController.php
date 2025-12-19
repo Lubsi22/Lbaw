@@ -53,7 +53,7 @@ class AdminAppealController extends Controller
             'idAdmin'     => Auth::id(),
         ]);
 
-        return redirect()->route('admin.appeals.index');
+        return redirect()->route('appeals.index');
     }
 }
 

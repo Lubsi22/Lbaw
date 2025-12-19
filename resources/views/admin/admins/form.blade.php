@@ -1,34 +1,36 @@
 <link rel="stylesheet" href="{{ asset('css/modal.css') }}">
 
-<div id="edit-user-modal" class="edit-modal" style="display:none;">
-    <div class="edit-modal-content">
-        <h3>Edit User Information</h3>
+<div id="admin-modal" class="admin-modal" style="display:none;">
+    <div class="admin-modal-content">
+        <h3 id="modal-title">Create New Admin</h3>
 
-        <form id="edit-user-form" method="POST">
+        <form id="admin-modal-form" method="POST">
             @csrf
-            @method('PUT') <div style="margin: .5rem 0;">
-                <label for="edit-name">Full Name</label>
-                <input id="edit-name" name="name" type="text" required style="width:100%; padding:.5rem;">
+            <input type="hidden" name="_method" id="form-method" value="POST">
+
+            <div style="margin: .5rem 0;">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" required style="width:100%; padding:.5rem;">
             </div>
 
             <div style="margin: .5rem 0;">
-                <label for="edit-username">Username</label>
-                <input id="edit-username" name="username" type="text" required style="width:100%; padding:.5rem;">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" required style="width:100%; padding:.5rem;">
             </div>
 
             <div style="margin: .5rem 0;">
-                <label for="edit-password">New Password (leave blank to keep current)</label>
-                <input id="edit-password" name="password" type="password" style="width:100%; padding:.5rem;">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" style="width:100%; padding:.5rem;">
             </div>
 
             <div style="margin: .5rem 0;">
-                <label for="edit-password-confirmation">Confirm New Password</label>
-                <input id="edit-password-confirmation" name="password_confirmation" type="password" style="width:100%; padding:.5rem;">
+                <label for="password_confirmation">Confirm Password</label>
+                <input id="password_confirmation" name="password_confirmation" type="password" style="width:100%; padding:.5rem;">
             </div>
 
             <div style="text-align:right; margin-top: 1rem;">
-                <button type="button" class="btn btn-cancel" id="edit-cancel">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="edit-submit">Update User</button>
+                <button type="button" class="btn btn-cancel" id="admin-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="admin-submit">Create Admin</button>
             </div>
         </form>
     </div>
@@ -36,80 +38,56 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const modal = document.getElementById('edit-user-modal');
-    const form = document.getElementById('edit-user-form');
-    const cancelBtn = document.getElementById('edit-cancel');
-    const submitBtn = document.getElementById('edit-submit');
+    const modal = document.getElementById('admin-modal');
+    const form = document.getElementById('admin-modal-form');
+    const cancelBtn = document.getElementById('admin-cancel');
+    const submitBtn = document.getElementById('admin-submit');
 
-    window.openEditModal = function(user) {
-        form.action = `/admin/users/${user.id}`; 
-
-        document.getElementById('edit-name').value = user.name || '';
-        document.getElementById('edit-username').value = user.username || '';
-
-        document.getElementById('edit-password').value = '';
-        document.getElementById('edit-password-confirmation').value = '';
-
+    window.openAdminModal = function() {
+        form.action = "{{ route('admins.store') }}"; 
+        form.reset();
         modal.style.display = 'flex';
     };
 
-    function closeEditModal() {
-        modal.style.display = 'none';
-        form.reset();
-    }
+    if (cancelBtn) cancelBtn.addEventListener('click', () => modal.style.display = 'none');
 
-    if (cancelBtn) cancelBtn.addEventListener('click', closeEditModal);
-
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) closeEditModal();
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
     });
 
-    if (form) {
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            if (submitBtn) submitBtn.disabled = true;
-
-            const formData = new FormData(form);
-            const token = document.querySelector('meta[name="csrf-token"]')?.content 
-                          || formData.get('_token');
-
-            try {
-                const resp = await fetch(form.action, {
-                    method: 'POST', 
-                    headers: {
-                        'X-CSRF-TOKEN': token,
-                        'Accept': 'application/json'
-                    },
-                    body: new URLSearchParams(Array.from(formData.entries()))
-                });
-
-                if (resp.ok) {
-                    closeEditModal();
-                    window.location.reload();
-                    return;
-                }
-
-                const result = await resp.json();
-                alert('Update failed: ' + (result.message || 'Server error'));
-            } catch (err) {
-                alert('Error submitting form: ' + err.message);
-            } finally {
-                if (submitBtn) submitBtn.disabled = false;
-            }
-        });
-    }
-
-    document.querySelectorAll('.open-edit-trigger').forEach(function(el) {
+    document.querySelectorAll('.open-create-trigger').forEach(el => {
         el.addEventListener('click', function(e) {
             e.preventDefault();
-            const userData = {
-                id: el.getAttribute('data-id'),
-                name: el.getAttribute('data-name'),
-                username: el.getAttribute('data-username')
-            };
-            openEditModal(userData);
+            openAdminModal();
         });
+    });
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+        try {
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                },
+                body: new URLSearchParams(Array.from(formData.entries()))
+            });
+
+            if (resp.ok) {
+                window.location.reload();
+            } else {
+                const res = await resp.json();
+                alert('Error: ' + res.message);
+            }
+        } catch (err) {
+            alert('Submission error');
+        } finally {
+            submitBtn.disabled = false;
+        }
     });
 });
 </script>

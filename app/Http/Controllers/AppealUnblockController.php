@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Mail;
 
 class AppealUnblockController extends Controller
 {
+    public function create()
+    {
+        return view('appeal.create');
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

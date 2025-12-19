@@ -129,14 +129,14 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
     Route::prefix('admins')->group(function () {
-        Route::get('/', [AdminController::class, 'indexAdmin'])->name('admin.admins.index');
+        Route::get('/', [AdminController::class, 'indexAdmin'])->name('admins.index');
+        Route::post('/', [AdminController::class, 'store'])->name('admins.store');
     });
 
     // Users Management
     Route::prefix('users')->group(function () {
         Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
         Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
-        Route::get('/{id}/edit', [AdminController::class, 'editUser'])->name('users.edit');
         Route::put('/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
         Route::patch('/{id}/activate', [AdminController::class, 'activate'])->name('users.activate');
@@ -162,9 +162,9 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // Appeals
     Route::get('/appeals', [AdminAppealController::class, 'index'])->name('appeals.index');
-    Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('appeals.show');
-    Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('appeals.accept');
-    Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('appeals.reject');
+    Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show');
+    Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
+    Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
 });
 
 Route::controller(NotificationsController::class)->group(function(){
