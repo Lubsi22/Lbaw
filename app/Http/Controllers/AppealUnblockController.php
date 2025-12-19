@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\AppealUnblock;
 use App\Models\Admin;
 use App\Mail\NewAppealUnblock;
@@ -21,6 +22,24 @@ class AppealUnblockController extends Controller {
             'email.exists' => 'No account is registered under this email.',
         ]);
 
+        $user = User::where('email', $request->email)->first();
+
+        if ($user && $user->userstatus !== 'Blocked') {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['email' => 'This account is not blocked']);
+        }
+
+        $existingAppeal = AppealUnblock::where('email', $request->email)
+            ->where('status', 'pending')
+            ->first();
+
+        if ($existingAppeal) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'You already have a pending appeal. Wait for our reply.');
+        }
+
         $user = \App\Models\User::where('email', $request->email)->first();
         if ($user && $user->userstatus !== 'Blocked') {
             return back()->withInput()->withErrors(['email' => 'This account is not blocked.']);
@@ -34,8 +53,8 @@ class AppealUnblockController extends Controller {
         ]);
 
         $adminEmails = Admin::pluck('email');
-
         if ($adminEmails->isNotEmpty()) {
+
             Mail::to($adminEmails)->send(new NewAppealUnblock($appeal));
         }
 

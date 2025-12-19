@@ -40,10 +40,9 @@
     <a class="stat-card" href="{{ url('/admin/jobs') }}" style="text-decoration: none; color: inherit;">
         <h3>Closed Job Offers</h3>
         <div class="number">{{ $stats['closed_offers'] }}</div>
-    </a>
-    <a class="stat-card" href="{{ route('admin.appeals.index') }}" style="text-decoration: none; color: inherit;">
-        <h3>Appeal Unblocks</h3>
-        <div class="number" style="color: var(--danger)">{{ $stats['pending_appeals'] }}</div>
-    </a>
+        <a class="stat-card" href="{{ route('admin.appeals.index') }}" style="text-decoration: none; color: inherit;">
+            <h3>Appeal Unblocks</h3>
+            <div class="number" style="color: var(--danger)">{{ $stats['pending_appeals'] }}</div>
+        </a>
 </div>
 @endsection

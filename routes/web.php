@@ -9,17 +9,13 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 
 use App\Http\Middleware\AdminAuth;
+use App\Models\Report;
 
 // Controllers
-use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminJobController;
-use App\Http\Controllers\AdminReportController;
-
-// Controllers
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
@@ -29,6 +25,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
+
 
 // Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
@@ -182,7 +179,20 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
         Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show');
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
-        Route::patch('/reports/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
+        Route::patch('/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
+
+        Route::get('/fix-sequence', function () {
+            try {
+                $max = Report::max('idreport') ?: 0;
+                $next = $max + 1;
+
+                DB::statement("ALTER SEQUENCE lbaw2524.report_idreport_seq RESTART WITH $next");
+
+                return "Sequence reset to $next.";
+            } catch (\Exception $e) {
+                return "Error: " . $e->getMessage();
+            }
+        })->name('reports.fix-sequence');
     });
 
     // Jobs Management
