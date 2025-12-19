@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\DB;
 
 class JobOffer extends Model
 {
@@ -48,6 +49,10 @@ class JobOffer extends Model
     public function employer(): BelongsTo
     {
         return $this->belongsTo(Employer::class, 'idemployer', 'idemployer');
+    }
+
+    public function userEmployer() {
+        return $this->belongsTo(User::class, 'idemployer', 'id');
     }
 
     protected function listofrequirements(): Attribute
@@ -95,4 +100,38 @@ class JobOffer extends Model
 
         return $items;
     }
+
+    /**
+     * Delete a Job Offer (Moderation action)
+     */
+    public static function deleteJobOffer(int $jobOfferId)
+    {
+        return DB::transaction(function () use ($jobOfferId) {
+            DB::table('favorite')->where('idoffer', $jobOfferId)->delete();
+            DB::table('report')->where('idoffer', $jobOfferId)->delete();
+            return self::where('idoffer', $jobOfferId)->delete();
+        });
+    }
+
+    /**
+     * Approve a Job Posting
+     */
+    public static function approveJobPosting(int $jobOfferId)
+    {
+        return self::where('idoffer', $jobOfferId)->update([
+            'jobofferstatus' => 'Approved',
+            'isactive' => true
+        ]);
+    }
+
+    /**
+     * Reject a Job Posting
+    */
+    public static function rejectJobPosting(int $jobOfferId)
+    {
+        return self::where('idoffer', $jobOfferId)
+            ->update(['jobofferstatus' => 'Rejected'
+        ]);
+    }
+
 }

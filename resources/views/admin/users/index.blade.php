@@ -47,7 +47,13 @@
                 <td>
                     <a href="{{ url('/admin/users/' . $user->id) }}" class="btn btn-outline">View</a>
                 </td>
+            </tr>@empty
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+                    No users found.
+                </td>
             </tr>
+            @endforelse
             @empty
             <tr>
                 <td colspan="6" style="text-align: center;">No results found.</td>

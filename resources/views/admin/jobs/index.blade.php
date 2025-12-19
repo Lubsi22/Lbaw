@@ -83,7 +83,7 @@
             @empty
             <tr>
                 <td colspan="6" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
-                    No job postings found in this category.
+                    No job postings found.
                 </td>
             </tr>
             @endforelse

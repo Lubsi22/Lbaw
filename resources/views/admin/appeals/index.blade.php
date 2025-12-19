@@ -11,9 +11,9 @@
         <th>Email</th>
         <th>Status</th>
         <th>Date</th>
-        <th></th>
+        <th>Action</th>
     </tr>
-    @foreach($appeals as $appeal)
+    @forelse($appeals as $appeal)
     <tr>
         <td>{{ $appeal->email }}</td>
         <td>
@@ -24,7 +24,13 @@
             <a href="{{ route('admin.appeals.show', $appeal->idAppeal) }}"class="btn btn-outline">View</a>
         </td>
     </tr>
-    @endforeach
+    @empty
+    <tr>
+        <td colspan="4" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+            No unblock requests found.
+        </td>
+    </tr>
+    @endforelse
 </table>
 </div>
 @endsection

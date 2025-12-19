@@ -45,40 +45,47 @@
             </div>
         </div>
 
-        @if($report->job_title)
-        <div class="field-group">
-            <label>Related Job Offer</label>
-            <div class="field-value">
-                <a href="#" style="color: var(--primary);">{{ $report->job_title }}</a>
+            @if($report->jobOffer)
+            <div class="field-group">
+                <label>Related Job Offer</label>
+                <div class="field-value">
+                    <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary);">
+                        {{ $report->jobOffer->title }}
+                    </a>
+                </div>
+            </div>
+            @endif
+        </div>
+
+        <div class="detail-card">
+            <h3>User Involved</h3>
+            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+            
+            <div class="field-group">
+                <label>Name</label>
+                <div class="field-value">{{ $report->user->name }}</div>
+            </div>
+
+            <div class="field-group">
+                <label>User ID</label>
+                <div class="field-value">#{{ $report->user->id }}</div>
+            </div>
+
+            <div class="field-group">
+                <label>User Type</label>
+                <div class="field-value">{{ $report->user->userType ?? $report->user->usertype }}</div>
+            </div>
+
+            <div class="field-group">
+                <label>Email</label>
+                <div class="field-value" style="font-size: 1rem;">{{ $report->user->email }}</div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <a href="{{ url('/admin/users/' . $report->user->id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    View User Information
+                </a>
             </div>
         </div>
-        @endif
     </div>
-
-    <div class="detail-card">
-        <h3>User Involved</h3>
-        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
-
-        <div class="field-group">
-            <label>Name</label>
-            <div class="field-value">{{ $report->user_name }}</div>
-        </div>
-
-        <div class="field-group">
-            <label>User ID</label>
-            <div class="field-value">#{{ $report->user_id }}</div>
-        </div>
-
-        <div class="field-group">
-            <label>Email</label>
-            <div class="field-value" style="font-size: 1rem;">{{ $report->user_email }}</div>
-        </div>
-
-        <div style="margin-top: 2rem;">
-            <a href="{{ url('/admin/users/' . $report->user_id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                View User Information
-            </a>
-        </div>
-    </div>
-</div>
 @endsection
