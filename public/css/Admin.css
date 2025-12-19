@@ -108,6 +108,12 @@
     box-sizing: border-box;
 }
 
+#admin-container .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
 #admin-container h1 {
     color: var(--text-dark);
     font-size: 2.7rem;
@@ -205,13 +211,15 @@
 }
 
 #admin-container .btn-primary,
-#admin-container .btn-block {
+#admin-container .btn-block,
+#admin-container .btn-new-admin {
     background-color: var(--primary);
     color: var(--white);
 }
 
 #admin-container .btn-primary:hover,
-#admin-container .btn-block:hover {
+#admin-container .btn-block:hover,
+#admin-container .btn-new-admin:hover {
     background-color: var(--primary-hover);
     color: var(--white);
 }

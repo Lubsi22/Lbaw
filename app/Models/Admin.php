@@ -13,7 +13,7 @@ class Admin extends Model
     use HasFactory, Notifiable;
     
     protected $table = 'admin';
-    protected $primaryKey = 'idAdmin';
+    protected $primaryKey = 'idadmin';
     public $timestamps = false;
 
     protected $fillable = [
@@ -34,18 +34,6 @@ class Admin extends Model
         }
 
         return false;
-    }
-
-    /**
-     * Create a new admin 
-     */
-    public function createAdmin($username, $email, $password): self
-    {
-        return self::create([
-            'username' => $username,
-            'email'    => $email,
-            'password' => Hash::make($password),
-        ]);
     }
     
     /**
@@ -94,7 +82,7 @@ class Admin extends Model
 
     public function reports()
     {
-        return $this->hasMany(Report::class, 'idAdmin');
+        return $this->hasMany(Report::class, 'idadmin');
     }
     
     public static function getAllReports() {

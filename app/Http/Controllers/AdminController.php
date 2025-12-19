@@ -74,22 +74,23 @@ class AdminController extends Controller {
         return view('admin.jobs.show', compact('job'));
     }
 
-    public function create()
-    {
-        return view('admin.create');
-    }
-
     public function store(Request $request)
     {
         $validated = $request->validate([
             'username' => 'required|unique:admin,username|max:255',
             'email'    => 'required|email|unique:admin,email',
-            'password' => 'required|min:8',
+            'password' => 'required|min:8|confirmed',
         ]);
+
+        $validated['password'] = bcrypt($validated['password']);
 
         Admin::create($validated);
 
-        return redirect()->route('admin.index')->with('success', 'Admin successfully created');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Admin successfully created'], 201);
+        }
+
+        return redirect()->route('admin.admins.index')->with('success', 'Admin successfully created');
     }
 
     /**

@@ -4,8 +4,11 @@
 
 @section('content')
 
-<header>
+<header class="admin-header">
     <h1>Admin Accounts</h1>
+    <a class="btn open-create-trigger btn-new-admin" href="#">
+        <i class="fas fa-"></i> Create New Admin
+    </a>
 </header>
 
 <div class="table-container">
@@ -15,7 +18,7 @@
                 <th>ID</th>
                 <th>Username</th>
                 <th>E-mail</th>
-            </tr>
+            </tr> 
         </thead>
         <tbody>
             @forelse($admins as $admin)
@@ -32,4 +35,7 @@
         </tbody>
     </table>
 </div>
+
+@include('admin.admins.form')
+
 @endsection

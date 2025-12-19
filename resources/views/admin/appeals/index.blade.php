@@ -11,7 +11,7 @@
         <th>Email</th>
         <th>Status</th>
         <th>Date</th>
-        <th></th>
+        <th>Action</th>
     </tr>
     @forelse($appeals as $appeal)
     <tr>
