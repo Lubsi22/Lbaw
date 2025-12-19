@@ -11,14 +11,14 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\AdminAuth;
 
 // Controllers
-use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-
-// Controllers
-use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminJobController;
+use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
@@ -26,8 +26,6 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
-
-// Auth Controllers
 use App\Http\Controllers\Auth\DeleteController;
 
 // --- Routes ---
@@ -45,9 +43,10 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
     Route::get('/profile', 'show')->name('profile.show');
     Route::get('/profile/edit', 'edit')->name('profile.edit');
     Route::patch('/profile', 'update')->name('profile.update');
-    Route::get('/profile/{id}', [ProfileController::class, 'showOther'])->name('profile.show.other')->whereNumber('id');
+    Route::get('/profile/{id}', 'showOther')->name('profile.show.other')->whereNumber('id');
 });
 
+// Job Offers (User Side)
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
     Route::get('job-offers/index', 'index')->name('job-offers.index');
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
@@ -66,56 +65,54 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
-Route::middleware('auth')->controller(FavoriteController::class)->group(function() {
+Route::middleware('auth')->controller(FavoriteController::class)->group(function () {
     Route::post('/job-offers/{id}/favorite', 'toggle')->name('favorites.toggle');
 });
 
+// Applications
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
     Route::get('/applications', 'show')->name('applications.show');
     Route::post('/job-offers/{id}/apply', 'apply')->name('job-offers.apply');
-    Route::delete('/applications/{id}', 'destroy')->name('applications.destroy');
+    Route::delete('/applications/{id}', 'destroy')->name('applications.destroy')->whereNumber('id');
     Route::patch('/applications/{id}/reject', 'reject')->name('applications.reject');
     Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
+    Route::get('applications/{id}/interview', 'interview')->name('applications.interview');
 });
 
-// Job Seeker Applications
+// Job Seeker Specific
 Route::middleware('auth')->controller(JobSeekerApplicationController::class)->group(function () {
     Route::get('/jobseeker/applications', 'applications')->name('jobseeker.applications');
     Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
     Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
     Route::get('/jobseeker/applications/{id}/interview', 'showInterviewDetails')->name('jobseeker.applications.interview');
+    Route::patch('/jobseeker/applications/{id}', 'update')->name('jobseeker.applications.update');
 });
 
-
+// Appeals (Unauthenticated)
 Route::controller(AppealUnblockController::class)->group(function () {
     Route::get('/appeal-unblock', 'create')->name('appeal.create');
     Route::post('/appeal-unblock', 'store')->name('appeal.store');
 });
 
-// Authentication
+// Authentication Routes
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
 });
 
-Route::controller(ForgotPasswordController::class)->group(function (){
+Route::controller(ForgotPasswordController::class)->group(function () {
     Route::get('/password/reset', 'showRequestForm')->name('password.request');
-    Route::post('/password/email', 'sendResetLink') -> name('password.email');
+    Route::post('/password/email', 'sendResetLink')->name('password.email');
 });
 
-Route::controller(ResetPasswordController::class)->group(function (){
+Route::controller(ResetPasswordController::class)->group(function () {
     Route::get('/password/reset/{token}', 'showResetForm')->name('password.reset');
-    Route::post('/password/reset', 'reset') -> name('password.update');
+    Route::post('/password/reset', 'reset')->name('password.update');
 });
 
-Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
-});
-
-Route::controller(DeleteController::class)->group(function () {
-    Route::delete('/deleteAccount', 'delete')->name('deleteAccount');
-});
+Route::get('/logout', [LogoutController::class, 'logout'])->name('logout');
+Route::delete('/deleteAccount', [DeleteController::class, 'delete'])->name('deleteAccount');
 
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRoleSelectionForm')->name('register');
@@ -123,11 +120,13 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
+// --- PROTECTED ADMIN PANEL ---
 Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
+    // Admin Accounts Management
     Route::prefix('admins')->group(function () {
         Route::get('/', [AdminController::class, 'indexAdmin'])->name('admins.index');
         Route::post('/', [AdminController::class, 'store'])->name('admins.store');
@@ -136,8 +135,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Users Management
     Route::prefix('users')->group(function () {
         Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
-        Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
-        Route::put('/{id}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show')->whereNumber('id');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
         Route::patch('/{id}/activate', [AdminController::class, 'activate'])->name('users.activate');
         Route::delete('/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
@@ -147,27 +145,43 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     Route::prefix('reports')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
         Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
-        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show');
+        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
-        Route::patch('/reports/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
+        Route::patch('/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
+        
+        Route::get('/fix-sequence', function () {
+            try {
+                $max = Report::max('idreport') ?: 0;
+                $next = $max + 1;
+                
+                DB::statement("ALTER SEQUENCE lbaw2524.report_idreport_seq RESTART WITH $next");
+
+                return "Sequence reset to $next.";
+            } catch (\Exception $e) {
+                return "Error: " . $e->getMessage();
+            }
+        })->name('reports.fix-sequence');
     });
 
     // Jobs Management
     Route::prefix('jobs')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('jobs.index');
-        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show');
+        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show')->whereNumber('id');
         Route::patch('/{id}/status', [AdminController::class, 'updateStatus'])->name('jobs.updateStatus');
         Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');
     });
 
-    // Appeals
-    Route::get('/appeals', [AdminAppealController::class, 'index'])->name('appeals.index');
-    Route::get('/appeals/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show');
-    Route::post('/appeals/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
-    Route::post('/appeals/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
+    // Appeals Management
+    Route::prefix('appeals')->group(function () {
+        Route::get('/', [AdminAppealController::class, 'index'])->name('appeals.index');
+        Route::get('/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show')->whereNumber('id');
+        Route::post('/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
+        Route::post('/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
+    });
 });
 
-Route::controller(NotificationsController::class)->group(function(){
+// Notifications
+Route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications', 'show')->name('notifications.show');
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Services\JobMatchingService;
 
+
 class JobOfferController extends Controller {
 
     public function index(Request $request) {

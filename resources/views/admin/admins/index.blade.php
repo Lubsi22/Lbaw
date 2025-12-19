@@ -7,7 +7,7 @@
 <header class="admin-header">
     <h1>Admin Accounts</h1>
     <a class="btn open-create-trigger btn-new-admin" href="#">
-        <i class="fas fa-"></i> Create New Admin
+        <i class="fas fa-plus"></i> Create New Admin
     </a>
 </header>
 

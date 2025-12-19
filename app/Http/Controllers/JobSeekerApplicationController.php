@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Application;
+use Illuminate\Support\Facades\Storage;
+
 
 class JobSeekerApplicationController extends Controller {
 
@@ -55,5 +57,38 @@ class JobSeekerApplicationController extends Controller {
         }
 
         return view('pages.jobseeker.interview-details', compact('application'));
+    }
+
+
+    public function update(Request $request, $id) {
+        $application = Application::findOrFail($id);
+
+        if ($application->status !== 'Sent') {
+            return back()->with('error', 'You can only edit applications that are pending review.');
+        }
+
+        $request->validate([
+            'brief_description' => 'required|string|max:10000',
+            'cv' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120', 
+        ]);
+
+        // Update Description
+        $application->briefdescription = $request->input('brief_description');
+
+        // Update CV if new file is uploaded
+        if ($request->hasFile('cv')) {
+            // 1. Delete old file
+            if ($application->cvimagepath && Storage::exists('public/' . $application->cvimagepath)) {
+                Storage::delete('public/' . $application->cvimagepath);
+            }
+
+            // 2. Store new file
+            $path = $request->file('cv')->store('applications', 'public');
+            $application->cvimagepath = $path;
+        }
+
+        $application->save();
+
+        return back()->with('success', 'Application updated successfully.');
     }
 }

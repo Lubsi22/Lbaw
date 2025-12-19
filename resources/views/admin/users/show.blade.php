@@ -4,8 +4,8 @@
 
 @section('content')
 <div style="margin-bottom: 1rem;">
-    <a href="{{ url('/admin/users') }}" style="color: var(--text-light); text-decoration: none;">
-        <i class="fas fa-arrow-left"></i> Back to Users
+    <a href="{{ url()->previous() }}" style="color: var(--text-light); text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
