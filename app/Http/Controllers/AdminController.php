@@ -7,8 +7,6 @@ use App\Models\JobOffer;
 use App\Models\Admin; 
 use App\Models\User; 
 use App\Models\Report; 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller {
 
@@ -98,6 +96,10 @@ class AdminController extends Controller {
     */
     public function updateStatus(Request $request, $id)
     {
+        $job = JobOffer::findOrFail($id);
+
+        $this->authorize('updateStatus', $job);
+
         $request->validate([
             'status' => 'required|in:Approved,Rejected',
         ]);
@@ -108,7 +110,7 @@ class AdminController extends Controller {
             JobOffer::rejectJobPosting($id);
         }
         
-        return redirect()->back()->with('success', 'Job status updated to ' . $request->status);
+        return redirect()->back()->with('success', 'Job status updated.');
     }
 
     /**
@@ -116,10 +118,13 @@ class AdminController extends Controller {
     */
     public function destroy($id)
     {
+        $job = JobOffer::findOrFail($id);
+
+        $this->authorize('delete', $job);
+
         JobOffer::deleteJobOffer($id);
-        return redirect()->route('jobs.index')->with('success', 'Job offer deleted successfully.');
+        return redirect()->route('jobs.index')->with('success', 'Job deleted.');
     }
-    
     public function indexUsers() {
         $users = User::all();
         return view('admin.users.index', compact('users'));

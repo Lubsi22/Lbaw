@@ -6,28 +6,31 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Notifications;
 use App\Models\JobOffer;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
 
 
-class NotificationsController extends Controller{
+class NotificationsController extends Controller {
 
 
-    public function show(){
+    public function show() {
         $user = Auth()->user()->id;
+        Gate::authorize('viewAny', Notifications::class);
         $notifications = Notifications::where('id', $user)->orderBy('timestamp', 'desc')->get();
 
-        return view('notifications.notifications',
-        [
-            'notifications' => $notifications
-        ]
-    );
-
+        return view(
+            'notifications.notifications',
+            [
+                'notifications' => $notifications
+            ]
+        );
     }
 
-    public function markRead($id){
+    public function markRead($id) {
         $notification = Notifications::findOrFail($id);
-        if ($notification->id != auth()->id()) {
-            return response()->json(['success' => false], 403);
-        }
+
+        Gate::authorize('update', $notification);
+
         if (!$notification->isread) {
             $notification->isread = true;
             $notification->save();
@@ -36,44 +39,34 @@ class NotificationsController extends Controller{
         return response()->json(['success' => true, 'isread' => $notification->isread]);
     }
 
-    public function destroy($id){
+    public function destroy($id) {
         $notification = Notifications::findOrFail($id);
-        if ($notification->id != auth()->id()) {
-            return response()->json(['success' => false], 403);
-        }
+        Gate::authorize('delete', $notification);
         $notification->delete();
 
         return response()->json(['success' => true]);
     }
 
-    public function detail($id){
+    public function detail($id) {
         $notification = Notifications::findOrFail($id);
-        // Ensure the notification belongs to the current user
-        if ($notification->id != auth()->user()->id) {
-            abort(403);
+        
+        Gate::authorize('view', $notification);
+
+        if (!$notification->isread) {
+            $notification->isread = true;
+            $notification->save();
         }
 
         $content = strtolower($notification->content);
 
         // Check for application status notifications
         if (str_contains($content, 'application for') && (str_contains($content, 'accepted') || str_contains($content, 'rejected'))) {
-            // Mark as read before redirecting
-            if (!$notification->isread) {
-                $notification->isread = true;
-                $notification->save();
-            }
-            
+        
             return redirect()->route('jobseeker.applications');
         }
 
         // Check if this is a new application notification for employers
         if (str_contains($content, 'received a new application')) {
-            // Mark as read before redirecting
-            if (!$notification->isread) {
-                $notification->isread = true;
-                $notification->save();
-            }
-            
             return redirect()->route('applications.show');
         }
 
@@ -87,11 +80,6 @@ class NotificationsController extends Controller{
                     $title = trim(substr($notification->content, $colon_pos + 1));
                     $job = \App\Models\JobOffer::where('title', $title)->first();
                     if ($job) {
-                        // Mark as read before redirecting
-                        if (!$notification->isread) {
-                            $notification->isread = true;
-                            $notification->save();
-                        }
                         return redirect()->route('job-offers.show', $job->idoffer);
                     }
                 }
@@ -100,11 +88,6 @@ class NotificationsController extends Controller{
                 // Fallback to number if title not found
                 preg_match('/\d+/', $notification->content, $matches);
                 if (!empty($matches)) {
-                    // Mark as read before redirecting
-                    if (!$notification->isread) {
-                        $notification->isread = true;
-                        $notification->save();
-                    }
                     return redirect()->route('job-offers.show', $matches[0]);
                 }
             }
@@ -114,17 +97,10 @@ class NotificationsController extends Controller{
         if (str_contains($content, 'report')) {
             preg_match('/\d+/', $notification->content, $matches);
             if (!empty($matches)) {
-                // Mark as read before redirecting
-                if (!$notification->isread) {
-                    $notification->isread = true;
-                    $notification->save();
-                }
                 return redirect("/reports/{$matches[0]}");
             }
         }
 
         return view('notifications.detail', compact('notification'));
     }
-
-
 }

@@ -7,11 +7,15 @@ use App\Models\JobOffer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Services\JobMatchingService;
+use Illuminate\Support\Facades\Gate;
+
+use Illuminate\Support\Facades\DB;
 
 
 class JobOfferController extends Controller {
 
     public function index(Request $request) {
+
         $queryBuilder = JobOffer::where('isactive', true)
             ->where('jobofferstatus', 'Approved')
             ->with('employer.user');
@@ -54,13 +58,25 @@ class JobOfferController extends Controller {
 
         $sort = $request->input('sort');
         switch ($sort) {
-            case 'startdate_asc': $queryBuilder->orderBy('startdate', 'asc'); break;
-            case 'enddate_asc': $queryBuilder->orderBy('enddate', 'asc'); break;
-            case 'enddate_desc': $queryBuilder->orderBy('enddate', 'desc'); break;
-            case 'salary_asc': $queryBuilder->orderBy('salary', 'asc'); break;
-            case 'salary_desc': $queryBuilder->orderBy('salary', 'desc'); break;
-            case 'date_desc': 
-            default: $queryBuilder->orderBy('startdate', 'desc'); break;
+            case 'startdate_asc':
+                $queryBuilder->orderBy('startdate', 'asc');
+                break;
+            case 'enddate_asc':
+                $queryBuilder->orderBy('enddate', 'asc');
+                break;
+            case 'enddate_desc':
+                $queryBuilder->orderBy('enddate', 'desc');
+                break;
+            case 'salary_asc':
+                $queryBuilder->orderBy('salary', 'asc');
+                break;
+            case 'salary_desc':
+                $queryBuilder->orderBy('salary', 'desc');
+                break;
+            case 'date_desc':
+            default:
+                $queryBuilder->orderBy('startdate', 'desc');
+                break;
         }
 
         $cards = $queryBuilder->paginate(20);
@@ -79,14 +95,18 @@ class JobOfferController extends Controller {
 
     public function show($id) {
         $job_offer = JobOffer::findOrFail($id);
+        Gate::authorize('view', arguments: $job_offer);
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
     public function create() {
+        Gate::authorize('create', JobOffer::class);
         return view('pages.job-offers.create');
     }
 
     public function store(Request $request, JobMatchingService $jobMatchingService) {
+        Gate::authorize('create', JobOffer::class);
+
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'tag' => 'nullable|string|max:255',
@@ -106,10 +126,6 @@ class JobOfferController extends Controller {
         }
 
         $user = Auth::user();
-        if ($user->usertype !== 'Employer') {
-            abort(403, 'Unauthorized');
-        }
-
         $employer = $user->employer;
 
         // Process arrays
@@ -130,7 +146,7 @@ class JobOfferController extends Controller {
             'schedule' => $request->schedule,
             'startdate' => $request->startdate,
             'enddate' => $request->enddate,
-            'jobofferstatus' => 'Pending', 
+            'jobofferstatus' => 'Pending',
             'isactive' => false,
             'idemployer' => $employer->idemployer,
         ]);
@@ -141,18 +157,16 @@ class JobOfferController extends Controller {
     }
 
     public function edit($id) {
-        $user = Auth::user();
-        if ($user->usertype !== 'Employer') abort(403, 'Unauthorized');
-
-        $employer = $user->employer;
         $jobOffer = JobOffer::findOrFail($id);
-
-        if ($jobOffer->idemployer !== $employer->idemployer) abort(403, 'Unauthorized');
+        Gate::authorize('update', $jobOffer);
 
         return view('pages.job-offers.edit', compact('jobOffer'));
     }
 
     public function update(Request $request, $id) {
+        $jobOffer = JobOffer::findOrFail($id);
+        Gate::authorize('update', $jobOffer);
+
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'tag' => 'nullable|string|max:255',
@@ -168,14 +182,6 @@ class JobOfferController extends Controller {
         ]);
 
         if ($validator->fails()) return redirect()->back()->withErrors($validator)->withInput();
-
-        $user = Auth::user();
-        if ($user->usertype !== 'Employer') abort(403, 'Unauthorized');
-
-        $employer = $user->employer;
-        $jobOffer = JobOffer::findOrFail($id);
-
-        if ($jobOffer->idemployer !== $employer->idemployer) abort(403, 'Unauthorized');
 
         $requirements = $request->listOfRequirements ? array_filter(array_map('trim', explode("\n", $request->listOfRequirements))) : [];
         $contacts = $request->listOfContacts ? array_filter(array_map('trim', explode("\n", $request->listOfContacts))) : [];
@@ -202,28 +208,30 @@ class JobOfferController extends Controller {
     }
 
     public function destroy($id) {
-        $user = Auth::user();
-        if ($user->usertype !== 'Employer') abort(403, 'Unauthorized');
-
-        $employer = $user->employer;
         $jobOffer = JobOffer::findOrFail($id);
+        Gate::authorize('delete', $jobOffer);
 
-        if ($jobOffer->idemployer !== $employer->idemployer) abort(403, 'Unauthorized');
+        DB::transaction(function () use ($jobOffer) {
 
-        $jobOffer->favorites()->detach();
-        $jobOffer->delete();
+            if (method_exists($jobOffer, 'favorites')) {
+                $jobOffer->favorites()->detach();
+            } else {
+                DB::table('favorite')->where('idoffer', $jobOffer->idoffer)->delete();
+            }
+           
+            DB::table('application')->where('idoffer', $jobOffer->idoffer)->delete();
+
+            DB::table('report')->where('idoffer', $jobOffer->idoffer)->delete();
+
+            $jobOffer->delete();
+        });
 
         return redirect()->route('profile.show')->with('success', 'Job offer deleted successfully!');
     }
 
     public function close($id) {
-        $user = Auth::user();
-        if ($user->usertype !== 'Employer') abort(403, 'Unauthorized');
-
-        $employer = $user->employer;
         $jobOffer = JobOffer::findOrFail($id);
-
-        if ($jobOffer->idemployer !== $employer->idemployer) abort(403, 'Unauthorized');
+        Gate::authorize('close', $jobOffer);
 
         $jobOffer->update(['jobofferstatus' => 'Closed', 'isactive' => false]);
 
@@ -237,12 +245,23 @@ class JobOfferController extends Controller {
         }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
-
     public function favorites() {
         $favoritedOffers = Auth::user()->favorites()
             ->where('jobofferstatus', 'Approved')
             ->where('isactive', true)
             ->paginate(20);
         return view('pages.favorites', ['jobOffers' => $favoritedOffers]);
+    }
+
+    public function toggleFavorite($id) {
+        $jobOffer = JobOffer::findOrFail($id);
+
+        Gate::authorize('toggleFavorite', $jobOffer);
+
+        $user = Auth::user();
+
+        $user->favorites()->toggle($jobOffer->idoffer);
+
+        return redirect()->back();
     }
 }

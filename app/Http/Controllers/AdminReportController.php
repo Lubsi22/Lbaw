@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Report;
 
 class AdminReportController extends Controller {
 
     public function index(Request $request) {
+
+        $this->authorize('viewAny', Report::class);
 
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status');
@@ -19,7 +22,6 @@ class AdminReportController extends Controller {
         if (!empty($timestamp) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $timestamp)) {
             $validDate = true;
         }
-
 
         $sql = "
             SELECT 
