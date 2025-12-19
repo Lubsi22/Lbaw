@@ -134,7 +134,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // Users Management
     Route::prefix('users')->group(function () {
-        Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
+        Route::get('/', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show')->whereNumber('id');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
         Route::patch('/{id}/activate', [AdminController::class, 'activate'])->name('users.activate');
@@ -144,6 +144,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Reports Management
     Route::prefix('reports')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
+        Route::get('/', [AdminReportController::class, 'index'])->name('reports.index');
         Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
         Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
@@ -166,6 +167,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Jobs Management
     Route::prefix('jobs')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('jobs.index');
+        Route::get('/', [AdminJobController::class, 'index'])->name('jobs.index');
         Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show')->whereNumber('id');
         Route::patch('/{id}/status', [AdminController::class, 'updateStatus'])->name('jobs.updateStatus');
         Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');

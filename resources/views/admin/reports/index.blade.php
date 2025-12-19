@@ -36,7 +36,7 @@
 
             <div class="filter-group">
                 <label for="date-input">Date</label>
-                <input type="text" id="date-input" name="date" placeholder="Date (YYYY-MM-DD)" class="search-input" value="{{ request('timestamp') }}">
+                <input type="date" id="date-input" name="timestamp" class="search-input" value="{{ request('timestamp') }}">
             </div>
 
             <div style="grid-column: 1 / -1; display: flex; gap: 15px; align-items: flex-end;">

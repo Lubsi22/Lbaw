@@ -12,14 +12,14 @@ class Report extends Model {
     protected $fillable = ['title', 'comment', 'timestamp', 'idoffer', 'id', 'idadmin'];
 
     public function user() {
-        return $this->belongsTo(User::class, 'id', 'id');
+        return $this->belongsTo(User::class, 'id');
     }
 
     public function jobOffer() {
-        return $this->belongsTo(JobOffer::class, 'idoffer', 'idoffer');
+        return $this->belongsTo(JobOffer::class, 'idoffer');
     }
 
     public function admin() {
-        return $this->belongsTo(Admin::class, 'idadmin', 'idadmin');
+        return $this->belongsTo(User::class, 'idadmin'); 
     }
 }

@@ -34,7 +34,7 @@
             <tr>
                 <td>#{{ $job->idoffer }}</td>
                 <td>{{ $job->title }}</td>
-                <td>{{ $job->employer->user->name ?? '' }}</td>
+                <td>{{ $job->userEmployer->name ?? $job->employer->user->name ?? '' }}</td>
                 <td>
                     <div style="font-weight: 500;">
                         {{ \Carbon\Carbon::parse($job->enddate)->format('d M Y') }}

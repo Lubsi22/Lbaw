@@ -31,7 +31,16 @@ class AdminUserController extends Controller {
             });
         }
 
-        $users = $usersQuery->orderBy('id', 'desc')->get();
+        $users = $usersQuery->orderByRaw("
+            CASE userstatus
+                WHEN 'Active' THEN 1
+                WHEN 'Blocked' THEN 2
+                WHEN 'Deleted' THEN 3
+                ELSE 4
+            END ASC
+        ")
+        ->orderBy('id', 'asc')
+        ->get();
 
         return view('admin.users.index', ['users' => $users]);
     }

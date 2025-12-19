@@ -3,93 +3,77 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Models\Report;
+use Carbon\Carbon;     
+use Illuminate\Support\Facades\Log;
 
-class AdminReportController extends Controller {
+class AdminReportController extends Controller 
+{
+    public function index(Request $request) 
+    {
+        $q = trim((string) $request->query('search', ''));
+        $status = $request->query('status');
+        $type = $request->query('type');
+        $userId = trim((string) $request->query('user_id', ''));
+        $date = $request->query('timestamp');
 
-    public function index(Request $request) {
+        $query = Report::with(['user', 'jobOffer.employer', 'admin']);
 
-        $search = trim((string) $request->input('search', ''));
-        $status = $request->input('status');
-        $type   = $request->input('type');
-        $userId = trim((string) $request->input('user_id', ''));
-        $timestamp = $request->input('date');
+        if ($q !== '') {
+            $query->where(function ($qb) use ($q) {
+                $qb->whereRaw(
+                    "to_tsvector('english', coalesce(title,'')) @@ plainto_tsquery('english', ?)",
+                    [$q]
+                )
+                ->orWhere('title', 'ilike', "%{$q}%")
+                ->orWhereHas('user', function ($u) use ($q) {
+                    $u->where('name', 'ilike', "%{$q}%");
+                })
+                ->orWhereHas('jobOffer', function ($j) use ($q) {
+                    $j->where('title', 'ilike', "%{$q}%");
+                });
 
-        $validDate = false;
-        if (!empty($timestamp) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $timestamp)) {
-            $validDate = true;
-        }
-
-
-        $sql = "
-            SELECT 
-                r.idReport,
-                r.title,
-                r.timestamp,
-                r.idAdmin,
-                u.id as user_id,
-                u.name as user_name,
-                u.userType,
-                u.userStatus,
-                j.title as job_title,
-                j.idOffer
-            FROM lbaw2524.report r
-            LEFT JOIN lbaw2524.job_offer j ON r.idOffer = j.idOffer
-            LEFT JOIN lbaw2524.users u ON u.id = COALESCE(r.id, j.idEmployer)
-        ";
-
-        $params = [];
-        $conditions = [];
-
-        if ($search !== '') {
-            $conditions[] = "(
-                to_tsvector('english', 
-                    COALESCE(r.title, '') || ' ' || 
-                    COALESCE(u.name, '') || ' ' || 
-                    COALESCE(j.title, '')
-                ) @@ plainto_tsquery('english', ?)
-                OR r.title ILIKE ?
-                OR u.name ILIKE ?
-                OR j.title ILIKE ?
-                OR CAST(r.idReport AS TEXT) ILIKE ?
-            )";
-            $params[] = $search;
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
+                if (is_numeric($q)) {
+                    $qb->orWhere('idreport', '=', (int)$q)
+                       ->orWhere('idoffer', '=', (int)$q);
+                }
+            });
         }
 
         if ($status === 'handled') {
-            $conditions[] = "r.idAdmin IS NOT NULL";
+            $query->whereNotNull('idadmin');
         } elseif ($status === 'pending') {
-            $conditions[] = "r.idAdmin IS NULL";
+            $query->whereNull('idadmin');
         }
 
         if ($type === 'job_offer') {
-            $conditions[] = "r.idOffer IS NOT NULL";
+            $query->whereNotNull('idoffer');
         } elseif ($type === 'profile') {
-            $conditions[] = "r.idOffer IS NULL";
+            $query->whereNull('idoffer');
         }
 
         if ($userId !== '') {
-            $conditions[] = "u.id = ?";
-            $params[] = $userId;
+            $query->where(function($qb) use ($userId) {
+                $qb->where('id', $userId) 
+                  ->orWhereHas('jobOffer', function($j) use ($userId) {
+                      $j->where('idemployer', $userId); 
+                  });
+            });
         }
 
-        if ($validDate) {
-            $conditions[] = "r.timestamp::date = ?";
-            $params[] = $timestamp;
+        $date = $request->query('timestamp');
+
+        if (!empty($date)) {
+            try {
+                $parsedDate = Carbon::parse($date)->toDateString();
+                $query->whereDate('timestamp', $parsedDate);
+            } catch (\Exception $e) {
+                \Log::error("Error: " . $e->getMessage());
+            }
         }
 
-        if (count($conditions) > 0) {
-            $sql .= " WHERE " . implode(' AND ', $conditions);
-        }
+        $reports = $query->orderBy('timestamp', 'asc')->get();
 
-        $sql .= " ORDER BY r.timestamp DESC";
-
-        $reports = DB::select($sql, $params);
-
-        return view('admin.reports.index', ['reports' => $reports]);
+        return view('admin.reports.index', compact('reports'));
     }
 }

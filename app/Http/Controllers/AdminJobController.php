@@ -15,9 +15,7 @@ class AdminJobController extends Controller {
     public function index(Request $request) {
         $q = trim((string) $request->query('search', ''));
 
-        $jobsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true)
-            ->where('enddate', '>', now());
+        $jobsQuery = JobOffer::with('employer.user');
 
         if ($q !== '') {
             $jobsQuery->where(function ($qb) use ($q) {
@@ -39,7 +37,7 @@ class AdminJobController extends Controller {
             });
         }
 
-        $jobs = $jobsQuery->orderBy('idoffer', 'desc')->get();
+        $jobs = $jobsQuery->orderBy('idoffer', 'asc')->get();
 
         return view('admin.jobs.index', ['jobs' => $jobs]);
     }

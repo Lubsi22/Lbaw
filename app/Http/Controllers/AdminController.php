@@ -121,11 +121,6 @@ class AdminController extends Controller {
         JobOffer::deleteJobOffer($id);
         return redirect()->route('jobs.index')->with('success', 'Job offer deleted successfully.');
     }
-    
-    public function indexUsers() {
-        $users = User::all();
-        return view('admin.users.index', compact('users'));
-    }
 
     public function showUser($id)
     {
