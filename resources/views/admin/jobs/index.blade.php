@@ -34,28 +34,9 @@
             <tr>
                 <td>#{{ $job->idoffer }}</td>
                 <td>{{ $job->title }}</td>
-                <td>{{ $job->company_name ?? $job->name ?? $job->poster_name ?? '' }}</td>
+                <td>{{ $job->employer->user->name ?? '' }}</td>
                 <td>
                     {{ \Carbon\Carbon::parse($job->enddate)->toDateString() }}
-                </td>
-                <td>
-                    @php
-                        $statusLabel = $job->jobofferstatus;
-
-                        if ($job->jobofferstatus === 'Approved') {
-                            $statusLabel = 'Active';
-                            $badgeClass = 'active'; 
-                        } elseif ($job->jobofferstatus === 'Pending') {
-                            $badgeClass = 'pending'; 
-                        } elseif ($job->jobofferstatus === 'Rejected') {
-                            $badgeClass = 'rejected';
-                        } elseif ($job->jobofferstatus === 'Closed') {
-                            $badgeClass = 'closed';
-                        }
-                    @endphp
-                    <span class="badge {{ $badgeClass }}">
-                        {{ $statusLabel }}
-                    </span>
                 </td>
                 <td>
                     @php

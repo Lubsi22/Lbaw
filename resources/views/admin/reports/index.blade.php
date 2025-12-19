@@ -71,15 +71,12 @@
                     @forelse($reports as $report)
                     <tr>
                         <td>#{{ $report->idreport }}</td>
-                        <td>{{ $report->user->id}}</td>
+                        <td>{{ $report->jobOffer->employer->idemployer ?? $report->user->id ?? '' }}</td>
                         <td>
-                            @if($report->user)
-                                <a href="{{ url('/admin/users/' . $report->user->id) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
-                                    {{ $report->user->username ?? $report->user->name }}
+                            @if($report->user || $report->jobOffer)
+                                <a href="{{ url('/admin/users/' . $report->user) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
+                                    {{ $report->jobOffer->employer->user->name ?? $report->user->name ?? '' }}
                                 </a>
-                                <div style="font-size: 0.85rem; color: var(--text-light);">
-                                    ID: {{ $report->id }}
-                                </div>
                             @else
                                 <span style="color: var(--text-light);">Unknown User</span>
                             @endif

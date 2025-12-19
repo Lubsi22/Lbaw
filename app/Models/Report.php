@@ -9,7 +9,7 @@ class Report extends Model {
     protected $primaryKey = 'idreport';
     public $timestamps = false;
 
-    protected $fillable = ['title', 'comment', 'timestamp', 'idOffer', 'id', 'idAdmin'];
+    protected $fillable = ['title', 'comment', 'timestamp', 'idoffer', 'id', 'idadmin'];
 
     public function user() {
         return $this->belongsTo(User::class, 'id', 'id');

@@ -45,47 +45,57 @@
             </div>
         </div>
 
-            @if($report->jobOffer)
-            <div class="field-group">
-                <label>Related Job Offer</label>
-                <div class="field-value">
-                    <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary);">
-                        {{ $report->jobOffer->title }}
-                    </a>
-                </div>
+        @if($report->jobOffer)
+        <div class="field-group">
+            <label>Related Job Offer</label>
+            <div class="field-value">
+                <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary); font-weight: bold;">
+                    {{-- Corrigido: Aceder ao título em vez de imprimir o objeto --}}
+                    {{ $report->jobOffer->title }}
+                </a>
             </div>
-            @endif
         </div>
+        @endif
+    </div>
 
-        <div class="detail-card">
-            <h3>User Involved</h3>
-            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
-            
+    @php
+        // Definir o utilizador alvo (quem reportou ou o dono da oferta)
+        $targetUser = $report->user ?? $report->jobOffer->employer->user ?? null;
+    @endphp
+
+    <div class="detail-card">
+        <h3>User Involved</h3>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+        
+        @if($targetUser)
             <div class="field-group">
                 <label>Name</label>
-                <div class="field-value">{{ $report->user->name }}</div>
+                <div class="field-value">{{ $targetUser->name }}</div>
             </div>
 
             <div class="field-group">
                 <label>User ID</label>
-                <div class="field-value">#{{ $report->user->id }}</div>
+                <div class="field-value">#{{ $targetUser->id }}</div>
             </div>
 
             <div class="field-group">
                 <label>User Type</label>
-                <div class="field-value">{{ $report->user->userType ?? $report->user->usertype }}</div>
+                <div class="field-value"><span class="badge">{{ $targetUser->usertype }}</span></div>
             </div>
 
             <div class="field-group">
                 <label>Email</label>
-                <div class="field-value" style="font-size: 1rem;">{{ $report->user->email }}</div>
+                <div class="field-value">{{ $targetUser->email }}</div>
             </div>
 
             <div style="margin-top: 2rem;">
-                <a href="{{ url('/admin/users/' . $report->user->id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <a href="{{ url('/admin/users/' . $targetUser->id) }}" class="btn btn-primary" style="width: 100%; display: flex; justify-content: center;">
                     View User Information
                 </a>
             </div>
-        </div>
+        @else
+            <p style="color: #777; font-style: italic;">No user information available.</p>
+        @endif
     </div>
+</div>
 @endsection
