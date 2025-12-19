@@ -18,13 +18,23 @@
     </div>
 
     <div class="action-buttons">
-        <form action="{{ url('/admin/reports/' . $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss and delete this report?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-outline">
-                <i class="fas fa-check"></i> Mark as Resolved (Delete)
-            </button>
-        </form>
+        @if($report->idadmin)
+            <form action="{{ route('reports.destroy', $report->idreport) }}" method="POST" onsubmit="return confirm('Delete this report?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline btn-delete">
+                    <i class="fas fa-trash"></i> Delete Handled Report
+                </button>
+            </form>
+        @else 
+            <form action="{{ route('reports.claim', $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss this report?');">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn-outline">
+                    <i class="fas fa-check"></i> Mark as Resolved
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -50,7 +60,6 @@
             <label>Related Job Offer</label>
             <div class="field-value">
                 <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary); font-weight: bold;">
-                    {{-- Corrigido: Aceder ao título em vez de imprimir o objeto --}}
                     {{ $report->jobOffer->title }}
                 </a>
             </div>
@@ -59,7 +68,6 @@
     </div>
 
     @php
-        // Definir o utilizador alvo (quem reportou ou o dono da oferta)
         $targetUser = $report->user ?? $report->jobOffer->employer->user ?? null;
     @endphp
 

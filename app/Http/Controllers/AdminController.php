@@ -232,15 +232,15 @@ class AdminController extends Controller {
         $report = Report::findOrFail($id);
         $report->delete();
 
-        return redirect()->route('reports.index')->with('success', 'Report resolved.');
+        return redirect()->route('reports.index')->with('success', 'Report resolved and deleted.');
     }
 
     public function claimReport(Request $request, $id)
     {
         $report = Report::findOrFail($id);
-        $adminId = auth()->guard('admin')->user()->idAdmin ?? session('admin_id');
-
-        $report->idAdmin = $adminId;
+        $admin = Admin::where('username', session('admin_name'))->first()->idadmin;
+        
+        $report->idadmin = $admin;
         $report->save();
 
         return redirect()->back()->with('success', 'Report handled.');

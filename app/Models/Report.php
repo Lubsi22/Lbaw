@@ -20,6 +20,6 @@ class Report extends Model {
     }
 
     public function admin() {
-        return $this->belongsTo(User::class, 'idadmin'); 
+        return $this->belongsTo(Admin::class, 'idadmin'); 
     }
 }

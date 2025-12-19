@@ -13,7 +13,8 @@ class AdminUserController extends Controller {
         $type = $request->query('usertype'); 
         $userId = trim((string) $request->query('user_id', ''));
 
-        $usersQuery = User::where('userstatus', '<>', 'Deleted');
+        $usersQuery = User::query();
+
 
         if ($q !== '') {
             $usersQuery->where(function ($qb) use ($q) {

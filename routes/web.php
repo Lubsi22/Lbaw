@@ -146,9 +146,9 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
         Route::get('/', [AdminReportController::class, 'index'])->name('reports.index');
         Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
-        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
-        Route::patch('/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
+        Route::patch('/{id}', [AdminController::class, 'claimReport'])->name('reports.claim');
+        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
         
         Route::get('/fix-sequence', function () {
             try {

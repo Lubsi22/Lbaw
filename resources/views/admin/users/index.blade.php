@@ -71,8 +71,19 @@
                     </td>
                     <td>{{ $user->email }}</td>
                     <td>
-                        <span class="badge {{ strtolower($user->userstatus) == 'active' ? 'active' : 'blocked' }}">
-                            {{ $user->userstatus }}
+                        @php
+                        $statusLabel = $user->userstatus;
+
+                        if ($user->userstatus === 'Active') {
+                            $badgeClass = 'active'; 
+                        } elseif ($user->userstatus === 'Blocked') {
+                            $badgeClass = 'blocked'; 
+                        } elseif ($user->userstatus === 'Deleted') {
+                            $badgeClass = 'closed';
+                        }
+                        @endphp
+                        <span class="badge {{ $badgeClass }}">
+                            {{ $statusLabel }}
                         </span>
                     </td>
                     <td>

@@ -43,7 +43,6 @@ class LoginController extends Controller {
             'username' => ['required', 'string', 'max: 255'],
             'password' => ['required'],
         ]);
-        
 
         $adminModel = new Admin();
         $adminUser = $adminModel->checkLogin($request->username, $request->password);
@@ -51,10 +50,10 @@ class LoginController extends Controller {
         if ($adminUser) {
             session([
                 'admin_logged_in' => true,
-                'admin_id'        => $adminUser->idAdmin, // Eloquent usa objeto, não array
+                'admin_id'        => $adminUser->idAdmin,
                 'admin_name'      => $adminUser->username
             ]);
-
+            
             return redirect('/admin/dashboard')->with('success', 'Welcome back, Admin!');
         }
 

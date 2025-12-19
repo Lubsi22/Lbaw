@@ -115,7 +115,7 @@
                             @if($report->idadmin)
                             <span class="badge active">Handled</span>
                             @else
-                            <span class="badge blocked">Pending</span>
+                            <span class="badge pending">Pending</span>
                             @endif
                         </td>
                     </tr>
