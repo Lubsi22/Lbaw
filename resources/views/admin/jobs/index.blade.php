@@ -12,9 +12,9 @@
         <form id="faceted-search-form" action="{{ url('/admin/jobs') }}" method="GET">
             
             <div class="filter-group">
-                <label for="status-filter">Status</label>
+                <label for="status-filter">All</label>
                 <select id="status-filter" name="jobofferstatus" class="filter-select" onchange="this.form.submit()">
-                    <option value="">All</option>
+                    <option value="">All Status</option>
                     <option value="active" {{ request('jobofferstatus') == 'active' ? 'selected' : '' }}>Active</option>
                     <option value="pending" {{ request('jobofferstatus') == 'pending' ? 'selected' : '' }}>Pending</option>
                     <option value="rejected" {{ request('jobofferstatus') == 'rejected' ? 'selected' : '' }}>Rejected</option>
@@ -28,7 +28,7 @@
             </div>
 
             <div class="filter-group">
-                <label for="date-input">Date</label>
+                <label for="date-input">End Date</label>
                 <input type="date" id="date-input" name="enddate" class="search-input" value="{{ request('timestamp') }}">
             </div>
 

@@ -14,7 +14,7 @@
             <div class="filter-group">
                 <label for="status-filter">Status</label>
                 <select id="status-filter" name="status" class="filter-select" onchange="this.form.submit()">
-                    <option value="">All</option>
+                    <option value="">All Status</option>
                     <option value="handled" {{ request('status') == 'handled' ? 'selected' : '' }}>Handled</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                 </select>
@@ -23,7 +23,7 @@
             <div class="filter-group">
                 <label for="type-filter">Type</label>
                 <select id="type-filter" name="type" class="filter-select" onchange="this.form.submit()">
-                    <option value="">All</option>
+                    <option value="">All Types</option>
                     <option value="job_offer" {{ request('type') == 'job_offer' ? 'selected' : '' }}>Job Offer</option>
                     <option value="profile" {{ request('type') == 'profile' ? 'selected' : '' }}>Profile</option>
                 </select>
