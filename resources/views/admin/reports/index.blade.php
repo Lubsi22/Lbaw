@@ -43,11 +43,11 @@
                 
                 <div class="filter-group" style="flex-grow: 1; margin-bottom: 0;">
                     <label for="search-input">Search</label>
-                    <input type="text" id="search-input" name="search" placeholder="Search reports by Title or ID..." class="search-input" value="{{ request('search') }}">
+                    <input type="text" id="search-input" name="search" placeholder="Search Reports by Title or ID..." class="search-input" value="{{ request('search') }}">
                 </div>
 
                 <button type="submit" class="apply-filters-btn" style="width: auto; min-width: 120px;">Search</button>
-            
+                <a href="{{ url('/admin/reports') }}" class="btn btn-outline" style="text-decoration: none; line-height: 2.4;">Clear</a>
             </div>
 
         </form>
