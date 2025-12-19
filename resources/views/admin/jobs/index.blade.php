@@ -36,7 +36,9 @@
                 <td>{{ $job->title }}</td>
                 <td>{{ $job->employer->user->name ?? '' }}</td>
                 <td>
-                    {{ \Carbon\Carbon::parse($job->enddate)->toDateString() }}
+                    <div style="font-weight: 500;">
+                        {{ \Carbon\Carbon::parse($job->enddate)->format('d M Y') }}
+                    </div>
                 </td>
                 <td>
                     @php

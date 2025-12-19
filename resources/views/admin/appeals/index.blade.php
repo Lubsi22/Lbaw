@@ -19,7 +19,12 @@
         <td>
             {{ ucfirst($appeal->status) }}
         </td>
-        <td>{{ $appeal->created_at }}</td>
+        <td>
+            {{ \Carbon\Carbon::parse($appeal->created_at)->format('d M Y') }}
+            <div style="font-size: 0.8rem; color: var(--text-light);">
+                {{ \Carbon\Carbon::parse($appeal->created_at)->format('H:i') }}
+            </div>
+        </td>
         <td>
             <a href="{{ route('admin.appeals.show', $appeal->idAppeal) }}"class="btn btn-outline">View</a>
         </td>

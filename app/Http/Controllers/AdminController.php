@@ -78,8 +78,10 @@ class AdminController extends Controller {
     {
         $validated = $request->validate([
             'username' => 'required|unique:admin,username|max:255',
-            'email'    => 'required|email|unique:admin,email',
             'password' => 'required|min:8|confirmed',
+            'email'    => 'required|email|regex:/^.+@.+\..+$/|unique:admin,email',
+        ], [
+            'email.regex' => 'Your email must include "@" and . (e.g. youremail@example.pt)',
         ]);
 
         $validated['password'] = bcrypt($validated['password']);

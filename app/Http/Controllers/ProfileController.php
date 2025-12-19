@@ -120,7 +120,7 @@ class ProfileController extends Controller {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:150|unique:users,username,' . $user->id,
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|regex:/^.+@.+\..+$/|max:255|unique:users,email,' . $user->id,
             'phonenumber' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:120',
             'profile_picture' => 'nullable|image|max:5120', // Max 5MB
@@ -129,6 +129,8 @@ class ProfileController extends Controller {
             'aboutus' => 'nullable|string',
             'company_name' => 'nullable',
             'revenue' => 'nullable',
+        ], [
+            'email.regex' => 'Your email must include "@" and . (e.g. youremail@example.pt)',
         ]);
 
         // 2. Update Main User Table

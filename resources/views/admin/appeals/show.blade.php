@@ -18,7 +18,7 @@
         
         @if($appeal->status === 'pending')
         <div class="action-buttons">
-            <form method="POST" action="{{ route('admin.appeals.accept', $appeal->idAppeal) }}">
+            <form method="POST" action="{{ route('appeals.accept', $appeal->idAppeal) }}">
                 @csrf
                 <button class="btn" style="background-color: #166534; color: white; margin-bottom: 1rem;"> <i class="fas fa-check"></i>Accept & Unblock</button>
             </form>
