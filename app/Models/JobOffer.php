@@ -95,4 +95,9 @@ class JobOffer extends Model
 
         return $items;
     }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(User::class, 'favorite', 'idoffer', 'idjobseeker');
+    }
 }

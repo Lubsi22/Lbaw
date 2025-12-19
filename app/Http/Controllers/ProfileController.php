@@ -13,9 +13,15 @@ use Carbon\Carbon;
 
 class ProfileController extends Controller {
 
+    /**
+     * Show the authenticated user's profile.
+     */
     public function show() {
         $user = Auth::user();
 
+        // Check Policy: Can this user view their own profile?
+        $this->authorize('view', $user);
+
         if ($user->usertype == 'Job Seeker') {
             return $this->showJobSeeker($user);
         }
@@ -25,9 +31,16 @@ class ProfileController extends Controller {
         }
     }
 
-
+    /**
+     * Show another user's profile (Public view).
+     */
     public function showOther($id) {
         $user = User::findOrFail($id);
+
+        // Check Policy: Can I view this person?
+        // (Allowed if they are Active, or if it's me, or if I am Admin)
+        $this->authorize('view', $user);
+
         if ($user->usertype == 'Job Seeker') {
             return $this->showJobSeeker($user);
         }
@@ -36,6 +49,9 @@ class ProfileController extends Controller {
             return $this->showEmployer($user);
         }
     }
+
+    // Helper methods (Private) do not need policies, 
+    // because they are called by the public methods which are already secured.
     private function showJobSeeker(User $user) {
         $profileP = $user->profilepicturepath;
         $jobSeeker = $user->jobSeeker;
@@ -95,6 +111,9 @@ class ProfileController extends Controller {
     public function edit() {
         $user = Auth::user();
 
+        // Check Policy: Can I edit this profile?
+        $this->authorize('update', $user);
+
         if ($user->usertype === 'Job Seeker') {
             $jobSeeker = $user->jobSeeker ?? new Job_Seeker();
             return view('profile.edit', compact('user', 'jobSeeker'));
@@ -116,6 +135,9 @@ class ProfileController extends Controller {
             abort(403, 'Unauthenticated.');
         }
 
+        // Check Policy: Stop the action if the user isn't allowed to update.
+        $this->authorize('update', $user);
+
         // 1. Validate
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -123,7 +145,7 @@ class ProfileController extends Controller {
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'phonenumber' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:120',
-            'profile_picture' => 'nullable|image|max:5120', // Max 5MB
+            'profile_picture' => 'nullable|image|max:5120',
             'birthdate' => 'nullable',
             'aboutme' => 'nullable',
             'aboutus' => 'nullable|string',
@@ -138,25 +160,19 @@ class ProfileController extends Controller {
         $user->phonenumber = $request->input('phonenumber');
         $user->location = $request->input('location');
 
-        // --- LÓGICA DA FOTO DE PERFIL ---
+        // --- PROFILE PICTURE LOGIC ---
 
-        // CASO 1: Remover a foto atual
         if ($request->boolean('remove_profile_picture')) {
             if ($user->profilepicturepath && Storage::disk('public')->exists($user->profilepicturepath)) {
                 Storage::disk('public')->delete($user->profilepicturepath);
             }
-            $user->profilepicturepath = null; // Define como null no banco
+            $user->profilepicturepath = null;
         }
-        // CASO 2: Upload de nova foto (Só executa se NÃO estiver removendo)
         elseif ($request->hasFile('profile_picture') && $request->file('profile_picture')->isValid()) {
-
             $oldPath = $user->profilepicturepath;
-
-            // Salva a nova
             $path = $request->file('profile_picture')->store('profiles', 'public');
             $user->profilepicturepath = $path;
 
-            // Deleta a antiga se existir
             if ($oldPath && Storage::disk('public')->exists($oldPath)) {
                 Storage::disk('public')->delete($oldPath);
             }
@@ -176,7 +192,6 @@ class ProfileController extends Controller {
             $jobSeeker->birthdate = $request->input('birthdate');
             $jobSeeker->aboutme = $request->input('aboutme');
 
-            // Handle Resume
             if ($request->hasFile('resume') && $request->file('resume')->isValid()) {
                 if ($jobSeeker->resume && Storage::disk('public')->exists($jobSeeker->resume)) {
                     Storage::disk('public')->delete($jobSeeker->resume);
