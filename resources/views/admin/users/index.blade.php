@@ -54,12 +54,6 @@
                 </td>
             </tr>
             @endforelse
-            @empty
-            <tr>
-                <td colspan="6" style="text-align: center;">No results found.</td>
-            </tr>
-            @endforelse
-        </tbody>
     </table>
 </div>
 @endsection
