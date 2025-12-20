@@ -77,18 +77,18 @@
         
         @if($targetUser)
             <div class="field-group">
-                <label>Name</label>
-                <div class="field-value">{{ $targetUser->name }}</div>
-            </div>
-
-            <div class="field-group">
                 <label>User ID</label>
                 <div class="field-value">#{{ $targetUser->id }}</div>
             </div>
 
             <div class="field-group">
+                <label>Name</label>
+                <div class="field-value">{{ $targetUser->name }}</div>
+            </div>
+
+            <div class="field-group">
                 <label>User Type</label>
-                <div class="field-value"><span class="badge">{{ $targetUser->usertype }}</span></div>
+                <div class="field-value">{{ $targetUser->usertype }}</span></div>
             </div>
 
             <div class="field-group">

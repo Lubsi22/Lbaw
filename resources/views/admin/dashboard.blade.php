@@ -9,7 +9,7 @@
 
 <div class="stats-grid">
     <a class="stat-card" href="{{ url('/admin/users') }}" style="text-decoration: none; color: inherit;">
-        <h3>Total Users</h3>
+        <h3>Total Active Users</h3>
         <div class="number">{{ $stats['total_users'] }}</div>
     </a>
     <a class="stat-card" href="{{ url('/admin/admins') }}" style="text-decoration: none; color: inherit;">

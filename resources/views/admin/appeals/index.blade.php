@@ -8,6 +8,7 @@
 <div class="table-container">
     <table>
     <tr>
+        <th>ID Appeal</th>
         <th>Email</th>
         <th>Status</th>
         <th>Date</th>
@@ -15,9 +16,26 @@
     </tr>
     @forelse($appeals as $appeal)
     <tr>
+        <td>#{{ $appeal->idAppeal }}</td>
         <td>{{ $appeal->email }}</td>
         <td>
-            {{ ucfirst($appeal->status) }}
+            @php
+                $appealStatus = $appeal->status;
+
+                if ($appeal->status === 'accepted') {
+                    $appealLabel = "Accepted";
+                    $badgeClass = 'active'; 
+                } elseif ($appeal->status === 'pending') {
+                    $appealLabel = "Pending";
+                    $badgeClass = 'pending';
+                } elseif ($appeal->status === 'rejected') {
+                    $appealLabel = "Rejected";
+                    $badgeClass = 'rejected';
+                } 
+            @endphp
+            <span class="badge {{ $badgeClass }}">
+                {{ $appealLabel }}
+            </span>
         </td>
         <td>
             {{ \Carbon\Carbon::parse($appeal->created_at)->format('d M Y') }}
@@ -31,7 +49,7 @@
     </tr>
     @empty
     <tr>
-        <td colspan="4" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
+        <td colspan="5" style="text-align: center; padding: 30px; font-weight: bold; color: #777;">
             No unblock requests found.
         </td>
     </tr>

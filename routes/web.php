@@ -179,6 +179,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::get('/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show')->whereNumber('id');
         Route::post('/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
         Route::post('/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
+        Route::delete('/{id}', [AdminAppealController::class, 'destroy'])->name('admin.appeals.destroy');
     });
 });
 
