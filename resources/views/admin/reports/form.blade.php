@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('css/report-modal.css') }}">
+<link rel="stylesheet" href="{{ asset('css/modal.css') }}">
 
 <div id="report-modal" class="report-modal" style="display:none;">
     <div class="report-modal-content">

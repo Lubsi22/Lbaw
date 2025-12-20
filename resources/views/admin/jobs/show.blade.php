@@ -81,7 +81,7 @@
 
         <div class="field-group">
             <label>Location</label>
-            <div class="field-value">{{ $job->location ?? '' }}</div>
+            <div class="field-value">{{ $job->employer->user->location ?? '' }}</div>
         </div>
 
         <div class="field-group">
@@ -95,11 +95,11 @@
         <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
         <div class="field-group">
             <label>Name</label>
-            <div class="field-value">{{ $job->company_name ?? $job->name ?? $job->poster_name ?? '' }}</div>
+            <div class="field-value">{{ $job->employer->user->name ?? '' }}</div>
         </div>
         <div class="field-group">
             <label>Email</label>
-            <div class="field-value">{{ $job->employer_email ?? $job->email ?? $job->user_email ?? '' }}</div>
+            <div class="field-value">{{ $job->employer->user->email ?? '' }}</div>
         </div>
         <div class="field-group">
             <label>Employer ID</label>

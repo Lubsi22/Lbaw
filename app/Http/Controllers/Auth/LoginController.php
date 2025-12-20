@@ -43,19 +43,17 @@ class LoginController extends Controller {
             'username' => ['required', 'string', 'max: 255'],
             'password' => ['required'],
         ]);
-        
-        $pdo = DB::connection()->getPdo();
-        $adminModel = new Admin($pdo);
 
+        $adminModel = new Admin();
         $adminUser = $adminModel->checkLogin($request->username, $request->password);
 
         if ($adminUser) {
             session([
                 'admin_logged_in' => true,
-                'admin_id' => $adminUser['idadmin'],
-                'admin_name' => $adminUser['username']
+                'admin_id'        => $adminUser->idAdmin,
+                'admin_name'      => $adminUser->username
             ]);
-
+            
             return redirect('/admin/dashboard')->with('success', 'Welcome back, Admin!');
         }
 
@@ -64,13 +62,13 @@ class LoginController extends Controller {
             
             if ($user->userstatus === 'Deleted') {
                 return back()->withErrors([
-                    'password' => 'This account has been deleted.',
+                    'username' => 'This account has been deleted.',
                 ]);
             }
 
             if ($user->userstatus === 'Blocked') {
                 return back()->withErrors([
-                    'password' => 'This account has been banned.',
+                    'username' => 'This account has been banned.',
                 ]);
             }
 
@@ -82,7 +80,7 @@ class LoginController extends Controller {
 
         // Authentication failed: return back with an error message.
         return back()->withErrors([
-            'password' => 'Credential Wrong.',
-        ])->onlyInput('password');
+            'username' => 'Wrong credentials provided.',
+        ])->onlyInput('username');
     }
 }

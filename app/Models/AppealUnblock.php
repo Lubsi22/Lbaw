@@ -21,4 +21,12 @@ class AppealUnblock extends Model
         'resolved_at',
         'idAdmin',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+            'resolved_at' => 'datetime',
+        ];
+    }
 }

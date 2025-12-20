@@ -60,7 +60,7 @@ class RegisterController extends Controller {
                     }
                 }, 
             ],
-            'email' => ['required', 'email', 'max:250', 'unique:users,email'],
+            'email' => ['required', 'email', 'regex:/^.+@.+\..+$/', 'max:250', 'unique:users,email'],
             'phoneNumber' => ['required', 'digits:9', 'unique:users,phonenumber'],
             'location' => ['required', 'string', 'max:30'],
             'password' => ['required', 'min:8', 'max:255', 'confirmed'],
@@ -75,6 +75,7 @@ class RegisterController extends Controller {
         $messages = [
             'birthdate.date_format' => 'Please use the format YYYY-MM-DD',
             'birthdate.before_or_equal' => 'You must be at least 18 years old',
+            'email.regex' => 'Your email must contain both "@" and "." (e.g. youremail@example.pt)',
         ];
 
         $request->validate($rules, $messages);
