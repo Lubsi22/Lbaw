@@ -219,9 +219,9 @@ class ProfileController extends Controller {
 
             $langs = $request->input('languages', []); 
 
-            if (!empty($langs)) {
-                $langs = array_unique(array_map('trim', $langs));
-                $jobSeeker->languages = '{' . implode(',', $langs) . '}';
+            if (!empty($langs) && is_array($langs)) {
+                $cleanLangs = array_unique(array_filter(array_map('trim', $langs)));
+                $jobSeeker->languages = '{' . implode(',', $cleanLangs) . '}';
             } else {
                 $jobSeeker->languages = '{}'; 
             }

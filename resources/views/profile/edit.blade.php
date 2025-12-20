@@ -2,8 +2,6 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/editProfileJS.css') }}">
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
 @endpush
 
 @section('content')
@@ -109,24 +107,7 @@
                     <textarea name="aboutme" id="aboutme" class="form-control" rows="5" placeholder="Tell us about yourself...">{{ old('aboutme', $jobSeeker->aboutme) }}</textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="languages" class="label-title">Languages You Speak</label>
-                    <select id="languages-select" name="languages[]" multiple placeholder="Select your languages..." class="form-control">
-                        @foreach($allLanguages as $lang)
-                        @php
-                            $savedLangs = $jobSeeker->languages;
-                            if (is_string($savedLangs)) {
-                                $savedLangs = explode(',', trim($savedLangs, '{}'));
-                            }
-                            $selectedValues = old('languages', $savedLangs ?? []);
-                        @endphp
-                            <option value="{{ $lang['name'] }}" 
-                                {{ in_array($lang['name'], old('languages', $jobSeeker->languages ?? [])) ? 'selected' : '' }}>
-                                {{ $lang['name'] }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-lang-input name="languages" :selected="$jobSeeker->languages" :options="$allLanguages" />
 
                 <div class="form-group">
                     <label for="resume">Update Resume (PDF/Doc)</label>
@@ -169,72 +150,8 @@
     </div>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Script Profile Edit Loaded!');
+@push('scripts')
+    <script src="{{ asset('js/profilePicture.js') }}"></script>
+@endpush
 
-        const previewImage = document.getElementById('preview_image');
-        const removeBtn = document.getElementById('btn-remove-photo');
-        const removeInput = document.getElementById('remove_profile_picture');
-        const fileInput = document.getElementById('profile_picture');
-        const triggerUpload = document.getElementById('trigger-upload');
-
-        if (!previewImage || !removeBtn || !removeInput || !fileInput) {
-            console.error('Not Found.');
-            return;
-        } -
-        removeBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            console.log('Remove Button Clicked');
-
-            const defaultSrc = previewImage.getAttribute('data-default-src');
-
-            if (defaultSrc) {
-                previewImage.src = defaultSrc;
-            }
-
-            fileInput.value = '';
-            removeInput.value = '1';
-            removeBtn.style.display = 'none';
-        });
-
-        if (triggerUpload) {
-            triggerUpload.addEventListener('click', function() {
-                fileInput.click();
-            });
-        }
-
-        fileInput.addEventListener('change', function(event) {
-            console.log('Arquivo selecionado');
-            if (event.target.files && event.target.files[0]) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    previewImage.src = e.target.result;
-                    removeBtn.style.display = 'inline-block';
-                    removeInput.value = '0';
-                };
-
-                reader.readAsDataURL(event.target.files[0]);
-            }
-        });
-
-    const langSelect = document.getElementById('languages-select');
-    if (langSelect) {
-        new TomSelect(langSelect, {
-            plugins: ['remove_button'],
-            persist: false,
-            create: false,
-            maxItems: 15,
-            hideSelected: true, 
-            closeAfterSelect: false, 
-            placeholder: "Search and select languages...",
-            onItemAdd: function() {
-                this.setTextboxValue('');
-                this.refreshOptions();
-            }
-        });
-    }
-    });
-</script>
 @endsection
