@@ -8,20 +8,33 @@ use App\Models\Notifications;
 use App\Models\JobOffer;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 
 class NotificationsController extends Controller {
 
 
-    public function show() {
+    public function show(Request $request) {
         $user = Auth()->user()->id;
         Gate::authorize('viewAny', Notifications::class);
-        $notifications = Notifications::where('id', $user)->orderBy('timestamp', 'desc')->get();
+
+        $view = $request->get('view', 'unread');
+
+        $query = Notifications::where('id', $user)->orderBy('timestamp', 'desc');
+
+        if ($view === 'read') {
+            $query->where('isread', true);
+        } else {
+            $query->where('isread', false);
+        }
+
+        $notifications = $query->get();
 
         return view(
             'notifications.notifications',
             [
-                'notifications' => $notifications
+                'notifications' => $notifications,
+                'view' => $view
             ]
         );
     }

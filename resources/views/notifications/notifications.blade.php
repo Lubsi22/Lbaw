@@ -6,143 +6,135 @@
 
 @section('content')
 
-<div class="notifications-page-wrapper">
+<div class="js-app-container">
 
-    <div class="notifications-page-header">
-        <div class="notifications-page-header-content">
-            <h1>Notifications</h1>
-        </div>
-    </div>
+    <h1 class="js-app-heading">Notifications</h1>
 
-    <div class="notifications-list">
-
-        @foreach ($notifications as $notification)
-        <div class="notifications-content-card" data-id="{{ $notification->idnotification }}">
-            @php
-            $href = route('notifications.detail', $notification->idnotification);
-            @endphp
-            <div class="notifications-title-card-row">
-                <a href="{{ $href }}" style="text-decoration: none; color: inherit; flex: 1;">
-                    <h3>{{ $notification->content }}</h3>
+    <div class="js-app-tabs-wrapper">
+        <ul class="js-app-nav-tabs">
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'unread' ? 'active' : '' }}"
+                   href="{{ route('notifications.show', ['view' => 'unread']) }}">
+                    Unread
                 </a>
-                <img src="/images/Eliminate.png" alt="Eliminate" class="eliminate-icon" style="cursor: pointer;">
-            </div>
-            <div class="notifications-content-card-row">
-                <p>{{ $notification->timestamp }}</p>
-                @if ($notification->isread)
-                <img src="/images/read.png" alt="" class="notification-icon" style="cursor: pointer;">
-                @else
-                <img src="/images/notRead.png" alt="" class="notification-icon" style="cursor: pointer;">
-                @endif
-            </div>
+            </li>
 
-        </div>
-
-        @endforeach
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'read' ? 'active' : '' }}"
+                   href="{{ route('notifications.show', ['view' => 'read']) }}">
+                    Read
+                </a>
+            </li>
+        </ul>
     </div>
+
+    @if ($notifications->isEmpty())
+        <div class="js-app-empty-state">
+            <p>No notifications found.</p>
+        </div>
+    @else
+        <div class="js-app-table-wrapper">
+            <table class="js-app-table">
+                <thead>
+                    <tr>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Received At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                @foreach ($notifications as $notification)
+                    <tr class="js-app-row" data-id="{{ $notification->idnotification }}">
+
+                        <td>
+                            <a href="{{ route('notifications.detail', [
+                                    'id' => $notification->idnotification,
+                                    'view' => $view
+                                ]) }}"
+                                class="js-app-link notification-link">
+                                {{ $notification->content }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <span class="js-app-badge
+                                {{ $notification->isread ? 'js-app-badge-success' : 'js-app-badge-info' }}">
+                                {{ $notification->isread ? 'Read' : 'Unread' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ optional($notification->timestamp)->format('Y-m-d H:i') }}
+                        </td>
+
+                        <td>
+                            @if (!$notification->isread)
+                                <button type="button"
+                                        class="js-app-btn js-app-btn-secondary js-mark-read"
+                                        data-id="{{ $notification->idnotification }}">
+                                    Mark as Read
+                                </button>
+                            @endif
+
+                            <button type="button"
+                                    class="js-app-btn js-app-btn-danger js-delete"
+                                    data-id="{{ $notification->idnotification }}">
+                                Delete
+                            </button>
+                        </td>
+
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
 </div>
-@endsection
 
-@push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
 
-        const container = document.querySelector('.notifications-list');
+    const table = document.querySelector('.js-app-table');
+    if (!table) return;
 
-        document.querySelectorAll('.notifications-content-card').forEach(card => {
-            const id = card.dataset.id;
-            if (sessionStorage.getItem('notification_read_' + id)) {
-                const icon = card.querySelector('.notification-icon');
-                if (icon) icon.src = '/images/read.png';
-            }
-        });
+    table.addEventListener('click', e => {
 
-        const userId = @json(auth()->id());
+        if (e.target.classList.contains('js-mark-read')) {
+            const id = e.target.dataset.id;
+            const row = e.target.closest('tr');
 
-        Echo.private(`notifications.${userId}`)
-            .listen('.new-notification', (e) => {
-                const n = e.notification;
-                const card = document.createElement('div');
-                card.className = 'notifications-content-card';
-                card.dataset.id = n.idnotification;
+            fetch(`/notifications/${id}/mark-read`, {
+                method: 'PATCH',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
 
-                card.innerHTML = `
-                <div class="notifications-title-card-row">
-                    <a href="/notifications/${n.idnotification}" style="text-decoration: none; color: inherit; flex: 1;">
-                        <h3>${n.content}</h3>
-                    </a>
-                    <img src="/images/Eliminate.png" class="eliminate-icon" style="cursor:pointer">
-                </div>
-                <div class="notifications-content-card-row">
-                    <p>${new Date(n.timestamp).toLocaleString()}</p>
-                    <img src="/images/notRead.png" class="notification-icon" style="cursor:pointer">
-                </div>
-            `;
-                container.prepend(card);
+                row.remove();
             });
+        }
 
-        container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('js-delete')) {
+            const id = e.target.dataset.id;
+            const row = e.target.closest('tr');
 
-            const linkClicked = e.target.closest('a');
-
-            if (linkClicked) {
-                const card = linkClicked.closest('.notifications-content-card');
-                const id = card.dataset.id;
-
-                sessionStorage.setItem('notification_read_' + id, 'true');
-
-                const icon = card.querySelector('.notification-icon');
-                if (icon) icon.src = '/images/read.png';
-
-                return;
-            }
-
-            if (e.target.classList.contains('notification-icon') ||
-                e.target.classList.contains('eliminate-icon')) {
-                e.preventDefault();
-            }
-
-            if (e.target.classList.contains('notification-icon')) {
-                if (!e.target.src.includes('notRead.png')) return;
-
-                const card = e.target.closest('.notifications-content-card');
-                const id = card.dataset.id;
-
-                sessionStorage.setItem('notification_read_' + id, 'true');
-
-                fetch(`/notifications/${id}/mark-read`, {
-                        method: 'PATCH',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                        }
-                    })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            e.target.src = '/images/read.png';
-                        }
-                    });
-                return;
-            }
-
-            if (e.target.classList.contains('eliminate-icon')) {
-                const card = e.target.closest('.notifications-content-card');
-                const id = card.dataset.id;
-
-                fetch(`/notifications/${id}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                        }
-                    })
-                    .then(res => {
-                        if (res.ok) {
-                            card.remove();
-                            sessionStorage.removeItem('notification_read_' + id);
-                        }
-                    });
-            }
-        });
+            fetch(`/notifications/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        document.querySelector('meta[name="csrf-token"]').content
+                }
+            }).then(res => res.ok && row.remove());
+        }
     });
+});
 </script>
-@endpush
+
+@endsection
