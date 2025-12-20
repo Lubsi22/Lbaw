@@ -213,7 +213,7 @@ main > header.topbar.not-login {
 }
 
 
-.notification-bell-wrapper {
+.notification-wrapper {
     position: relative;
     display: inline-block;
 }

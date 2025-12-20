@@ -13,6 +13,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
+    ->withProviders([
+        App\Providers\CountNotification::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })

@@ -49,8 +49,14 @@
                         <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
                     </a>
 
-                    <a href="{{ route('notifications.show') }}">
+                    <a href="{{ route('notifications.show') }}" class="notification-wrapper">
                         <img class="notifications" src="{{ asset('images/Bell.png') }}">
+
+                        @if(($unreadNotificationsCount ?? 0) > 0)
+                            <span class="notification-badge">
+                                {{ $unreadNotificationsCount }}
+                            </span>
+                        @endif
                     </a>
 
                     <div class="profile">
@@ -131,6 +137,16 @@
     </div>
 
     <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Echo !== 'undefined') {
+                Echo.private(`notifications.{{ auth()->id() }}`)
+                    .listen('.new-notification', () => {
+                        window.location.reload();
+                    });
+            }
+        });
+
+
         function toggleDropdown() {
             const dropdown = document.getElementById('profileDropdown');
             if (dropdown) dropdown.classList.toggle('show');
