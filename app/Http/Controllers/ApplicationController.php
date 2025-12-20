@@ -15,14 +15,14 @@ use Illuminate\Support\Facades\Gate;
 
 class ApplicationController extends Controller {
 
-    public function show() {
-
-        // Policy: only owner can view application
+    /**
+     * Show list of applications received (Employer View)
+     */
+    public function show(Request $request) {
+        // Policy: Check if user is allowed to view applications list
         Gate::authorize('viewAny', Application::class);
 
-    public function show(Request $request){
-        $employer = Auth()->user()->id;
-
+        $employer = Auth::id(); // Cleaner way to get ID
         $view = $request->get('view', 'pending');
 
         $applications = Application::with(['jobseeker.user', 'jobOffer'])
@@ -39,30 +39,32 @@ class ApplicationController extends Controller {
             ->orderByDesc('timestamp')
             ->get();
 
-        return view('applications.applications',[
+        return view('applications.applications', [
             'applications' => $applications,
             'view' => $view 
         ]);
     }
-    public function interview($id){
-        $application = Application::with([
-            'jobOffer.employer.user',
-            'scheduledInterview'
-        ])->findOrFail($id);
-    public function interview($id){
+
+    /**
+     * View Interview Details
+     */
+    public function interview($id) {
         $application = Application::with([
             'jobOffer.employer.user',
             'scheduledInterview'
         ])->findOrFail($id);
 
-        return view('applications.interview-details',[
+        // Policy: Check if user is allowed to view this specific interview/application
+        Gate::authorize('view', $application);
+
+        return view('applications.interview-details', [
             'application' => $application,
         ]);
     }
-        return view('applications.interview-details',[
-            'application' => $application,
-        ]);
-    }
+
+    /**
+     * Submit an Application (Job Seeker)
+     */
     public function apply(Request $request, $id)
     {
         $user = Auth::user();
@@ -73,7 +75,8 @@ class ApplicationController extends Controller {
 
         $jobOffer = JobOffer::findOrFail($id);
 
-        // Policy: Can this user apply to this application?
+        // Policy: Can this user apply to this specific job offer
+        // We pass the class AND the jobOffer so the policy can check if they already applied
         Gate::authorize('create', [Application::class, $jobOffer]);
 
         if ($jobOffer->enddate < now() || !$jobOffer->isactive) {
@@ -90,7 +93,6 @@ class ApplicationController extends Controller {
         }
 
         $cvPath = $request->file('cv')->store('cvs', 'public');
-        $user = Auth::user();
         $jobSeekerId = $user->jobSeeker->idjobseeker;
 
         try {
@@ -111,7 +113,9 @@ class ApplicationController extends Controller {
             ]);
 
             broadcast(new NewNotification($notification, $notification->id))->toOthers();
+
         } catch (\Exception $e) {
+            // Clean up file if DB insert fails
             if (Storage::disk('public')->exists($cvPath)) {
                 Storage::disk('public')->delete($cvPath);
             }
@@ -122,13 +126,17 @@ class ApplicationController extends Controller {
             ->with('success', 'Application submitted successfully.');
     }
 
+    /**
+     * Delete an Application (Job Seeker)
+     */
     public function destroy($idApplication) {
-
         $application = Application::find($idApplication);
+
         if (!$application) {
             return redirect()->back()->with('error', 'Application not found.');
         }
 
+        // Policy: Only the owner can delete their application
         Gate::authorize('delete', $application);
 
         if ($application->cvimagepath && Storage::disk('public')->exists($application->cvimagepath)) {
@@ -140,11 +148,13 @@ class ApplicationController extends Controller {
         return redirect()->back()->with('success', 'Your application has been deleted. You can now apply again.');
     }
 
-
+    /**
+     * Reject an Application (Employer)
+     */
     public function reject($id) {
         $application = Application::with('jobOffer')->findOrFail($id);
 
-        // Policy: Only Employer who owns application can reject it
+        // Policy: Only Employer who owns the job offer can update/reject it
         Gate::authorize('update', $application);
 
         $application->status = 'Rejected';
@@ -153,7 +163,7 @@ class ApplicationController extends Controller {
         // Create notification for rejected application
         $notification = Notifications::create([
             'content' => "Your application for '{$application->jobOffer->title}' has been Rejected",
-            'id' => $application->idjobseeker,
+            'id' => $application->idjobseeker, // Send to Job Seeker
         ]);
 
         broadcast(new NewNotification($notification, $notification->id))->toOthers();
@@ -161,10 +171,13 @@ class ApplicationController extends Controller {
         return redirect()->back()->with('success', 'Application rejected.');
     }
 
+    /**
+     * Show Accept Form (Employer)
+     */
     public function acceptPage($id) {
         $application = Application::findOrFail($id);
 
-        // POLICY: random people cannot see the accept page
+        // Policy: Only Employer who owns the job offer can view accept page
         Gate::authorize('update', $application);
 
         return view('applications.applications_accept', [
@@ -172,10 +185,13 @@ class ApplicationController extends Controller {
         ]);
     }
 
+    /**
+     * Process Acceptance & Schedule Interview (Employer)
+     */
     public function acceptApplication(Request $request, $id) {
-
         $application = Application::with('jobOffer')->findOrFail($id);
 
+        // Policy: Only Employer who owns the job offer can accept it
         Gate::authorize('update', $application);
 
         $request->validate([
@@ -200,8 +216,9 @@ class ApplicationController extends Controller {
             'idapplication' => $application->idapplication,
         ]);
 
-        // Create notification with interview details
+        // Create notification with interview details for Job Seeker
         $formattedDateTime = date('d/m/Y \a\t H:i', strtotime($datetime));
+        
         $notification = Notifications::create([
             'content' => "Your application for '{$application->jobOffer->title}' has been Accepted. Interview scheduled for {$formattedDateTime} at {$request->locationurl}",
             'id' => $application->idjobseeker,
