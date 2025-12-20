@@ -7,14 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
     <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/Admin.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/Admin-auth.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/faceted-search.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
 
     @vite(['resources/js/app.js'])
     @stack('styles')

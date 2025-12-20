@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
+@endpush
+
 @section('content')
 <div class="authentication-page">
     <div class="authPage">
@@ -41,7 +45,7 @@
                     <p class="success" role="status">{{ session('status') }}</p>
                 @endif
             </form>
-
+            <div class="login-help">
             <p>
                 Forgot your Password? Click <a href="{{ route('password.request') }}">Here</a>
             </p>
@@ -49,6 +53,7 @@
             <p>
                 Account blocked? Request <a href="{{ route('appeal.create') }}">Unblock</a>
             </p>
+            </div>
         </div>
     </div>
 

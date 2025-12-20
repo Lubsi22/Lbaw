@@ -1,166 +1,87 @@
-html, body {
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --font-main: 'Poppins', sans-serif;
+    
+    --primary-color: #6E8498;
+    --primary-hover: #495a6a;
+    --secondary-color: #859BAE;
+    --logo-color: #255D8E;
+    --text-color: #333333;
+    --bg-color: #e5eaf2;
+    --white: #ffffff;
+
+    --header-height: 80px;
+}
+
+html {
+    font-size: 14px; 
+    
+    font-family: var(--font-main);
+    box-sizing: border-box;
+    scroll-behavior: smooth;
     height: 100%;
+}
+
+*, *:before, *:after {
+    box-sizing: inherit;
 }
 
 body {
-    background-color: #e5eaf2;
+    margin: 0;
+    padding: 0;
+    
+    /* Look & Feel */
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    line-height: 1.6;
+    
+    /* Flex Layout for Sticky Footer */
     height: 100%;
     display: flex;
     flex-direction: column;
-    margin: 0;
-  }
-  main {
-    display: flex;
-    flex-direction: column;
-    flex:1;
-  }
-  #content{
-    flex:1;
-  }
-  #cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  #cards article.card {
-    display: flex;
-    flex-direction: column;
-    background-color: #d3edc3;
-    padding: 1em;
-    margin: 1em;
-  }
-  #cards article.card header {
-    display: flex;
-    align-items: center;
-  }
-  #cards article.card header h2 {
-    flex-grow: 1;
-  }
-  #cards article.card header a.delete {
-    display: none;
-    font-size: 2.6rem;
-    margin-top: .5rem;
-    margin-bottom: 2.5rem;
-    line-height: 1.25;
-  }
-  #cards article.card header:hover a.delete {
-    display: inline;
-  }
-  #cards article.card li {
-    list-style-type: none;
-  }
-  #cards article.card li label {
-    display: flex;
-    align-items: baseline;
-  }
-  #cards article.card li label span {
-    margin-left: .5em;
-    flex-grow: 1;
-  }
-  #cards article.card li label a {
-    display: none;
-  }
-  #cards article.card li label:hover a {
-    display: inline;
-  }
-  #cards article.card input:checked + span {
-    text-decoration: var(--primary-color) solid line-through;
-  }
-  #cards article.card ul {
-    margin: 0;
-  }
-  #cards article.card form {
-    margin: 0;
-  }
-  #cards article.card input[type=text] {
-    background-color: white;
-    margin: 0;
-  }
+}
 
-  #content label {
-    font-weight: normal;
-  }
-  #content > form {
-    margin: 0 auto;
-    padding: 1em;
-    max-width: 20em;
-    border: 1px solid #d2afe7;
-  }
-  #content > form .error {
-    font-weight: bold;
-    color: #ff3333;
-  }
-  #content > form .success {
-    font-weight: bold;
-    color: #106af1;
-  }
-  #content > form input {
-    background-color: white;
-  }
-  @media (max-width: 70em) {
-    #cards {
-      grid-template-columns: repeat(2, 1fr);
-    }
+main {
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* Pushes the footer to the bottom */
+    width: 100%;
+    
+    max-width: 1920px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    margin-top: 0;
+}
+
+@media (max-width: 70em) {
     main > header {
-      display: grid;
-      grid-template-columns: 1fr auto;
+        display: grid;
+        grid-template-columns: 1fr auto;
     }
     main > header h1 {
-      grid-row-end: span 2;
+        grid-row-end: span 2;
     }
-  }
-  @media (max-width: 40em) {
-    #cards {
-      grid-template-columns: 1fr;
-    }
-  }
-  @media (max-width: 25em) {
+}
+
+@media (max-width: 25em) {
     body {
-      margin: 0;
+        margin: 0;
     }
     main > header {
-      margin: 0;
-      padding: 0.5em;
+        margin: 0;
+        padding: 0.5em;
     }
     main > header span {
-      margin: 0;
+        margin: 0;
     }
-    #content form {
-      margin: 0;
-      max-width: 25em;
-    }
-    article.card {
-      margin: 0;
-      border-bottom: 1px solid rgba(96, 108, 118, 0.4);
-    }
-  }
-  /**
-   * Override milligram colors
-   * Some styles might be missing
-   **/
-.pagination .page-link {
-    color: #6E8498;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 38px;
-    min-height: 38px;
 }
 
-.pagination .page-item.active .page-link {
-    background-color: #6E8498;
-    border-color: #6E8498;
-    color: #fff;
-}
-
-.pagination .page-item.disabled .page-link {
-    color: #adb5bd;
-}
-.pagination {
-    list-style: none;
-    padding-left: 0;
-    display: flex;
-    flex-direction: row;
-}
+/* COMPONENT: PAGINATION */
 .pagination-container {
     display: flex;
     justify-content: center;
@@ -169,27 +90,55 @@ body {
     grid-column: 1 / -1;
 }
 
+.pagination {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: row;
+}
+
 .pagination .page-item {
     margin: 0 5px;
 }
 
-/* Location API */
+.pagination .page-link {
+    color: var(--primary-color);
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
 
-/* Container for the input and the list */
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--white);
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #adb5bd;
+    pointer-events: none;
+}
+
+/* COMPONENT: LOCATION */
 .autocomplete-container {
     position: relative;
     width: 100%;
 }
 
-/* The input field */
 .location-input {
     width: 100%;
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
+    font-family: var(--font-main);
 }
 
-/* The dropdown list */
 .suggestions-list {
     position: absolute;
     top: 100%;
@@ -205,10 +154,9 @@ body {
     max-height: 200px;
     overflow-y: auto;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    display: none; /* Hidden by default */
+    display: none;
 }
 
-/* Individual items */
 .suggestions-list li {
     padding: 10px;
     cursor: pointer;

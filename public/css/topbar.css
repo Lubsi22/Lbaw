@@ -1,91 +1,81 @@
 main > header {
-        /* display: grid;
-        grid-template-columns: auto 1fr auto auto;
-        column-gap: 48px; 
-        align-items: center;
-        padding: 5px; */
-        display: flex;
-        justify-content: space-between;
-        padding: 1em;
-    }
- 
-.topbar {
-    background-color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: var(--white);
+    min-height: 80px;
 }
 
-
-main > header.topbar.not-login {
-    grid-template-columns: auto 3fr auto auto;
-}
-
+/* Logo */
 .topbar .logo {
-    font-size: 36px;
+    font-size: 2.2rem;
     font-weight: 600;
-    color: #255D8E;
+    color: var(--logo-color);
     text-decoration: none;
 }
 
+/* Menu Container */
 .topbar .menu {
     display: flex;
-    gap: 25px;
+    gap: 1.5rem;
     justify-content: flex-end; 
-}
-
-.topbar.not-login .menu {
-    justify-content: flex-end;
     align-items: center;
 }
 
+/* Menu Links */
 .topbar .menu a {
-    font-size: 20px;
-    color: #222;
+    font-size: 1.2rem;
+    color: var(--text-dark);
     text-decoration: none;
-    width:max-content;
+    width: max-content;
+    font-weight: 500;
 }
 
-.topbar .menu .messages {
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-}
+.topbar .menu .messages,
 .topbar .menu .notifications {
-    width: 24px;
-    height: 24px;
+    width: 1.6rem;
+    height: 1.6rem;
     cursor: pointer;
+    color: var(--primary-color);
 }
 
+/* Profile */
 .profile {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.5rem;
     position: relative;
+    margin-left: 1rem;
 }
 
 .profile .avatar {
-    width: 70px;
-    height: 70px;
+    width: 4rem;
+    height: 4rem;
     border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-color);
 }
 
 .profile .arrow {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    background: none;
-    padding: 0;
-    margin: 0;
+    width: 1.2rem;
+    height: 1.2rem;
     cursor: pointer;
+    opacity: 0.7;
 }
 
+/* Dropdown Menu */
 .dropdown {
     display: none;
     position: absolute;
-    background-color: white;
-    min-width: 120px;
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-    z-index: 1;
-    top: 100%;
+    background-color: var(--white);
+    min-width: 140px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    z-index: 100;
+    top: 110%;
     right: 0;
+    overflow: hidden;
 }
 
 .dropdown.show {
@@ -94,99 +84,78 @@ main > header.topbar.not-login {
 }
 
 .dropdown a {
-    color: black;
+    color: var(--text-color);
     padding: 12px 16px;
     text-decoration: none;
     display: block;
+    font-size: 1rem;
+    transition: background 0.2s;
 }
 
-.dropdown .button:hover {
-    background-color: #f1f1f1;
+.dropdown a:hover {
+    background-color: var(--bg-color);
 }
 
 .siteLicence {
     height: 40px;
-    background-color: #859BAE;
+    background-color: var(--secondary-color);
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    
+    width: 100%;
 }
 
 .siteLicence p {
-    color: white;
+    color: var(--white);
     margin: 0;
+    font-size: 0.9rem;
 }
 
 .topbar .button {
-    margin: 1rem;
+    margin: 0 0.5rem;
     display: inline-flex; 
     align-items: center;
     justify-content: center;
-    min-width: 110px; 
+    min-width: 100px;
+    text-decoration: none;
 }
 
+/* Login Button */
 .topbar .Login-button {
-    background-color: #6E8498;
+    background-color: var(--primary-color);
+    color: var(--white) !important;
     border-radius: 8px;
+    padding: 0.5rem 1.2rem;
+    transition: background-color 0.3s;
 }
 
 .topbar .Login-button:hover {
-    background-color: #BBC8D4;
+    background-color: var(--primary-hover);
 }
 
-.topbar a.button  {
-    text-decoration: none;
-    color: #222;
-}
-
-.shimmer-button span {
-    color: white;
-}
-
-
-.dropdown .button
-{
-    background-color: #6E8498;
-    border: none;
-    border-radius: .5rem;
-    font-family: inherit; 
-    box-shadow: none;
-    cursor: pointer;
-    font-size: 1.5rem;
-    font-weight: 600;
-    height: 4rem;
-    letter-spacing: .1rem;
-    line-height: 2rem;
-    padding: 0 1.5rem;
-    justify-content: center;
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-sizing: border-box;
-    border: 1px solid transparent;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
+/* Shimmer Button */
 .shimmer-button {
     position: relative;
     overflow: hidden;
     border-radius: 8px;
-    background-color: #6E8498;
-    padding: 0.5rem 1.5rem;
+    background-color: var(--primary-color);
+    padding: 0.6rem 1.5rem;
     font-size: 1rem;
     font-weight: 600;
-    color: white;
+    color: var(--white);
     transition: all 0.3s ease-in-out;
-    border: 1px solid transparent;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .shimmer-button:hover {
-    background-color: #BBC8D4;
-    transform: scale(1.1);
-    box-shadow: 0 0 20px rgba(107, 114, 128, 0.5);
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(110, 132, 152, 0.4);
 }
 
 .shimmer-button .shimmer-wrapper {
@@ -197,19 +166,20 @@ main > header.topbar.not-login {
     height: 100%;
     display: flex;
     justify-content: center;
-    transform: skew(-13deg) translateX(-100%);
-    transition: transform 1s;
+    transform: skew(-13deg) translateX(-150%);
+    transition: transform 0.5s;
+    pointer-events: none;
 }
 
 .shimmer-button:hover .shimmer-wrapper {
-    transform: skew(-13deg) translateX(100%);
+    transform: skew(-13deg) translateX(150%);
+    transition: transform 0.6s;
 }
 
 .shimmer-button .shimmer {
     position: relative;
-    width: 2.5rem;
+    width: 30px;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.4);
+    filter: blur(2px);
 }
-
-
