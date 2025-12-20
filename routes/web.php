@@ -144,27 +144,15 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
 
     // --- Job Offers ---
-    Route::get('/jobs', [AdminJobController::class, 'index'])->name('admin.jobs');
-
-    // Show a single job offer
-    Route::get('/jobs/{id}', function ($id) {
-        $job = DB::selectOne(
-            "SELECT j.*, j.idEmployer as idEmployer, j.idOffer as idOffer, u.name as company_name, u.username, u.email as employer_email, u.id as userid
-            FROM lbaw2524.job_offer j
-            JOIN lbaw2524.users u ON j.idEmployer = u.id
-            WHERE j.idOffer = ?",
-            [$id]
-        );
-
-        if (!$job) abort(404);
-        return view('admin.jobs.show', ['job' => $job]);
+    Route::prefix('jobs')->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('jobs.index');
+        Route::get('/', [AdminJobController::class, 'index'])->name('jobs.index');
+        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show')->whereNumber('id');
+        Route::patch('/{id}/status', [AdminController::class, 'updateStatus'])->name('jobs.updateStatus');
+        Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');
     });
 
-    Route::delete('/jobs/{id}', function ($id) {
-        DB::delete("DELETE FROM lbaw2524.job_offer WHERE idOffer = ?", [$id]);
-        return redirect()->route('admin.jobs')->with('success', 'Job offer has been deleted');
-    });
-
+    
     // Reports Management
     Route::prefix('reports')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
