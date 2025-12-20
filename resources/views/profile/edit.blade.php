@@ -2,6 +2,8 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/editProfileJS.css') }}">
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
 @endpush
 
 @section('content')
@@ -111,6 +113,25 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="languages" class="label-title">Languages You Speak</label>
+                    <select id="languages-select" name="languages[]" multiple placeholder="Select your languages..." class="form-control">
+                        @foreach($allLanguages as $lang)
+                        @php
+                            $savedLangs = $jobSeeker->languages;
+                            if (is_string($savedLangs)) {
+                                $savedLangs = explode(',', trim($savedLangs, '{}'));
+                            }
+                            $selectedValues = old('languages', $savedLangs ?? []);
+                        @endphp
+                            <option value="{{ $lang['name'] }}" 
+                                {{ in_array($lang['name'], old('languages', $jobSeeker->languages ?? [])) ? 'selected' : '' }}>
+                                {{ $lang['name'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="resume">Update Resume (PDF/Doc)</label>
                     <input type="file" name="resume" id="resume" class="form-control" hidden>
                     <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
@@ -124,6 +145,7 @@
                         </div>
                     </div>
                 </div>
+
             </div>
 
             @elseif ($user->usertype === 'Employer')
@@ -150,7 +172,6 @@
     </div>
 </div>
 
-{{-- script integrado diretamente para evitar problemas de cache --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     console.log('Script Profile Edit Loaded!'); 
@@ -201,6 +222,23 @@ document.addEventListener('DOMContentLoaded', function () {
             reader.readAsDataURL(event.target.files[0]);
         }
     });
+
+    const langSelect = document.getElementById('languages-select');
+    if (langSelect) {
+        new TomSelect(langSelect, {
+            plugins: ['remove_button'],
+            persist: false,
+            create: false,
+            maxItems: 15,
+            hideSelected: true, 
+            closeAfterSelect: false, 
+            placeholder: "Search and select languages...",
+            onItemAdd: function() {
+                this.setTextboxValue('');
+                this.refreshOptions();
+            }
+        });
+    }
 });
 </script>
 @endsection
