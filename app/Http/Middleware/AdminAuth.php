@@ -20,7 +20,7 @@ class AdminAuth {
                 return response()->json(['error' => 'Unauthenticated.'], 401);
             }
 
-            return redirect()->route('admin.login')->withErrors(['login' => 'Please login to access admin area.']);
+            return redirect()->route('login')->withErrors(['login' => 'Please login to access admin area.']);
         }
 
         return $next($request);

@@ -15,8 +15,19 @@
         <div class="user-meta">
             <span>@ {{ $user->username ?? $user->username ?? '' }}</span> •
             <span>{{ $user->userType ?? $user->usertype ?? '' }}</span> •
-            <span class="badge {{ ($user->userStatus ?? $user->userstatus ?? '') == 'Active' ? 'active' : 'blocked' }}">
-                {{ $user->userStatus ?? $user->userstatus ?? '' }}
+            @php
+            $statusLabel = $user->userstatus;
+
+            if ($user->userstatus === 'Active') {
+                $badgeClass = 'active'; 
+            } elseif ($user->userstatus === 'Blocked') {
+                $badgeClass = 'blocked'; 
+            } elseif ($user->userstatus === 'Deleted') {
+                $badgeClass = 'closed';
+            }
+            @endphp
+            <span class="badge {{ $badgeClass }}">
+                {{ $statusLabel }}
             </span>
         </div>
     </div>

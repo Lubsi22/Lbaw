@@ -14,7 +14,7 @@
             <div class="filter-group">
                 <label for="status-filter">Status</label>
                 <select id="status-filter" name="status" class="filter-select" onchange="this.form.submit()">
-                    <option value="">All</option>
+                    <option value="">All Status</option>
                     <option value="handled" {{ request('status') == 'handled' ? 'selected' : '' }}>Handled</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                 </select>
@@ -23,7 +23,7 @@
             <div class="filter-group">
                 <label for="type-filter">Type</label>
                 <select id="type-filter" name="type" class="filter-select" onchange="this.form.submit()">
-                    <option value="">All</option>
+                    <option value="">All Types</option>
                     <option value="job_offer" {{ request('type') == 'job_offer' ? 'selected' : '' }}>Job Offer</option>
                     <option value="profile" {{ request('type') == 'profile' ? 'selected' : '' }}>Profile</option>
                 </select>
@@ -36,18 +36,18 @@
 
             <div class="filter-group">
                 <label for="date-input">Date</label>
-                <input type="text" id="date-input" name="date" placeholder="Date (YYYY-MM-DD)" class="search-input" value="{{ request('timestamp') }}">
+                <input type="date" id="date-input" name="timestamp" class="search-input" value="{{ request('timestamp') }}">
             </div>
 
             <div style="grid-column: 1 / -1; display: flex; gap: 15px; align-items: flex-end;">
                 
                 <div class="filter-group" style="flex-grow: 1; margin-bottom: 0;">
                     <label for="search-input">Search</label>
-                    <input type="text" id="search-input" name="search" placeholder="Search reports by Title or ID..." class="search-input" value="{{ request('search') }}">
+                    <input type="text" id="search-input" name="search" placeholder="Search Reports by Title or ID..." class="search-input" value="{{ request('search') }}">
                 </div>
 
                 <button type="submit" class="apply-filters-btn" style="width: auto; min-width: 120px;">Search</button>
-            
+                <a href="{{ url('/admin/reports') }}" class="btn btn-outline" style="text-decoration: none; line-height: 2.4;">Clear</a>
             </div>
 
         </form>
@@ -71,15 +71,12 @@
                     @forelse($reports as $report)
                     <tr>
                         <td>#{{ $report->idreport }}</td>
-                        <td>{{ $report->user->id}}</td>
+                        <td>{{ $report->jobOffer->employer->idemployer ?? $report->user->id ?? '' }}</td>
                         <td>
-                            @if($report->user)
-                                <a href="{{ url('/admin/users/' . $report->user->id) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
-                                    {{ $report->user->username ?? $report->user->name }}
+                            @if($report->user || $report->jobOffer)
+                                <a href="{{ url('/admin/users/' . ($report->user->id ?? $report->jobOffer->employer->user->id)) }}" style="font-weight: 600; color: var(--text-dark); text-decoration: none;">
+                                    {{ $report->jobOffer->employer->user->name ?? $report->user->name ?? '' }}
                                 </a>
-                                <div style="font-size: 0.85rem; color: var(--text-light);">
-                                    ID: {{ $report->id }}
-                                </div>
                             @else
                                 <span style="color: var(--text-light);">Unknown User</span>
                             @endif
@@ -118,7 +115,7 @@
                             @if($report->idadmin)
                             <span class="badge active">Handled</span>
                             @else
-                            <span class="badge blocked">Pending</span>
+                            <span class="badge pending">Pending</span>
                             @endif
                         </td>
                     </tr>

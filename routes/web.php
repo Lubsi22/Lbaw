@@ -168,11 +168,12 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Reports Management
     Route::prefix('reports')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
+        Route::get('/', [AdminReportController::class, 'index'])->name('reports.index');
         Route::post('/', [AdminController::class, 'storeReport'])->name('reports.store');
-        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show');
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
-        Route::patch('/{id}/claim', [AdminController::class, 'claimReport'])->name('reports.claim');
-
+        Route::patch('/{id}', [AdminController::class, 'claimReport'])->name('reports.claim');
+        Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
+        
         Route::get('/fix-sequence', function () {
             try {
                 $max = Report::max('idreport') ?: 0;
@@ -190,7 +191,8 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
     // Jobs Management
     Route::prefix('jobs')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('jobs.index');
-        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show');
+        Route::get('/', [AdminJobController::class, 'index'])->name('jobs.index');
+        Route::get('/{id}', [AdminController::class, 'show'])->name('jobs.show')->whereNumber('id');
         Route::patch('/{id}/status', [AdminController::class, 'updateStatus'])->name('jobs.updateStatus');
         Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');
     });
@@ -201,6 +203,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::get('/{id}', [AdminAppealController::class, 'show'])->name('admin.appeals.show')->whereNumber('id');
         Route::post('/{id}/accept', [AdminAppealController::class, 'accept'])->name('admin.appeals.accept');
         Route::post('/{id}/reject', [AdminAppealController::class, 'reject'])->name('admin.appeals.reject');
+        Route::delete('/{id}', [AdminAppealController::class, 'destroy'])->name('admin.appeals.destroy');
     });
 });
 

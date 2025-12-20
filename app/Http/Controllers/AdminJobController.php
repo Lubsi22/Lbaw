@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
+use Carbon\Carbon;     
+use Illuminate\Support\Facades\Log;
 
 class AdminJobController extends Controller {
     /**
@@ -14,13 +16,14 @@ class AdminJobController extends Controller {
      */
     public function index(Request $request) {
         $q = trim((string) $request->query('search', ''));
+        $status = $request->query('jobofferstatus');
+        $userId = trim((string) $request->query('user_id', ''));
+        $date = $request->query('enddate');
 
-        $jobsQuery = JobOffer::with('employer.user')
-            ->where('isactive', true)
-            ->where('enddate', '>', now());
+        $query = JobOffer::with('employer.user');
 
         if ($q !== '') {
-            $jobsQuery->where(function ($qb) use ($q) {
+            $query->where(function ($qb) use ($q) {
                 $tsQuery = $q;
 
                 $qb->whereRaw(
@@ -39,7 +42,31 @@ class AdminJobController extends Controller {
             });
         }
 
-        $jobs = $jobsQuery->orderBy('idoffer', 'desc')->get();
+        if (!empty($status)) {
+            if ($status === 'active') {
+                $query->where('jobofferstatus', 'Approved')
+                    ->where('isactive', true); 
+            } else {
+                $query->where('jobofferstatus', ucfirst($status));
+            }
+        }
+
+        if ($userId !== '') {
+            $query->where('idoffer', $userId);
+        }
+
+        $endDateInput = $request->query('enddate'); 
+
+        if (!empty($endDateInput)) {
+            try {
+                $parsedDate = Carbon::parse($endDateInput)->format('Y-m-d');
+                $query->whereDate('enddate', $parsedDate);
+            } catch (\Exception $e) {
+                \Log::error("Error: " . $e->getMessage());
+            }
+        }
+
+        $jobs = $query->orderBy('idoffer', 'asc')->get();
 
         return view('admin.jobs.index', ['jobs' => $jobs]);
     }

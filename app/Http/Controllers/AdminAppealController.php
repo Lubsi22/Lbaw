@@ -14,7 +14,8 @@ class AdminAppealController extends Controller {
 
     public function show($id) {
         $appeal = AppealUnblock::findOrFail($id);
-        return view('admin.appeals.show', compact('appeal'));
+        $user = User::where('email', $appeal->email)->first();
+        return view('admin.appeals.show', compact('appeal', 'user'));
     }
 
     public function accept($id) {
@@ -51,5 +52,13 @@ class AdminAppealController extends Controller {
 
         return redirect()->route('admin.appeals.index')
             ->with('success', 'Appeal rejected.');
+    }
+
+    public function destroy($id) 
+    {
+        $appeal = AppealUnblock::findOrFail($id);
+        $appeal->delete();
+
+        return redirect()->route('appeals.index')->with('success', 'Unblock appeal deleted.');
     }
 }

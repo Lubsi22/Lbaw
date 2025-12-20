@@ -18,13 +18,23 @@
     </div>
 
     <div class="action-buttons">
-        <form action="{{ url('/admin/reports/' . $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss and delete this report?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-outline">
-                <i class="fas fa-check"></i> Mark as Resolved (Delete)
-            </button>
-        </form>
+        @if($report->idadmin)
+            <form action="{{ route('reports.destroy', $report->idreport) }}" method="POST" onsubmit="return confirm('Delete this report?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline btn-delete">
+                    <i class="fas fa-trash"></i> Delete Handled Report
+                </button>
+            </form>
+        @else 
+            <form action="{{ route('reports.claim', $report->idreport) }}" method="POST" onsubmit="return confirm('Dismiss this report?');">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn-outline">
+                    <i class="fas fa-check"></i> Mark as Resolved
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -45,47 +55,55 @@
             </div>
         </div>
 
-            @if($report->jobOffer)
-            <div class="field-group">
-                <label>Related Job Offer</label>
-                <div class="field-value">
-                    <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary);">
-                        {{ $report->jobOffer->title }}
-                    </a>
-                </div>
+        @if($report->jobOffer)
+        <div class="field-group">
+            <label>Related Job Offer</label>
+            <div class="field-value">
+                <a href="{{ url('/admin/jobs/' . $report->jobOffer->idoffer) }}" style="color: var(--primary); font-weight: bold;">
+                    {{ $report->jobOffer->title }}
+                </a>
             </div>
-            @endif
         </div>
+        @endif
+    </div>
 
-        <div class="detail-card">
-            <h3>User Involved</h3>
-            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
-            
-            <div class="field-group">
-                <label>Name</label>
-                <div class="field-value">{{ $report->user->name }}</div>
-            </div>
+    @php
+        $targetUser = $report->user ?? $report->jobOffer->employer->user ?? null;
+    @endphp
 
+    <div class="detail-card">
+        <h3>User Involved</h3>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+        
+        @if($targetUser)
             <div class="field-group">
                 <label>User ID</label>
-                <div class="field-value">#{{ $report->user->id }}</div>
+                <div class="field-value">#{{ $targetUser->id }}</div>
+            </div>
+
+            <div class="field-group">
+                <label>Name</label>
+                <div class="field-value">{{ $targetUser->name }}</div>
             </div>
 
             <div class="field-group">
                 <label>User Type</label>
-                <div class="field-value">{{ $report->user->userType ?? $report->user->usertype }}</div>
+                <div class="field-value">{{ $targetUser->usertype }}</span></div>
             </div>
 
             <div class="field-group">
                 <label>Email</label>
-                <div class="field-value" style="font-size: 1rem;">{{ $report->user->email }}</div>
+                <div class="field-value">{{ $targetUser->email }}</div>
             </div>
 
             <div style="margin-top: 2rem;">
-                <a href="{{ url('/admin/users/' . $report->user->id) }}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <a href="{{ url('/admin/users/' . $targetUser->id) }}" class="btn btn-primary" style="width: 100%; display: flex; justify-content: center;">
                     View User Information
                 </a>
             </div>
-        </div>
+        @else
+            <p style="color: #777; font-style: italic;">No user information available.</p>
+        @endif
     </div>
+</div>
 @endsection

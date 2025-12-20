@@ -76,8 +76,10 @@ class AdminController extends Controller {
     {
         $validated = $request->validate([
             'username' => 'required|unique:admin,username|max:255',
-            'email'    => 'required|email|unique:admin,email',
             'password' => 'required|min:8|confirmed',
+            'email'    => 'required|email|regex:/^.+@.+\..+$/|unique:admin,email',
+        ], [
+            'email.regex' => 'Your email must include "@" and . (e.g. youremail@example.pt)',
         ]);
 
         $validated['password'] = bcrypt($validated['password']);
@@ -240,15 +242,15 @@ class AdminController extends Controller {
         $report = Report::findOrFail($id);
         $report->delete();
 
-        return redirect()->route('reports.index')->with('success', 'Report resolved.');
+        return redirect()->route('reports.index')->with('success', 'Report resolved and deleted.');
     }
 
     public function claimReport(Request $request, $id)
     {
         $report = Report::findOrFail($id);
-        $adminId = auth()->guard('admin')->user()->idAdmin ?? session('admin_id');
-
-        $report->idAdmin = $adminId;
+        $admin = Admin::where('username', session('admin_name'))->first()->idadmin;
+        
+        $report->idadmin = $admin;
         $report->save();
 
         return redirect()->back()->with('success', 'Report handled.');
