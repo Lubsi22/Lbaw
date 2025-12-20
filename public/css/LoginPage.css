@@ -18,7 +18,7 @@
     align-items: center;
     align-content: center;
     padding: 2rem 0;
-    min-height: 18rem; 
+    min-height: 18rem;
     width: 100%;
 }
 
@@ -51,14 +51,13 @@
 }
 
 .field label {
-    display: none; 
+    display: none;
 }
 
 .auth-form input[type="text"],
 .auth-form input[type="username"],
-.auth-form input[type="password"], 
-.auth-form input[type="email"]
-{
+.auth-form input[type="password"],
+.auth-form input[type="email"] {
     width: 100%;
     border-radius: 8px;
     border: 1px solid var(--bg-color);
@@ -91,17 +90,17 @@ input[type="submit"].buttons {
     color: var(--white);
     cursor: pointer;
     display: inline-block;
-    
+
     font-family: var(--font-main);
     font-size: 1rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1rem;
-    
+
     height: 3rem;
     line-height: 3rem;
     padding: 0 2rem;
-    
+
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
@@ -128,12 +127,18 @@ input[type="submit"].buttons:hover {
     content: "";
     flex: 1;
     height: 1px;
-    background: rgba(34,34,34,0.2);
+    background: rgba(34, 34, 34, 0.2);
 }
 
-.divider::before { margin-right: 12px; }
-.divider::after  { margin-left: 12px; }
-.divider span { white-space: nowrap; }
+.divider::before {
+    margin-right: 12px;
+}
+.divider::after {
+    margin-left: 12px;
+}
+.divider span {
+    white-space: nowrap;
+}
 
 .search-form {
     width: 100%;
@@ -190,6 +195,9 @@ input[type="submit"].buttons:hover {
     margin-top: 1.5rem;
     text-align: center;
     width: 100%;
+    position: relative;
+    padding-bottom: 1rem;
+    display: block;
 }
 
 .login-help p {
@@ -210,6 +218,74 @@ input[type="submit"].buttons:hover {
     text-decoration: underline;
 }
 
+.auth-form h1 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-dark);
+}
+
+.auth-form textarea {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.8rem;
+    background-color: var(--white);
+    font-size: 1.1rem;
+    font-family: var(--font-main);
+    color: var(--text-color);
+    resize: vertical;
+    min-height: 120px;
+    transition: border-color 0.3s ease;
+}
+
+.auth-form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.auth-form label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.input-error {
+    border-color: #dc2626 !important;
+    background-color: #fff5f5;
+}
+
+.text-danger {
+    color: #dc2626;
+    font-size: 0.9rem;
+    margin-top: -0.3rem;
+    margin-bottom: 1rem;
+    display: block;
+    font-weight: 500;
+}
+
+.alert-error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #ef4444;
+    text-align: center;
+}
+
+.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #10b981;
+    text-align: center;
+}
 
 /* Mobile Devices (Phones) */
 @media (max-width: 600px) {
@@ -220,7 +296,7 @@ input[type="submit"].buttons:hover {
     .auth-form {
         width: 100%;
     }
-    
+
     .auth-form input {
         font-size: 1rem;
     }
@@ -230,7 +306,7 @@ input[type="submit"].buttons:hover {
         gap: 0.5rem;
         border-radius: 8px;
     }
-    
+
     .search-button {
         width: 100%;
     }
@@ -241,11 +317,11 @@ input[type="submit"].buttons:hover {
     .auth-form {
         max-width: 50rem;
     }
-    
+
     .authPage {
         padding: 6rem;
     }
-    
+
     .auth-form input[type="text"],
     .auth-form input[type="password"] {
         padding: 1rem 1.2rem;
