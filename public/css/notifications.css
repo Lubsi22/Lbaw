@@ -96,3 +96,247 @@
     height: 32px;
     object-fit: contain;
 }
+
+:root {
+    --js-app-primary-color: #6e8498;
+    --js-app-text-dark: #222;
+    --js-app-text-muted: #606c76;
+    --js-app-bg-white: #ffffff;
+    --js-app-border-light: #e6e9ee;
+    --js-app-shadow-card: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --js-app-page-title: #255d8e;
+}
+
+.js-app-heading {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--js-app-page-title);
+    margin-bottom: 30px;
+    padding-left: 5px;
+}
+
+.js-app-nav-tabs {
+    display: flex;
+    justify-content: flex-start;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--js-app-border-light);
+    gap: 15px;
+}
+
+.js-app-nav-link {
+    display: block;
+    color: var(--js-app-text-muted);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 12px 15px;
+    transition: all 0.2s;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+}
+
+.js-app-nav-link.active {
+    color: var(--js-app-primary-color);
+    border-bottom-color: var(--js-app-primary-color);
+}
+.js-app-nav-link:hover:not(.active) {
+    color: var(--js-app-text-dark);
+}
+
+
+.js-app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 25px;
+}
+
+.js-app-heading {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--js-app-page-title);
+    margin-bottom: 30px;
+    padding-left: 5px;
+}
+
+.js-app-row a {
+    text-decoration: none;
+    color: var(--js-app-text-dark);
+}
+
+.js-app-tabs-wrapper {
+    margin-bottom: 30px;
+    overflow-x: auto;
+}
+
+.js-app-table-wrapper {
+    background-color: var(--js-app-bg-white);
+    border-radius: 16px;
+    box-shadow: var(--js-app-shadow-card);
+    overflow-x: auto;
+    margin-top: 10px;
+    border: 1px solid var(--js-app-border-light);
+}
+
+.js-app-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.js-app-table thead {
+    background-color: #f8f9fa;
+    color: var(--js-app-text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    border-bottom: 2px solid var(--js-app-border-light);
+}
+
+.js-app-table th {
+    padding: 18px 25px;
+    text-align: left;
+    white-space: nowrap;
+}
+.js-app-table th:last-child {
+    text-align: center;
+}
+
+.js-app-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+.js-app-table tbody tr:hover {
+    background-color: #fcfcfc;
+}
+
+.js-app-table td {
+    padding: 18px 25px;
+    color: #333;
+    font-size: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+.js-app-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.js-app-table td:last-child {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+}
+.js-app-table td form {
+    margin: 0;
+    display: flex;
+}
+
+.js-app-btn {
+    font-size: 0.9rem;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    color: #fff;
+    transition: all 0.2s;
+    min-width: 80px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.js-app-btn-secondary {
+    background-color: #fff;
+    border-color: #d1d5db;
+    color: #4b5563;
+}
+.js-app-btn-secondary:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+.js-app-btn-primary {
+    background-color: var(--js-app-page-title);
+    color: #ffffff !important;
+}
+.js-app-btn-primary:hover {
+    background-color: #1a4b75;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3);
+}
+
+.js-app-btn-danger {
+    background-color: #fff;
+    border-color: #fecaca;
+    color: #dc2626 !important;
+}
+.js-app-btn-danger:hover {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+}
+
+.js-app-badge {
+    padding: 6px 12px;
+    font-size: 0.8em;
+    font-weight: 700;
+    border-radius: 50px;
+    text-transform: uppercase;
+    display: inline-block;
+    white-space: nowrap;
+}
+.js-app-badge-info {
+    background-color: #e8f5fe;
+    color: #35a3d4;
+}
+.js-app-badge-warning {
+    background-color: #fff6e8;
+    color: #f7a935;
+}
+.js-app-badge-success {
+    background-color: #e6fae9;
+    color: #37c75b;
+}
+.js-app-badge-danger {
+    background-color: #ffeaea;
+    color: #d94156;
+}
+.js-app-badge-secondary {
+    background-color: #f0f0f0;
+    color: #777;
+}
+
+.js-app-card {
+    background: #fff;
+    border-radius: 0.75rem;
+    padding: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    border: 1px solid #e5e7eb;
+}
+
+.js-app-detail-row {
+    margin-bottom: 1.5rem;
+}
+
+.js-app-detail-label {
+    display: block;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.js-app-detail-value {
+    font-size: 1.05rem;
+    color: #111827;
+}
+
+.js-app-detail-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}

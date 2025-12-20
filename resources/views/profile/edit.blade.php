@@ -37,9 +37,9 @@
                 <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
 
                 <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
-                    
+
                     <div id="trigger-upload" style="position: relative; cursor: pointer;">
-                        
+
                         <img id="preview_image"
                             src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
                             data-default-src="{{ asset('images/Profile_Icon.png') }}"
@@ -57,10 +57,10 @@
                         </div>
                     </div>
 
-                    <button type="button" 
-                            id="btn-remove-photo"
-                            class="btn btn-secondary mt-3"
-                            style="{{ $user->profilepicturepath ? '' : 'display: none;' }}">
+                    <button type="button"
+                        id="btn-remove-photo"
+                        class="btn btn-secondary mt-3"
+                        style="{{ $user->profilepicturepath ? '' : 'display: none;' }}">
                         Remove Photo
                     </button>
                 </div>
@@ -93,10 +93,7 @@
                     <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter your phone number">
                 </div>
 
-                <div class="form-group">
-                    <label for="location">Location</label>
-                    <input type="text" name="location" id="location" class="form-control" value="{{ old('location', $user->location) }}" placeholder="Enter your location">
-                </div>
+                <x-location-input name="location" :value="$user->location" />
             </div>
 
             @if ($user->usertype === 'Job Seeker')
@@ -173,55 +170,54 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    console.log('Script Profile Edit Loaded!'); 
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Script Profile Edit Loaded!');
 
-    const previewImage = document.getElementById('preview_image');
-    const removeBtn = document.getElementById('btn-remove-photo');
-    const removeInput = document.getElementById('remove_profile_picture');
-    const fileInput = document.getElementById('profile_picture');
-    const triggerUpload = document.getElementById('trigger-upload');
+        const previewImage = document.getElementById('preview_image');
+        const removeBtn = document.getElementById('btn-remove-photo');
+        const removeInput = document.getElementById('remove_profile_picture');
+        const fileInput = document.getElementById('profile_picture');
+        const triggerUpload = document.getElementById('trigger-upload');
 
-    if (!previewImage || !removeBtn || !removeInput || !fileInput) {
-        console.error('Not Found.');
-        return;
-    }
--
-    removeBtn.addEventListener('click', function(e) {
-        e.preventDefault(); 
-        console.log('Remove Button Clicked');
+        if (!previewImage || !removeBtn || !removeInput || !fileInput) {
+            console.error('Not Found.');
+            return;
+        } -
+        removeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Remove Button Clicked');
 
-        const defaultSrc = previewImage.getAttribute('data-default-src');
-        
-        if (defaultSrc) {
-            previewImage.src = defaultSrc;
-        }
+            const defaultSrc = previewImage.getAttribute('data-default-src');
 
-        fileInput.value = ''; 
-        removeInput.value = '1'; 
-        removeBtn.style.display = 'none'; 
-    });
+            if (defaultSrc) {
+                previewImage.src = defaultSrc;
+            }
 
-    if (triggerUpload) {
-        triggerUpload.addEventListener('click', function() {
-            fileInput.click();
+            fileInput.value = '';
+            removeInput.value = '1';
+            removeBtn.style.display = 'none';
         });
-    }
 
-    fileInput.addEventListener('change', function(event) {
-        console.log('Arquivo selecionado');
-        if (event.target.files && event.target.files[0]) {
-            const reader = new FileReader();
-
-            reader.onload = function(e) {
-                previewImage.src = e.target.result;
-                removeBtn.style.display = 'inline-block'; 
-                removeInput.value = '0'; 
-            };
-
-            reader.readAsDataURL(event.target.files[0]);
+        if (triggerUpload) {
+            triggerUpload.addEventListener('click', function() {
+                fileInput.click();
+            });
         }
-    });
+
+        fileInput.addEventListener('change', function(event) {
+            console.log('Arquivo selecionado');
+            if (event.target.files && event.target.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    removeBtn.style.display = 'inline-block';
+                    removeInput.value = '0';
+                };
+
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        });
 
     const langSelect = document.getElementById('languages-select');
     if (langSelect) {
@@ -239,6 +235,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-});
+    });
 </script>
 @endsection
