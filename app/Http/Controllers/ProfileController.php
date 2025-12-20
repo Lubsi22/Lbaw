@@ -114,9 +114,25 @@ class ProfileController extends Controller {
         // Check Policy: Can I edit this profile?
         $this->authorize('update', $user);
 
+        $languagesPath = public_path('json/languages.json'); 
+        $allLanguages = [];
+
+        if (file_exists($languagesPath)) {
+            $jsonContent = file_get_contents($languagesPath);
+            $allLanguages = json_decode($jsonContent, true) ?? [];
+        }
+
         if ($user->usertype === 'Job Seeker') {
             $jobSeeker = $user->jobSeeker ?? new Job_Seeker();
-            return view('profile.edit', compact('user', 'jobSeeker'));
+
+            if (is_string($jobSeeker->languages)) {
+                $cleaned = trim($jobSeeker->languages, '{}');
+                $jobSeeker->languages = $cleaned ? str_getcsv($cleaned) : [];
+            } else if (is_null($jobSeeker->languages)) {
+                $jobSeeker->languages = [];
+            }
+            
+            return view('profile.edit', compact('user', 'jobSeeker', 'allLanguages'));
         }
 
         if ($user->usertype === 'Employer') {
@@ -200,6 +216,15 @@ class ProfileController extends Controller {
                 }
                 $resumePath = $request->file('resume')->store('resumes', 'public');
                 $jobSeeker->resume = $resumePath;
+            }
+
+            $langs = $request->input('languages', []); 
+
+            if (!empty($langs) && is_array($langs)) {
+                $cleanLangs = array_unique(array_filter(array_map('trim', $langs)));
+                $jobSeeker->languages = '{' . implode(',', $cleanLangs) . '}';
+            } else {
+                $jobSeeker->languages = '{}'; 
             }
 
             $jobSeeker->save();
