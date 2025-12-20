@@ -7,6 +7,8 @@ use App\Models\JobOffer;
 use App\Models\Admin; 
 use App\Models\User; 
 use App\Models\Report; 
+use Illuminate\Support\Facades\Mail;
+use App\Mail\AdminMail;
 
 class AdminController extends Controller {
 
@@ -82,10 +84,15 @@ class AdminController extends Controller {
             'email.regex' => 'Your email must include "@" and . (e.g. youremail@example.pt)',
         ]);
 
+        $plainPassword = $validated['password'];
+        
         $validated['password'] = bcrypt($validated['password']);
 
-        Admin::create($validated);
+        $admin = Admin::create($validated);
 
+        Mail::to($admin->email)->send(
+            new AdminMail($admin, $plainPassword)
+        );
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Admin successfully created'], 201);
         }
