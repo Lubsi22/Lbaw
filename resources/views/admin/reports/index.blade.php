@@ -83,7 +83,7 @@
                         </td>
                         <td>
                             @if($report->idoffer)
-                                <span class="badge" style="background-color: #e0f2fe; color: #0369a1; display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">
+                                <span class="badge" style="background-color: #e0f2fe; color: #0369a1; display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 1rem;">
                                     Job Offer
                                 </span>
                                 <div style="font-size: 0.9rem; margin-top: 4px;">
@@ -92,7 +92,7 @@
                                     </a>
                                 </div>
                             @else
-                                <span class="badge" style="background-color: #f3e8ff; color: #7e22ce; display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">
+                                <span class="badge" style="background-color: #f3e8ff; color: #7e22ce; display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 1rem;">
                                     Profile
                                 </span>
                             @endif

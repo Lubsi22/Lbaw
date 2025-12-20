@@ -17,6 +17,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\JobOfferController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
@@ -152,7 +154,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::delete('/{id}', [AdminController::class, 'destroy'])->name('jobs.destroy');
     });
 
-    
+
     // Reports Management
     Route::prefix('reports')->group(function () {
         Route::get('/', [AdminController::class, 'indexReports'])->name('reports.index');
