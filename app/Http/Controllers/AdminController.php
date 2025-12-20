@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Report; 
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AdminMail;
+use App\Mail\AdminEdit;
 
 class AdminController extends Controller {
 
@@ -153,21 +154,47 @@ class AdminController extends Controller {
     public function updateUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
-
+        
         $request->validate([
             'name'     => 'required|string|max:255',
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
-        $user->name = $request->name;
-        $user->username = $request->username;
+        $changes = [];
+
+        if ($user->name !== $request->name) {
+            $changes['name'] = [
+                'old' => $user->name,
+                'new' => $request->name,
+            ];
+            $user->name = $request->name;
+        }
+
+        if ($user->username !== $request->username) {
+            $changes['username'] = [
+                'old' => $user->username,
+                'new' => $request->username,
+            ];
+            $user->username = $request->username;
+        }
 
         if ($request->filled('password')) {
+            $changes['password'] = [
+                'old' => '********',
+                'new' => $request->filled('password'),
+            ];
             $user->password = bcrypt($request->password);
         }
 
         $user->save();
+
+        if (!empty($changes)) {
+            Mail::to($user->email)->send(
+                new AdminEdit($user, $changes)
+            );
+        }
+        
 
         return redirect()->route('users.show', $id)->with('success', 'User updated successfully.');
     }
