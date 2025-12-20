@@ -5,13 +5,14 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
 <style>
-.help-icon {
+  .help-icon {
     cursor: pointer;
     color: #007bff;
     font-weight: bold;
     margin-left: 5px;
-}
-.help-text {
+  }
+
+  .help-text {
     background-color: #f8f9fa;
     border: 1px solid #dee2e6;
     border-radius: 4px;
@@ -20,7 +21,7 @@
     font-size: 0.9em;
     color: #495057;
     display: none;
-}
+  }
 </style>
 @endpush
 
@@ -123,16 +124,15 @@
     @enderror
     <div id="phone-help" class="help-text">Enter a valid phone number, including country code if international (e.g., +351 912345678).</div>
 
-    <label for="location">Location <span class="help-icon" onclick="toggleHelp('location-help')">?</span></label>
-    <input
-      id="location"
-      type="location"
-      name="location"
-      value="{{ old('location') }}"
-      placeholder="Enter your location"
-      required
-      autocomplete="location"
-      inputmode="location">
+    <div style="margin-bottom: 5px;">
+      <x-location-input name="location" required="true" />
+
+      <div style="margin-top: 5px;">
+        <span class="help-icon" onclick="toggleHelp('location-help')" style="font-size: 1rem;">
+          Is your location hard to find? <span style="text-decoration: underline;">Click for help</span>
+        </span>
+      </div>
+    </div>
     @error('location')
     <span id="location-error" class="error" role="alert">{{ $message }}</span>
     @enderror
@@ -170,12 +170,12 @@
 
   @endsection
 
-@push('scripts')
-<script>
-function toggleHelp(id) {
-    var el = document.getElementById(id);
-    el.style.display = el.style.display === 'none' ? 'block' : 'none';
-}
-</script>
-@endpush
+  @push('scripts')
+  <script>
+    function toggleHelp(id) {
+      var el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+  @endpush
 </div>

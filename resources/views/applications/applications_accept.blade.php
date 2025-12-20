@@ -18,19 +18,19 @@
 
 @section('content')
 
-<div class = "applications-page-wrapper">
-    
-@if ($errors->any())
+<div class="applications-page-wrapper">
+
+    @if ($errors->any())
     <div class="alert alert-danger" id="error-alert">
         <ul>
             @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
+            <li>{{ $error }}</li>
             @endforeach
         </ul>
     </div>
-@endif
-    
-<form action="{{ route('applications.accept', $application->idapplication) }}" method="POST">
+    @endif
+
+    <form action="{{ route('applications.accept', $application->idapplication) }}" method="POST">
         @csrf
 
         <div class="applications-form-group">
@@ -44,12 +44,11 @@
         </div>
 
         <div class="applications-form-group">
-            <label for="locationurl">Location</label>
-            <input type="text" name="locationurl" class="form-control" required>
+            <x-location-input name="locationurl" required="true" />
         </div>
 
         <button type="submit" class="btn btn-success">Confirm Acceptance</button>
-</form>
+    </form>
 
 
 </div>
