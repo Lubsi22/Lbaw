@@ -126,7 +126,7 @@
 
         <footer class="siteLicence">
             <div id="footerLinks" class="hidden-footer">
-                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}">About Us</a>
                 <a href="{{ route('info') }}#main-features">Main Features</a>
                 <a href="{{ route('info') }}#contacts">Contact Us</a>
             </div>
