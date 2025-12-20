@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EmployerApplicationStatus;
+use App\Mail\JobSeekerApply;
+use App\Models\Job_Seeker;
 use App\Events\NewNotification;
 use App\Models\ScheduleInterview;
 use App\Models\Notifications;
@@ -12,15 +15,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 
 class ApplicationController extends Controller {
 
-    public function show() {
+        
+    public function show(Request $request){
 
         // Policy: only owner can view application
         Gate::authorize('viewAny', Application::class);
 
-    public function show(Request $request){
+
         $employer = Auth()->user()->id;
 
         $view = $request->get('view', 'pending');
@@ -44,11 +49,7 @@ class ApplicationController extends Controller {
             'view' => $view 
         ]);
     }
-    public function interview($id){
-        $application = Application::with([
-            'jobOffer.employer.user',
-            'scheduledInterview'
-        ])->findOrFail($id);
+
     public function interview($id){
         $application = Application::with([
             'jobOffer.employer.user',
@@ -59,10 +60,7 @@ class ApplicationController extends Controller {
             'application' => $application,
         ]);
     }
-        return view('applications.interview-details',[
-            'application' => $application,
-        ]);
-    }
+
     public function apply(Request $request, $id)
     {
         $user = Auth::user();
@@ -103,7 +101,12 @@ class ApplicationController extends Controller {
                 'idemployer' => $jobOffer->idemployer,
                 'timestamp' => now()
             ]);
-
+            
+            Mail::to($jobOffer->employer->user->email)
+                ->send(new JobSeekerApply(
+                    $jobOffer,
+                    $user->jobSeeker
+            ));
             // Create notification for employer
             $notification = Notifications::create([
                 'content' => "You have received a new application for '{$jobOffer->title}'",
@@ -142,7 +145,7 @@ class ApplicationController extends Controller {
 
 
     public function reject($id) {
-        $application = Application::with('jobOffer')->findOrFail($id);
+        $application = Application::with(['jobOffer', 'jobSeeker.user'])->findOrFail($id);
 
         // Policy: Only Employer who owns application can reject it
         Gate::authorize('update', $application);
@@ -157,6 +160,12 @@ class ApplicationController extends Controller {
         ]);
 
         broadcast(new NewNotification($notification, $notification->id))->toOthers();
+
+        Mail::to($application->jobSeeker->user->email)
+            ->send(new EmployerApplicationStatus(
+                $application->jobOffer,
+                'Rejected'
+            ));
 
         return redirect()->back()->with('success', 'Application rejected.');
     }
@@ -174,7 +183,7 @@ class ApplicationController extends Controller {
 
     public function acceptApplication(Request $request, $id) {
 
-        $application = Application::with('jobOffer')->findOrFail($id);
+        $application = Application::with(['jobOffer', 'jobSeeker.user'])->findOrFail($id);
 
         Gate::authorize('update', $application);
 
@@ -193,6 +202,12 @@ class ApplicationController extends Controller {
         $application->save();
 
         $datetime = $request->date . ' ' . $request->time;
+
+        Mail::to($application->jobSeeker->user->email)
+            ->send(new EmployerApplicationStatus(
+                $application->jobOffer,
+                'Accepted'
+            ));
 
         ScheduleInterview::create([
             'date' => $datetime,

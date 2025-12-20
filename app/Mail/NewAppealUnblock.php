@@ -17,7 +17,7 @@ class NewAppealUnblock extends Mailable
     {
         return $this
             ->subject('New Appeal Unblock Submitted')
-            ->view('appeal.new_appeal_unblock');
+            ->view('mail.new_appeal_unblock');
     }
 
 }

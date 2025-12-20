@@ -57,11 +57,7 @@
             }
         });
 
-        const userId = {
-            {
-                auth() - > id()
-            }
-        };
+        const userId = @json(auth()->id());
 
         Echo.private(`notifications.${userId}`)
             .listen('.new-notification', (e) => {
