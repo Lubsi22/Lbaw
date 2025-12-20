@@ -114,11 +114,12 @@ class ProfileController extends Controller {
         // Check Policy: Can I edit this profile?
         $this->authorize('update', $user);
 
-        $languagesPath = storage_path('app/languages.json');
+        $languagesPath = public_path('json/languages.json'); 
         $allLanguages = [];
 
         if (file_exists($languagesPath)) {
-            $allLanguages = json_decode(file_get_contents($languagesPath), true);
+            $jsonContent = file_get_contents($languagesPath);
+            $allLanguages = json_decode($jsonContent, true) ?? [];
         }
 
         if ($user->usertype === 'Job Seeker') {

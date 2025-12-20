@@ -107,7 +107,7 @@
                     <textarea name="aboutme" id="aboutme" class="form-control" rows="5" placeholder="Tell us about yourself...">{{ old('aboutme', $jobSeeker->aboutme) }}</textarea>
                 </div>
 
-                <x-lang-input name="languages" :selected="$jobSeeker->languages" :options="$allLanguages" />
+                <x-lang-input name="languages" :selected="$jobSeeker->languages ?? []" :options="$allLanguages" />
 
                 <div class="form-group">
                     <label for="resume">Update Resume (PDF/Doc)</label>
