@@ -32,5 +32,10 @@ class ScheduleInterview extends Model{
         return $this->belongsTo(Application::class, 'idapplication', 'idapplication');
     }
 
+    public function changeRequests()
+    {
+        return $this->hasMany(InterviewChangeRequest::class, 'id_schedule', 'idschedule');
+    }
+
 
 }

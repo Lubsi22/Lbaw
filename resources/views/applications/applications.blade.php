@@ -49,6 +49,7 @@
                         <th>Applicant</th>
                         <th>Status</th>
                         <th>Applied At</th>
+                        <th>Change Requests</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -89,6 +90,21 @@
 
                         <td data-label="Applied At">
                             {{ optional($application->timestamp)->format('Y-m-d') }}
+                        </td>
+
+                        <td data-label="Change Requests">
+                            @if ($application->status === 'Accepted' && $application->scheduledInterview)
+                                @php
+                                    $pendingChanges = $application->scheduledInterview->changeRequests()->where('status', 'Pending')->count();
+                                @endphp
+                                @if($pendingChanges > 0)
+                                    <span class="js-app-badge js-app-badge-warning">{{ $pendingChanges }} Pending</span>
+                                @else
+                                    <span class="js-info-muted">None</span>
+                                @endif
+                            @else
+                                <span class="js-info-muted">N/A</span>
+                            @endif
                         </td>
 
                         <td data-label="Actions">

@@ -86,7 +86,7 @@
                         <button type="submit" class="delete-btn">Delete Offer</button>
                     </form>
 
-                @elseif(auth()->user()->usertype === 'Job Seeker' && auth()->user()->jobSeeker)
+                @elseif(auth()->user()->usertype === 'Job Seeker' && auth()->user()->jobSeeker && auth()->user()->userstatus === 'Active')
                     
                     {{-- 
                         Best Practice: Logic like this belongs in the Controller, but for this file fix, 
@@ -115,7 +115,7 @@
                             </form>
                         </div>
                     @else
-                        @if($job_offer->enddate > now() && $job_offer->isactive)
+                        @if($job_offer->startdate <= now() && $job_offer->enddate > now() && $job_offer->isactive)
                             <a href="{{ route('job-offers.apply', $job_offer->idoffer) }}" class="apply-btn">Apply</a>
                         @else
                             <p>This job offer has expired and is no longer accepting applications.</p>

@@ -10,6 +10,7 @@ use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\JobOffer;
 use App\Models\Application;
+use App\Models\InterviewChangeRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +29,7 @@ class ApplicationController extends Controller {
         $employer = Auth::id(); 
         $view = $request->get('view', 'pending');
 
-        $applications = Application::with(['jobseeker.user', 'jobOffer'])
+        $applications = Application::with(['jobseeker.user', 'jobOffer', 'scheduledInterview.changeRequests'])
             ->where('idemployer', $employer)
             ->when($view === 'pending', function ($q) {
                 $q->whereNotIn('status', ['Accepted', 'Rejected']);
@@ -54,7 +55,7 @@ class ApplicationController extends Controller {
     public function interview($id) {
         $application = Application::with([
             'jobOffer.employer.user',
-            'scheduledInterview'
+            'scheduledInterview.changeRequests'
         ])->findOrFail($id);
 
         // Policy: Check if user is allowed to view this specific interview/application
@@ -76,13 +77,17 @@ class ApplicationController extends Controller {
             return redirect()->back()->with('error', 'Only job seekers may apply to job offers.');
         }
 
+        if ($user->userstatus !== 'Active') {
+            return redirect()->back()->with('error', 'Your account is not active. You cannot apply to job offers.');
+        }
+
         $jobOffer = JobOffer::findOrFail($id);
 
         // Policy: Can this user apply to this specific job offer
         Gate::authorize('create', [Application::class, $jobOffer]);
 
-        if ($jobOffer->enddate < now() || !$jobOffer->isactive) {
-            return redirect()->back()->with('error', 'This job offer has expired and is no longer accepting applications.');
+        if ($jobOffer->enddate < now() || $jobOffer->startdate > now() || !$jobOffer->isactive) {
+            return redirect()->back()->with('error', 'This job offer is not currently accepting applications.');
         }
 
         $validator = Validator::make($request->all(), [
@@ -252,5 +257,54 @@ class ApplicationController extends Controller {
 
         return redirect()->route('applications.show')
             ->with('success', 'Application accepted and interview scheduled.');
+    }
+
+    public function acceptChangeRequest($changeId) {
+        $changeRequest = InterviewChangeRequest::with(['scheduleInterview.application'])->findOrFail($changeId);
+
+        // Ensure the employer owns the application
+        Gate::authorize('update', $changeRequest->scheduleInterview->application);
+
+        $changeRequest->status = 'Accepted';
+        $changeRequest->save();
+
+        // Update the scheduled interview
+        $schedule = $changeRequest->scheduleInterview;
+        $schedule->date = $changeRequest->requested_date;
+        $schedule->locationurl = $changeRequest->requested_location;
+        $schedule->save();
+
+        // Notify job seeker
+        $formattedDateTime = $changeRequest->requested_date->format('d/m/Y \a\t H:i');
+        $notification = Notifications::create([
+            'content' => "Your change request for the interview of '{$changeRequest->scheduleInterview->application->jobOffer->title}' has been accepted. New schedule: {$formattedDateTime} at {$changeRequest->requested_location}",
+            'id' => $changeRequest->id_job_seeker,
+        ]);
+
+        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+
+        return redirect()->route('applications.show', ['view' => 'accepted'])
+            ->with('success', 'Change request accepted and interview updated.');
+    }
+
+    public function rejectChangeRequest($changeId) {
+        $changeRequest = InterviewChangeRequest::with(['scheduleInterview.application'])->findOrFail($changeId);
+
+        // Ensure the employer owns the application
+        Gate::authorize('update', $changeRequest->scheduleInterview->application);
+
+        $changeRequest->status = 'Rejected';
+        $changeRequest->save();
+
+        // Notify job seeker
+        $notification = Notifications::create([
+            'content' => "Your change request for the interview of '{$changeRequest->scheduleInterview->application->jobOffer->title}' has been rejected.",
+            'id' => $changeRequest->id_job_seeker,
+        ]);
+
+        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+
+        return redirect()->route('applications.show', ['view' => 'accepted'])
+            ->with('success', 'Change request rejected.');
     }
 }

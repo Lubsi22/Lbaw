@@ -87,6 +87,19 @@
             <strong>Note:</strong> Please ensure you are prepared and available at the scheduled time. If you need to reschedule, please contact the employer directly.
         </div>
 
+        <div class="js-interview-actions">
+            @php
+                $pendingChange = $application->scheduledInterview->changeRequests()->where('status', 'Pending')->first();
+            @endphp
+            @if(!$pendingChange)
+                <a href="{{ route('interview.change.create', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">
+                    Request Time/Date Change
+                </a>
+            @else
+                <span class="js-info-muted">Change request pending review.</span>
+            @endif
+        </div>
+
     </div>
 </div>
 @endsection
