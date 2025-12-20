@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Mail\EmployerApplicationStatus;
 use App\Mail\JobSeekerApply;
-use App\Models\Job_Seeker;
 use App\Events\NewNotification;
 use App\Models\ScheduleInterview;
 use App\Models\Notifications;
