@@ -1,23 +1,26 @@
 .faceted-search-container {
     display: flex;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 2rem;
-    margin: 0 6rem 5rem;
-    padding-top: 0.5em;
-    padding-bottom: 5em;
+    margin: 0 auto 5rem auto;
+    padding: 2rem 1rem;
+    max-width: 1400px;
     align-items: flex-start;
 }
 
-.faceted-search-container h5 {
-    padding-bottom: 1rem;
+.job-offers-grid {
+    flex: 1;
+    min-width: 300px;
+    max-width: 1000px;
 }
 
 .filter-sidebar {
     flex: 0 0 280px;
-    background-color: #fffefe;
+    background-color: var(--white);
     padding: 1.5rem;
-    border-radius: 20px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
     position: sticky;
     top: 20px;
     align-self: start;
@@ -25,181 +28,156 @@
     overflow-y: auto;
 }
 
-.filter-sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.filter-sidebar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.filter-sidebar::-webkit-scrollbar-thumb {
-    background-color: rgba(37, 93, 142, 0.1);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-}
-
-.filter-sidebar::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(37, 93, 142, 0.2);
-}
-
-.job-offers-grid {
-    flex: 1;
-    min-width: 0;
+.filter-sidebar h5 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--text-dark);
 }
 
 .filter-sidebar .mb-3:not(:first-of-type) h5 {
-    border-top: 2px solid rgba(37, 93, 142, 0.2);
-    padding-top: 1em;
-    margin-top: 1em;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: 1.5rem;
+    margin-top: 1rem;
 }
 
-.filter-sidebar .mb-3:first-of-type h5 {
-    margin-top: 0.5em;
+.filter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+.filter-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.filter-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(110, 132, 152, 0.3);
+    border-radius: 10px;
+}
+.filter-sidebar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary-color);
 }
 
-.filter-sidebar h5 {
-    font-size: 1.8rem;
-    margin-bottom: 0.2em;
+.salary-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1.5rem;
 }
 
-.filter-sidebar hr {
-    margin: 1.5rem 0;
-    color: #ccc;
+#min_salary,
+#max_salary {
+    width: 100%;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0.6rem;
+    font-family: var(--font-main);
+    color: var(--text-dark);
+    transition: border-color 0.2s;
+}
+
+#min_salary:focus,
+#max_salary:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.1);
+}
+
+.checkbox-wrapper-21 .control {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding-left: 30px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+
+.checkbox-wrapper-21 .control input {
+    position: absolute;
+    z-index: -1;
+    opacity: 0;
+}
+
+.checkbox-wrapper-21 .control__indicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background: var(--white);
+    border: 2px solid #b0b0b0;
+    border-radius: 4px;
+    transition: all 0.2s ease-in-out;
+}
+
+.checkbox-wrapper-21 .control:hover input ~ .control__indicator {
+    border-color: var(--primary-color);
+}
+
+.checkbox-wrapper-21 .control input:checked ~ .control__indicator {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.checkbox-wrapper-21 .control__indicator:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-wrapper-21 .control input:checked ~ .control__indicator:after {
+    display: block;
+}
+
+.checkbox-wrapper-21 .control--checkbox .control__indicator:after {
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.filter-sidebar .btn-primary {
+    font-size: 1rem;
+    font-weight: 600;
+    width: 100%;
+    display: block;
+    margin: 1.5rem auto 0.5rem auto;
+    border-radius: 8px;
+    border: none;
+    padding: 0.8rem;
+    background-color: var(--primary-color);
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.filter-sidebar .btn-primary:hover {
+    background-color: var(--text-dark);
 }
 
 @media (max-width: 768px) {
     .faceted-search-container {
         flex-direction: column;
+        padding: 1rem;
+        margin: 0;
     }
 
     .filter-sidebar {
         width: 100%;
         flex: none;
         position: static;
+        max-height: none;
+        margin-bottom: 2rem;
     }
-}
 
-.filter-sidebar .btn-primary {
-    font-size: 1.7rem;
-    font-weight: 500;
-    width: 100%;
-    display: block;
-    align-self: center;
-    margin: 1.5rem auto 0.5rem auto;
-    border-radius: 8px;
-    border: 1px solid #6E8498;
-    padding: 0.5rem 0.75rem;
-    background-color: #6E8498;
-    color: white;
-}
-
-.filter-sidebar .btn-primary:hover {
-    background-color: #606c76;
-    border-color: #606c76;
-}
-
-.form-check-label {
-    font-size: 1.7rem;
-}
-
-#min_salary,
-#max_salary {
-    font-size: 1.6rem;
-    border-radius: 8px;
-    border: 1px solid #ced4da;
-    padding: 0.5rem 0.75rem;
-    margin-bottom: 1rem;
-    justify-content: center;
-}
-
-#min_salary:focus,
-#max_salary:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-    outline: none;
-}
-
-.salary-inputs {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 2rem 0 2rem ;
-}
-
-.checkbox-wrapper-21 .control {
-  display: block;
-  position: relative;
-  padding-left: 35px;
-  margin-bottom: 12px;
-  cursor: pointer;
-  font-size: 1.7rem;
-  color: #444;
-}
-
-.checkbox-wrapper-21 .control input {
-  position: absolute;
-  z-index: -1;
-  opacity: 0;
-}
-
-.checkbox-wrapper-21 .control__indicator {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  height: 22px;
-  width: 22px;
-  background: #fff;
-  border: 2px solid #b0b0b0;
-  border-radius: 6px;
-  transition: all 0.2s ease-in-out;
-}
-
-.checkbox-wrapper-21 .control:hover input ~ .control__indicator {
-  border-color: #255D8E;
-}
-
-.checkbox-wrapper-21 .control input:checked ~ .control__indicator {
-  background: #255D8E;
-  border-color: #255D8E;
-}
-
-.checkbox-wrapper-21 .control:hover input:not([disabled]):checked ~ .control__indicator,
-.checkbox-wrapper-21 .control input:checked:focus ~ .control__indicator {
-  background: #1a4266;
-  border-color: #1a4266;
-}
-
-.checkbox-wrapper-21 .control input:disabled ~ .control__indicator {
-  background: #e6e6e6;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.checkbox-wrapper-21 .control__indicator:after {
-  content: '';
-  position: absolute;
-  display: none;
-}
-
-.checkbox-wrapper-21 .control input:checked ~ .control__indicator:after {
-  display: block;
-}
-
-.checkbox-wrapper-21 .control--checkbox .control__indicator:after {
-  left: 6px;
-  top: 2px;
-  width: 6px;
-  height: 12px;
-  border: solid #fff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.filter-sidebar .form-check-label {
-    cursor: pointer;
-    margin-left: 8px;
-    padding-top: 1px;
-    color: #444;
+    .salary-inputs {
+        flex-direction: row;
+        gap: 1rem;
+    }
 }
