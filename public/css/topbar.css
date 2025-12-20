@@ -213,3 +213,30 @@ main > header.topbar.not-login {
 }
 
 
+.notification-bell-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+
+    background-color: #dc2626;
+    color: white;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+    line-height: 1;
+}

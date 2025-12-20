@@ -96,7 +96,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-
+    
     const table = document.querySelector('.js-app-table');
     if (!table) return;
 
