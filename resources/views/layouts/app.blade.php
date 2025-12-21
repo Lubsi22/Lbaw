@@ -12,7 +12,7 @@
 
     @vite(['resources/js/app.js'])
     @stack('styles')
-  
+
     <script>
         function toggleDropdown() {
             const dropdown = document.getElementById('profileDropdown');
@@ -47,7 +47,6 @@
             <a class="logo" href="{{ route('pages.cards') }}">JobLens</a>
 
             @auth
-            {{-- Esta secção só é mostrada a utilizadores autenticados --}}
             <nav class="menu">
                 @if (Auth::user()->usertype === 'Job Seeker')
                 {{-- JOB SEEKER Navigation --}}
@@ -56,7 +55,7 @@
                 <a href="{{ route('job-offers.favorites') }}">Favorites</a>
                 @elseif (Auth::user()->usertype === 'Employer')
                 {{-- EMPLOYER Navigation --}}
-                <a href="#">Dashboard</a>
+                <a href="{{ route('employer.dashboard') }}">Dashboard</a>
                 <a href="{{ route('job-offers.create') }}">Post New Job</a>
                 <a href="{{ route('applications.show') }}">Applicants</a>
                 @endif
@@ -65,9 +64,9 @@
                     <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
                 </a>
 
-                    <a href="{{ route('notifications.show') }}">
-                        <img class="notifications" src="{{ asset('images/Bell.png') }}">
-                    </a>
+                <a href="{{ route('notifications.show') }}">
+                    <img class="notifications" src="{{ asset('images/Bell.png') }}">
+                </a>
 
                 <div class="profile">
                     <a href="{{ route('profile.show') }}">
@@ -93,7 +92,7 @@
                         </form>
                     </div>
                 </div>
-            </nav> 
+            </nav>
             @else
             <nav class="menu">
                 {{-- Simple navigation for guests --}}
@@ -103,7 +102,7 @@
                 @if (!$isAuthFlow)
                 <div class="Login-button-container">
                     <a class="button shimmer-button" href="{{ route('login') }}">
-                        <span>Login</span>
+                        <span style="color: #ffffffff;">Login</span>
                         <div class="shimmer-wrapper">
                             <div class="shimmer"></div>
                         </div>

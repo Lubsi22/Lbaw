@@ -96,6 +96,12 @@ class JobOfferController extends Controller {
     public function show($id) {
         $job_offer = JobOffer::findOrFail($id);
         Gate::authorize('view', arguments: $job_offer);
+        $sessionKey = 'viewed_job_' . $id;
+
+        if (!session()->has($sessionKey)) {
+            $job_offer->increment('views');
+            session()->put($sessionKey, true);
+        }
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
@@ -218,7 +224,7 @@ class JobOfferController extends Controller {
             } else {
                 DB::table('favorite')->where('idoffer', $jobOffer->idoffer)->delete();
             }
-           
+
             DB::table('application')->where('idoffer', $jobOffer->idoffer)->delete();
 
             DB::table('report')->where('idoffer', $jobOffer->idoffer)->delete();

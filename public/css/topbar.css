@@ -124,7 +124,6 @@ main > header {
 /* Login Button */
 .topbar .Login-button {
     background-color: var(--primary-color);
-    color: var(--white) !important;
     border-radius: 8px;
     padding: 0.5rem 1.2rem;
     transition: background-color 0.3s;
@@ -135,7 +134,7 @@ main > header {
 }
 
 /* Shimmer Button */
-.shimmer-button {
+.shimmer-button{
     position: relative;
     overflow: hidden;
     border-radius: 8px;

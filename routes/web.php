@@ -24,6 +24,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
+use App\Http\Controllers\EmployerDashboardController;
 
 
 // Auth Controllers
@@ -200,4 +201,10 @@ Route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
     Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
+});
+
+// Employer Dashboard
+Route::middleware(['auth'])->controller(EmployerDashboardController::class)->group(function () {
+    Route::get('/employer/dashboard', 'index')->name('employer.dashboard');
+    Route::get('/employer/active-jobs', [EmployerDashboardController::class, 'manageJobs'])->name('employer.active-jobs');
 });
