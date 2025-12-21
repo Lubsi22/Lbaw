@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\Admin;
 use App\Models\JobOffer;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class JobOfferPolicy {
@@ -12,7 +13,7 @@ class JobOfferPolicy {
 
     // Allow Admins to bypass everything
     public function before($user, $ability) {
-        if ($user instanceof Admin) {
+        if (Session::get('admin_logged_in') === true) {
             return true;
         }
     }
