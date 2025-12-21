@@ -90,7 +90,7 @@
                 <nav class="menu">
                     {{-- Simple navigation for guests --}}
                     <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                    <a href="{{ route('info') }}#about-us">About Us</a>
+                    <a href="{{ route('info') }}">About Us</a>
                     <a href="{{ route('info') }}#contacts">Contact Us</a>
                     @if (!$isAuthFlow)
                         <div class="Login-button-container">
