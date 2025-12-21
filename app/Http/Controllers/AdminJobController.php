@@ -66,7 +66,16 @@ class AdminJobController extends Controller {
             }
         }
 
-        $jobs = $query->orderBy('idoffer', 'asc')->get();
+        $jobs = $query->orderByRaw("
+            CASE jobofferstatus
+                WHEN 'Approved' THEN 1
+                WHEN 'Pending' THEN 2
+                WHEN 'Rejected' THEN 3
+                WHEN 'Closed' THEN 4
+                ELSE 5
+            END ASC
+        ")->orderBy('idoffer', 'asc')->get();
+
 
         return view('admin.jobs.index', ['jobs' => $jobs]);
     }

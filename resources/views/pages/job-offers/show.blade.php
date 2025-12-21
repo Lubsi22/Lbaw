@@ -21,7 +21,12 @@
         </a>
     </div>
     <div class="job-page-header-content">
+        <div class="name-badge" style="display: flex; flex-direction: row; gap:10px; align-items: center;">
         <h1 class="job-title">{{ $job_offer->title }}</h1>
+            @if($isOwner)
+                <div class="tag-labels tag-label" style="background-color: var(--card-bg) !important;"> {{ $job_offer->jobofferstatus }} </div>
+            @endif
+        </div>
         @if($isJobSeeker)
         <div class="header-actions">
             <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="btn btn-apply">Apply Now</a>
@@ -29,21 +34,25 @@
         </div>
         @elseif ($isOwner)
         <div class="job-offer-actions">
+            @if($job_offer->isactive)
             <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class=" btn btn-edit">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-                Edit
+                <span style="display: flex; justify-content: center; align-items: center; gap: 3px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                     Edit
+                </span>
             </a>
+            @endif
             @if($job_offer->isactive)
                 <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
                     style="display:inline;"
                     onsubmit="return confirm('Are you sure you want to close this job offer?')">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="btn btn-close">Close</button>
+                    <button type="submit" class="btn btn-close"><span><i class="fas fa-close"></i> Close</span></button>
                 </form>
             @endif
             <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
@@ -54,13 +63,13 @@
 
                 <button type="button" class="btn btn-delete"
                     onclick="openDeleteJobOfferModal('{{ $jobId }}')">
-                    Delete
+                    <span><i class="fas fa-trash"></i> Delete</span>
                 </button>
             </form>
         </div>
         @endif
     </div>
-
+    <span style="font-size: 12px;">Applications accepted from {{ \Carbon\Carbon::parse($job_offer->startdate)->format('d M Y') }} to {{ \Carbon\Carbon::parse($job_offer->enddate)->format('d M Y') }}</span>
     <div class="detail-grid">
         <div class="job-main-content">
             <section class="detail-card">
