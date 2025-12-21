@@ -58,7 +58,7 @@ class ApplicationController extends Controller {
         ])->findOrFail($id);
 
         // Policy: Check if user is allowed to view this specific interview/application
-        Gate::authorize('view', $application);
+        Gate::authorize('viewEmployer', $application);
 
         return view('applications.interview-details', [
             'application' => $application,
