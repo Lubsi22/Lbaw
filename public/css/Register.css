@@ -1,23 +1,29 @@
 #registration {
-    background-color: #BBC8D4;
-    min-height: calc(100vh - 115px);
+    background-color: var(--bg-color);
+    min-height: calc(100vh - var(--header-height, 115px));
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 20px;
     box-sizing: border-box;
+    font-family: var(--font-main);
 }
 
 #registration h2 {
-    color: #333;
-    font-size: 2.8rem;
-    font-weight: 500;
+    color: var(--text-color);
+    font-size: 2.5rem;
+    font-weight: 600;
     text-align: center;
     margin-bottom: 2rem;
 }
 
+
 #registration form {
+    background-color: var(--white);
+    padding: 2.5rem;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-md);
     width: 100%;
     max-width: 42rem; 
     display: flex;
@@ -25,42 +31,45 @@
 }
 
 #registration label {
-    color: #333;
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-    margin-top: 12px;
+    color: var(--text-color);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    margin-top: 1rem;
     display: block;
 }
 
 #registration input[type="text"],
 #registration input[type="email"],
 #registration input[type="password"],
-#registration input[type="phoneNumber"],
-#registration input[type="location"],
-#registration input[type="birthdate"] {
+#registration input[type="tel"],
+#registration input[type="text"][name="location"],
+#registration input[type="date"] {
     width: 100%;
-    background-color: #ffffff;
-    border: none;
-    border-radius: 8px;
+    background-color: var(--white);
+    border: 1px solid #ccc;
+    border-radius: var(--radius-sm);
     padding: 12px 15px;
-    font-size: 1.6rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    font-size: 1rem;
+    color: var(--text-color);
+    box-shadow: var(--shadow-sm);
     box-sizing: border-box;
-    transition: box-shadow 0.2s ease;
+    font-family: var(--font-main);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 #registration input:focus {
     outline: none;
-    box-shadow: 0 0 0 2px #6E8498;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.2);
 }
 
 #registration .error {
-    color: #d32f2f;
-    font-size: 1.3rem;
+    color: var(--danger-color);
+    font-size: 0.9rem;
     font-weight: 500;
-    margin-top: 4px;
-    margin-bottom: 4px;
+    margin-top: 5px;
+    margin-bottom: 5px;
     display: block;
 }
 
@@ -69,59 +78,65 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    margin-top: 30px;
-    gap: 10px; 
+    margin-top: 2rem;
+    gap: 1rem; 
 }
 
-/* Estilo Geral dos Botões */
 #registration .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 3.8rem;
+    height: 3rem;
     padding: 0 1.5rem;
-    font-size: 1.1rem; /* Fonte ligeiramente menor para caberem os 3 botões */
-    font-weight: 700;
-    letter-spacing: .05rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.025rem;
     text-transform: uppercase;
-    border-radius: .4rem;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     text-decoration: none;
     box-sizing: border-box;
     line-height: 1;
-    flex-grow: 1; /* Faz os botões ocuparem o espaço disponível */
+    flex-grow: 1;
     text-align: center;
+    transition: all 0.2s ease;
 }
 
-/* Botão Principal (REGISTER) - Preenchido */
 #registration button[type="submit"] {
-    background-color: #6E8498;
-    color: #fff;
-    border: none;
-    flex-basis: 100%; /* Em ecrãs pequenos, o Register ocupa a linha toda */
+    background-color: var(--primary-color);
+    color: var(--white);
+    border: 1px solid var(--primary-color);
+    flex-basis: 100%;
+    box-shadow: var(--shadow-sm);
 }
 
 #registration button[type="submit"]:hover {
-    background-color: #606c76;
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
 }
 
-/* Botões Secundários (LEAVE, CHANGE ROLE) - Outline */
 #registration a.button {
     background-color: transparent;
-    color: #606c76;
-    border: 2px solid #606c76;
+    color: var(--text-muted);
+    border: 1px solid #ccc;
 }
 
 #registration a.button:hover {
-    background-color: rgba(255,255,255,0.4);
-    color: #333;
-    border-color: #333;
+    background-color: #f3f4f6;
+    color: var(--text-color);
+    border-color: var(--text-color);
 }
 
-/* Ajuste para Desktop: Colocar Register numa linha separada ou dar destaque */
-@media (min-width: 400px) {
+@media (min-width: 480px) {
     #registration button[type="submit"] {
-        flex-basis: auto; /* Volta ao tamanho normal se houver espaço */
-        min-width: 120px;
+        flex-basis: auto;
+        min-width: 140px;
+        order: 2;
+    }
+    
+    #registration .form-actions {
+        flex-wrap: nowrap;
     }
 }

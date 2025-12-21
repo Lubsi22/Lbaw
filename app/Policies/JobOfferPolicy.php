@@ -20,8 +20,20 @@ class JobOfferPolicy {
 
     /**
      * View Available Job Offers List
+     * Guests and Candidates can view. Employers CANNOT view.
      */
     public function viewAny(?User $user) {
+        // 1. Guests (not logged in) can view the list
+        if ($user === null) {
+            return true;
+        }
+
+        // 2. Employers cannot view the general job list
+        if ($user->usertype === 'Employer') {
+            return false;
+        }
+
+        // 3. Candidates can view the list
         return true;
     }
 
@@ -29,20 +41,18 @@ class JobOfferPolicy {
      * View a SPECIFIC job offer
      */
     public function view(?User $user, JobOffer $jobOffer) {
-        // 1. If Active & Approved -> Everyone (including guests) can view
-        if ($jobOffer->isactive && $jobOffer->jobofferstatus === 'Approved') {
+        // 1. The Owner (Employer) can ALWAYS view their own job offer (regardless of status)
+        if ($user instanceof User && $user->id === $jobOffer->idemployer) {
             return true;
         }
 
-        // 2. If the job is NOT public, guests cannot see it
-        if ($user === null) {
+        // 2. Other Employers CANNOT view this job offer (even if it is public)
+        if ($user instanceof User && $user->usertype === 'Employer') {
             return false;
         }
 
-        // 3. Only the Owner (Employer) can view their own hidden/pending jobs
-        return $user instanceof User && 
-               $user->usertype === 'Employer' &&
-               $user->id === $jobOffer->idemployer;
+        // 3. Guests and Candidates can view ONLY if Active & Approved
+        return $jobOffer->isactive && $jobOffer->jobofferstatus === 'Approved';
     }
 
     /**

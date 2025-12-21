@@ -6,9 +6,13 @@
 
 @section('content')
 
-    <div class="js-app-container">
+<div class="notifications-page-wrapper">
 
-        <h1 class="js-app-heading">Notifications</h1>
+    <div class="notifications-page-header">
+        <div class="notifications-page-header-content">
+            <h1>Notifications</h1>
+        </div>
+    </div>
 
         <div class="js-app-tabs-wrapper">
             <ul class="js-app-nav-tabs">
@@ -28,66 +32,61 @@
             </ul>
         </div>
 
-        @if ($notifications->isEmpty())
-            <div class="js-app-empty-state">
-                <p>No notifications found.</p>
-            </div>
-        @else
-            <div class="js-app-table-wrapper">
-                <table class="js-app-table">
-                    <thead>
-                        <tr>
-                            <th>Message</th>
-                            <th>Status</th>
-                            <th>Received At</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+    @if ($notifications->isEmpty())
+        <div class="notifications-content-card" style="text-align: center; color: var(--text-muted);">
+            <p>No notifications found.</p>
+        </div>
+    @else
+        <div class="notifications-list">
+            @foreach ($notifications as $notification)
+                <div class="notifications-content-card" data-id="{{ $notification->idnotification }}">
+                    
+                    <div class="notifications-title-card-row">
+                        <h3>
+                            <a href="{{ route('notifications.detail', [
+                                    'id' => $notification->idnotification,
+                                    'view' => $view
+                                ]) }}"
+                               style="text-decoration: none; color: inherit;">
+                                {{ $notification->content }}
+                            </a>
+                        </h3>
+                        
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">
+                             {{ optional($notification->timestamp)->format('Y-m-d H:i') }}
+                        </span>
+                    </div>
 
-                    <tbody>
-                        @foreach ($notifications as $notification)
-                                    <tr class="js-app-row" data-id="{{ $notification->idnotification }}">
+                    <div class="notifications-content-card-row">
+                        
+                        <div>
+                            <span class="js-app-badge
+                                {{ $notification->isread ? 'js-app-badge-success' : 'js-app-badge-info' }}">
+                                {{ $notification->isread ? 'Read' : 'Unread' }}
+                            </span>
+                        </div>
 
-                                        <td>
-                                            <a href="{{ route('notifications.detail', [
-                                'id' => $notification->idnotification,
-                                'view' => $view
-                            ]) }}" class="js-app-link notification-link">
-                                                {{ $notification->content }}
-                                            </a>
-                                        </td>
+                        <div style="display: flex; gap: 10px;">
+                            @if (!$notification->isread)
+                                <button type="button"
+                                        class="js-app-btn js-app-btn-secondary js-mark-read"
+                                        data-id="{{ $notification->idnotification }}">
+                                    Mark as Read
+                                </button>
+                            @endif
 
-                                        <td>
-                                            <span class="js-app-badge
-                                                    {{ $notification->isread ? 'js-app-badge-success' : 'js-app-badge-info' }}">
-                                                {{ $notification->isread ? 'Read' : 'Unread' }}
-                                            </span>
-                                        </td>
+                            <button type="button"
+                                    class="js-app-btn js-app-btn-danger js-delete"
+                                    data-id="{{ $notification->idnotification }}">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
 
-                                        <td>
-                                            {{ optional($notification->timestamp)->format('Y-m-d H:i') }}
-                                        </td>
-
-                                        <td>
-                                            @if (!$notification->isread)
-                                                <button type="button" class="js-app-btn js-app-btn-secondary js-mark-read"
-                                                    data-id="{{ $notification->idnotification }}">
-                                                    Mark as Read
-                                                </button>
-                                            @endif
-
-                                            <button type="button" class="js-app-btn js-app-btn-danger js-delete"
-                                                data-id="{{ $notification->idnotification }}">
-                                                Delete
-                                            </button>
-                                        </td>
-
-                                    </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     </div>
 
@@ -126,49 +125,47 @@
         @endif
 
 
-        const table = document.querySelector('.js-app-table');
-            if (!table) return;
+    const container = document.querySelector('.notifications-page-wrapper');
+    if (!container) return;
 
-            table.addEventListener('click', e => {
+    container.addEventListener('click', e => {
 
-                if (e.target.classList.contains('js-mark-read')) {
-                    const id = e.target.dataset.id;
-                    const row = e.target.closest('tr');
+        if (e.target.classList.contains('js-mark-read')) {
+            const id = e.target.dataset.id;
+            const card = e.target.closest('.notifications-content-card');
 
-                    fetch(`/notifications/${id}/mark-read`, {
-                        method: 'PATCH',
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document.querySelector('meta[name="csrf-token"]').content
-                        }
-                    })
-                        .then(res => res.json())
-                        .then(data => {
-                            if (!data.success) return;
-
-                            row.remove();
-                            decrementBadge();
-                        });
+            fetch(`/notifications/${id}/mark-read`, {
+                method: 'PATCH',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        document.querySelector('meta[name="csrf-token"]').content
                 }
-
-                if (e.target.classList.contains('js-delete')) {
-                    const id = e.target.dataset.id;
-                    const row = e.target.closest('tr');
-
-                    fetch(`/notifications/${id}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document.querySelector('meta[name="csrf-token"]').content
-                        }
-                    }).then(res => {
-                        if(res.ok){
-                            row.remove();
-                            decrementBadge();
-                    }});
-                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+                card.remove();
+                decrementBadge();
             });
-        });
-    </script>
+        }
+
+        if (e.target.classList.contains('js-delete')) {
+            const id = e.target.dataset.id;
+            const card = e.target.closest('.notifications-content-card');
+
+            fetch(`/notifications/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        document.querySelector('meta[name="csrf-token"]').content
+                }
+            }).then(res => {if(res.ok){
+                card.remove();
+                decrementBadge();
+            }});
+        }
+    });
+});
+</script>
 
 @endsection

@@ -19,8 +19,7 @@ class LoginController extends Controller {
      * If the user is already authenticated, redirect them
      * to the cards dashboard instead of showing the form.
      */
-    public function showLoginForm()
-    {
+    public function showLoginForm() {
         if (session('admin_logged_in')) {
             return redirect('/admin/dashboard');
         } else if (Auth::check()) {
@@ -53,13 +52,13 @@ class LoginController extends Controller {
                 'admin_id'        => $adminUser->idAdmin,
                 'admin_name'      => $adminUser->username
             ]);
-            
+
             return redirect('/admin/dashboard')->with('success', 'Welcome back, Admin!');
         }
 
         if (Auth::validate($credentials)) {
             $user = User::where('username', $credentials['username'])->first();
-            
+
             if ($user->userstatus === 'Deleted') {
                 return back()->withErrors([
                     'username' => 'This account has been deleted.',
@@ -74,6 +73,11 @@ class LoginController extends Controller {
 
             if (Auth::attempt($credentials, $request->filled('remember'))) {
                 $request->session()->regenerate();
+
+                if ($user->usertype === 'Employer') {
+                    return redirect()->route('applications.show');
+                }
+
                 return redirect()->intended(route('pages.cards'));
             }
         }

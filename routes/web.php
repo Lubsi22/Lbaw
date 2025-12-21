@@ -5,8 +5,6 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Http\Request;
 
 use App\Http\Middleware\AdminAuth;
 use App\Models\Report;
@@ -17,7 +15,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\JobOfferController;
-use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
@@ -27,6 +24,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
+use App\Http\Controllers\EmployerDashboardController;
 
 
 // Auth Controllers
@@ -203,4 +201,10 @@ Route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
     Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
+});
+
+// Employer Dashboard
+Route::middleware(['auth'])->controller(EmployerDashboardController::class)->group(function () {
+    Route::get('/employer/dashboard', 'index')->name('employer.dashboard');
+    Route::get('/employer/active-jobs', [EmployerDashboardController::class, 'manageJobs'])->name('employer.active-jobs');
 });

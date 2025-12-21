@@ -1,4 +1,7 @@
 @extends('layouts.admin')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/faceted-search.css') }}">
+@endpush
 
 @section('title', 'Job Postings')
 

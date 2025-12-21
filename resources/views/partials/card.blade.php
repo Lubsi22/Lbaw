@@ -7,11 +7,11 @@
 
 <article class="job-card">
     @php
-        $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
-        $employerUser = optional(optional($job->employer)->user);
-        $user = Auth::user();
-        $isJobSeeker = $user && $user->jobSeeker; 
-        $isFav = $isJobSeeker && $user->favorites->contains($jobId);
+    $jobId = $job->idoffer ?? $job->idOffer ?? $job->id ?? null;
+    $employerUser = optional(optional($job->employer)->user);
+    $user = Auth::user();
+    $isJobSeeker = $user && $user->jobSeeker;
+    $isFav = $isJobSeeker && $user->favorites->contains($jobId);
     @endphp
     <div class="container">
         <header class="card-header">
@@ -22,8 +22,11 @@
                     </div>
                 </a>
                 @if($isJobSeeker)
-                    <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
-                @endif
+                <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </button> @endif
             </div>
             <div class="card">
                 <div class="company-logo-info">
@@ -48,8 +51,8 @@
         <body class="card-body">
 
             <div class="dates">
-                Date: 
-                 @if(!empty($job->startdate)) {{ \Carbon\Carbon::parse($job->startdate)->format('d/m/Y') }} @else N/A @endif
+                Date:
+                @if(!empty($job->startdate)) {{ \Carbon\Carbon::parse($job->startdate)->format('d/m/Y') }} @else N/A @endif
 
                 to @if(!empty($job->enddate)) {{ \Carbon\Carbon::parse($job->enddate)->format('d/m/Y') }} @else N/A @endif
             </div>
@@ -79,5 +82,5 @@
 </article>
 
 @push('scripts')
-    <script src="{{ asset('js/favorites.js') }}"></script>
+<script src="{{ asset('js/favorites.js') }}"></script>
 @endpush
