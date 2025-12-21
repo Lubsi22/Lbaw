@@ -5,8 +5,6 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Http\Request;
 
 use App\Http\Middleware\AdminAuth;
 use App\Models\Report;
@@ -17,7 +15,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\JobOfferController;
-use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;

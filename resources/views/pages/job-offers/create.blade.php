@@ -96,8 +96,13 @@
                 <label for="endDate">End Date *</label>
                 <input type="date" name="enddate" id="enddate" required>
             </div>
-            <button type="submit" class="buttons">Create Job Offer</button>
-            <a href="{{ route('profile.show') }}" class="buttons">Cancel</a>
+            <div class="form-actions">
+                <a href="{{ route('job-offers.index') }}" class="buttons secondary">
+                    Cancel
+                </a>
+
+                <input type="submit" class="buttons" value="Create Job Offer">
+            </div>
         </form>
     </div>
 </div>

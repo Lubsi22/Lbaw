@@ -1,35 +1,18 @@
 .applications-page-wrapper {
-    --primary-color: #859bae;
-    --primary-hover: #5e6f7e;
-    --card-bg: #e5ecf2;
-    --text-main: #222222;
-    --text-muted: #6b7280;
-    --button-color: #6e8498;
-    --border-color: #dce0e8;
-    
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --radius: 0.75rem;
-
-    --font-family: 'Inter', 'Roboto', sans-serif;
-    --font-size-base: 1.5rem;       
-    --font-size-card-title: 1.7rem; 
-    --font-size-page-title: 1.875rem;
-
-    font-family: var(--font-family);
-    font-size: var(--font-size-base);
-    color: var(--text-main);
-    background-color: #f3f4f6;
-
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     padding: 2rem 1rem;
     box-sizing: border-box;
+
+    font-family: var(--font-main);
+    color: var(--text-color);
+    background-color: transparent;
 }
 
-.applications-page-wrapper a{
-    text-decoration: none ;
+.applications-page-wrapper a {
+    text-decoration: none;
+    color: inherit;
 }
 
 .applications-page-header {
@@ -41,37 +24,47 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .applications-page-header-content h1 {
-    font-size: var(--font-size-page-title);
+    font-size: 1.8rem;
     font-weight: 700;
-    color: var(--text-main);
+    color: var(--text-color);
     margin: 0;
 }
 
-
 .applications-content-card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    padding: 2rem;
-    border: 1px solid var(--border-color);
-    height: 100%;
+    background: var(--white);
+    border-radius: var(--radius-card, 1rem);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    margin-bottom: 1.5rem;
     box-sizing: border-box;
-    margin-bottom: 1rem;
-    
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.applications-content-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .applications-content-card h3 {
-    font-size: var(--font-size-card-title);
+    font-size: 1.2rem;
     font-weight: 600;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--text-main);
+    color: var(--primary-color);
     margin-top: 0;
+    margin-bottom: 0.5rem;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.applications-content-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted, #6b7280);
+    margin: 0 0 1rem 0;
 }
 
 .applications-content-card-row {
@@ -79,62 +72,89 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f3f4f6;
 }
 
 .application-buttons {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.75rem;
     align-items: center;
-}
-
-.status-btn,
-.status-label {
-    width: 120px;
-    height: 30px;
-    padding: 0.6rem 1rem;
-    text-align: center;
-    display: inline-block;
-    font-weight: 600;
-    font-size: 1.3rem;
-    outline: none;
-    border: none;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-}
-
-
-.accepted {
-    background-color: #4caf50;
-    color: white;
-}
-
-.rejected {
-    background-color: #e53935;
-    color: white;
-}
-
-
-.status-btn.accept {
-    background-color: #4caf50;
-    color: white;
-}
-
-.status-btn.accept:hover {
-    background-color: #449d48;
-    transform: scale(1.05);
-}
-
-.status-btn.reject {
-    background-color: #e53935;
-    color: white;
-}
-
-.status-btn.reject:hover {
-    background-color: #c62828;
-    transform: scale(1.05);
 }
 
 .application-buttons form {
     margin: 0;
 }
 
+.status-btn,
+.status-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    padding: 0.6rem 1.2rem;
+    min-width: 100px;
+
+    border: none;
+    border-radius: 8px;
+    outline: none;
+    cursor: default;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+button.status-btn {
+    cursor: pointer;
+    color: var(--white);
+}
+
+.accepted,
+.status-btn.accept {
+    background-color: var(--success-color, #10b981);
+    color: white;
+}
+
+.status-btn.accept:hover {
+    background-color: var(--success-hover, #059669);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+}
+
+.rejected,
+.status-btn.reject {
+    background-color: var(--danger-color, #ef4444);
+    color: white;
+}
+
+.status-btn.reject:hover {
+    background-color: var(--danger-hover, #dc2626);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
+}
+
+@media (max-width: 600px) {
+    .applications-content-card-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .application-buttons {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .status-btn,
+    .status-label {
+        flex: 1;
+        text-align: center;
+    }
+}

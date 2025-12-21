@@ -7,7 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/footer.css') }}">
 
     @vite(['resources/js/app.js'])
     @stack('styles')
