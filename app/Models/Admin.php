@@ -37,6 +37,7 @@ class Admin extends Authenticatable {
     public static function getDashboardStats(): array {
         return [
             'total_users' => User::where('userstatus', 'Active')->count(),
+            'total_blocked' => User::where('userstatus', 'Blocked')->count(),
             'total_admins' => self::count(),
 
             'active_offers' => JobOffer::where('isactive', true)->count(),

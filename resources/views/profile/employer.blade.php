@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/Profile.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/profileUser.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ApplicationsTableJS.css') }}">
 @endpush
 
 @section('content')
@@ -92,19 +93,24 @@
                     <ul class="profile-bullet-list">
                         @foreach($job_offers as $job_offer)
                             <li class="job-offer-item">
-                                <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="profile-external-link">
-                                    {{ $job_offer->title }} - {{ $job_offer->salary }}€
-                                </a>
+                                <div class="name-badge" style="display: flex; flex-direction: row; gap: 5px; align-items: center;">
+                                    <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="profile-external-link">
+                                        {{ $job_offer->title }} - {{ $job_offer->salary }}€
+                                    </a>
+                                    @if($isOwner)
+                                    <div class="profile-badge"> {{ $job_offer->jobofferstatus }} </div>
+                                    @endif
+                                </div>
                                 @if ($isOwner)
                                     <div class="job-offer-actions">
-                                        <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="edit-btn">Edit</a>
                                         @if($job_offer->isactive)
+                                        <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="btn edit-btn">Edit</a>
                                             <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
                                                 style="display:inline;"
                                                 onsubmit="return confirm('Are you sure you want to close this job offer?')">
                                                 @csrf
                                                 @method('PATCH')
-                                                <button type="submit" class="close-btn">Close</button>
+                                                <button type="submit" class="btn close-btn">Close</button>
                                             </form>
                                         @endif
                                         <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
@@ -113,7 +119,7 @@
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="button" class="delete-btn"
+                                            <button type="button" class="btn delete-btn"
                                                 onclick="openDeleteJobOfferModal('{{ $job_offer->idoffer }}')">
                                                 Delete
                                             </button>

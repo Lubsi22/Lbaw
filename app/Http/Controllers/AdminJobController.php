@@ -21,6 +21,33 @@ class AdminJobController extends Controller {
         $date = $request->query('enddate');
 
         $query = JobOffer::with('employer.user');
+        
+        if ($request->has('status')) {
+        $status = $request->get('status');
+        
+            switch ($status) {
+                case 'active':
+                    $query->where('jobofferstatus', 'Approved')
+                        ->where('isactive', true)
+                        ->where('enddate', '>=', now());
+                    break;
+                case 'pending':
+                    $query->where('jobofferstatus', 'Pending');
+                    break;
+                case 'rejected':
+                    $query->where('jobofferstatus', 'Rejected');
+                    break;
+                case 'closed':
+                    $query->where(function($q) {
+                        $q->where('jobofferstatus', 'Closed')
+                        ->orWhere('enddate', '<', now());
+                    });
+                    break;
+                default:
+                    $query->where('jobofferstatus', ucfirst($status));
+                    break;
+            }
+        }
 
         if ($q !== '') {
             $query->where(function ($qb) use ($q) {
@@ -66,7 +93,16 @@ class AdminJobController extends Controller {
             }
         }
 
-        $jobs = $query->orderBy('idoffer', 'asc')->get();
+        $jobs = $query->orderByRaw("
+            CASE jobofferstatus
+                WHEN 'Approved' THEN 1
+                WHEN 'Pending' THEN 2
+                WHEN 'Rejected' THEN 3
+                WHEN 'Closed' THEN 4
+                ELSE 5
+            END ASC
+        ")->orderBy('idoffer', 'asc')->get();
+
 
         return view('admin.jobs.index', ['jobs' => $jobs]);
     }

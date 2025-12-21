@@ -134,7 +134,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // Users Management
     Route::prefix('users')->group(function () {
-        Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
+        Route::get('/', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
         Route::put('/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');

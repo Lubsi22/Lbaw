@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\User;
 
 class AdminUserController extends Controller {
@@ -11,15 +10,14 @@ class AdminUserController extends Controller {
         $q = trim((string) $request->query('search', ''));
         $status = $request->query('userstatus');
         $type = $request->query('usertype'); 
-        $userId = trim((string) $request->query('user_id', ''));
+        $userId = $request->query('user_id');
 
         $usersQuery = User::query();
-
 
         if ($q !== '') {
             $usersQuery->where(function ($qb) use ($q) {
                 $qb->whereRaw(
-                    "to_tsvector('english', coalesce(name,'') || ' ' || coalesce(email,'') || ' ' || coalesce(usertype::text,'') || ' ' || coalesce(userstatus::text,'')) @@ plainto_tsquery('english', ?)",
+                    "to_tsvector('english', coalesce(name,'') || ' ' || coalesce(email,'')) @@ plainto_tsquery('english', ?)",
                     [$q]
                 )
                 ->orWhere('name', 'ilike', "%{$q}%")
@@ -31,10 +29,8 @@ class AdminUserController extends Controller {
             });
         }
 
-        if ($status === 'active') {
-            $usersQuery->where('userstatus', 'Active');
-        } elseif ($status === 'blocked') {
-            $usersQuery->where('userstatus', 'Blocked');
+        if (!empty($status)) {
+            $usersQuery->where('userstatus', ucfirst(strtolower($status)));
         }
 
         if ($type === 'job_seeker') {
@@ -43,7 +39,7 @@ class AdminUserController extends Controller {
             $usersQuery->where('usertype', 'Employer');
         } 
         
-        if ($userId !== '') {
+        if (!empty($userId)) {
             $usersQuery->where('id', (int)$userId);
         }
 

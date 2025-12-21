@@ -108,7 +108,9 @@ class AdminController extends Controller {
     {
         $job = JobOffer::findOrFail($id);
 
-        $this->authorize('updateStatus', $job);
+        if (!session('admin_logged_in') && Gate::denies('updateStatus', $job)) {
+            abort(403);
+        }
 
         $request->validate([
             'status' => 'required|in:Approved,Rejected',
@@ -130,14 +132,12 @@ class AdminController extends Controller {
     {
         $job = JobOffer::findOrFail($id);
 
-        $this->authorize('delete', $job);
+        if (!session('admin_logged_in')) {
+            abort(403);
+        }
 
         JobOffer::deleteJobOffer($id);
         return redirect()->route('jobs.index')->with('success', 'Job deleted.');
-    }
-    public function indexUsers() {
-        $users = User::all();
-        return view('admin.users.index', compact('users'));
     }
 
     public function showUser($id)
@@ -217,7 +217,7 @@ class AdminController extends Controller {
         return redirect()->back()->with('success', 'User deleted successfully.');
     }
 
-    public function indexReports() {
+    public function indexReports(Request $request) {
         $reports = Report::with(['user', 'jobOffer'])->get();
         return view('admin.reports.index', compact('reports'));
     }
