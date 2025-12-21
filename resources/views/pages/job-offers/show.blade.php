@@ -21,12 +21,7 @@
         </a>
     </div>
     <div class="job-page-header-content">
-        <div class="name-badge" style="display: flex; flex-direction: row; gap:10px; align-items: center;">
         <h1 class="job-title">{{ $job_offer->title }}</h1>
-            @if($isOwner)
-                <div class="tag-labels tag-label" style="background-color: var(--card-bg) !important;"> {{ $job_offer->jobofferstatus }} </div>
-            @endif
-        </div>
         @if($isJobSeeker)
         <div class="header-actions">
             <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="btn btn-apply">Apply Now</a>
