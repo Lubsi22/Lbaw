@@ -140,22 +140,6 @@ class AdminController extends Controller {
         return redirect()->route('jobs.index')->with('success', 'Job deleted.');
     }
 
-    public function indexUsers() {
-        $users = User::query()
-            ->orderByRaw("
-                CASE userstatus
-                    WHEN 'Active' THEN 1
-                    WHEN 'Blocked' THEN 2
-                    WHEN 'Deleted' THEN 3
-                    ELSE 4
-                END ASC
-            ")
-        ->orderBy('id', 'asc')
-        ->get();
-        
-        return view('admin.users.index', compact('users'));
-    }
-
     public function showUser($id)
     {
         $user = User::findOrFail($id);
@@ -233,7 +217,7 @@ class AdminController extends Controller {
         return redirect()->back()->with('success', 'User deleted successfully.');
     }
 
-    public function indexReports() {
+    public function indexReports(Request $request) {
         $reports = Report::with(['user', 'jobOffer'])->get();
         return view('admin.reports.index', compact('reports'));
     }
