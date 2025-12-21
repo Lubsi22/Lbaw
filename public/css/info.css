@@ -86,7 +86,7 @@ html, body {
     background: white;
 }
 
-.logo {
+.about-us-container .logo {
     width: 100%;
     height: 100%;
     object-fit: cover;

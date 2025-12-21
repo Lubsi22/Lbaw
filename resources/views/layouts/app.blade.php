@@ -39,71 +39,76 @@
 <body>
     <main>
         @php
-            // Determine if we're currently inside the auth/register/login flow
-            $isAuthFlow = request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('register.form');
+        $isAuthFlow = request()->routeIs('login') || request()->routeIs('register') || request()->routeIs('register.form');
         @endphp
 
         <header class="topbar @auth auth @else guest @endauth @if(!$isAuthFlow) not-login @endif">
             <a class="logo" href="{{ route('pages.cards') }}">JobLens</a>
 
+            <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
             @auth
-            <nav class="menu">
+            <nav class="menu" id="topbarMenu">
                 @if (Auth::user()->usertype === 'Job Seeker')
-                {{-- JOB SEEKER Navigation --}}
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                 <a href="{{ route('jobseeker.applications') }}">My Applications</a>
                 <a href="{{ route('job-offers.favorites') }}">Favorites</a>
                 @elseif (Auth::user()->usertype === 'Employer')
-                {{-- EMPLOYER Navigation --}}
                 <a href="{{ route('employer.dashboard') }}">Dashboard</a>
                 <a href="{{ route('job-offers.create') }}">Post New Job</a>
                 <a href="{{ route('applications.show') }}">Applicants</a>
                 @endif
 
-                    <a href="#">
-                        <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
+                <a href="#">
+                    <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
+                </a>
+
+                <a href="{{ route('notifications.show') }}" class="notification-wrapper">
+                    <img class="notifications" src="{{ asset('images/Bell.png') }}">
+                    @if(($unreadNotificationsCount ?? 0) > 0)
+                    <span class="notification-badge">{{ $unreadNotificationsCount }}</span>
+                    @endif
+                </a>
+
+                <div class="profile">
+                    <a href="{{ route('profile.show') }}">
+                        <img class="avatar"
+                            src="{{ Auth::user()->profilepicturepath
+                        ? Storage::url(Auth::user()->profilepicturepath)
+                        : asset('images/Profile_Icon.png') }}">
                     </a>
 
-                    <a href="{{ route('notifications.show') }}" class="notification-wrapper">
-                        <img class="notifications" src="{{ asset('images/Bell.png') }}">
-
-                        @if(($unreadNotificationsCount ?? 0) > 0)
-                            <span class="notification-badge">
-                                {{ $unreadNotificationsCount }}
-                            </span>
-                        @endif
-                    </a>
-
-                    <div class="profile">
-                        <a href="{{ route('profile.show') }}">
-                            @if(Auth()->user()->profilepicturepath)
-                                <img class="avatar" src="{{Storage::url(Auth()->user()->profilepicturepath) }}">
-                            @else
-                                <img class="avatar" src="{{asset('images/Profile_Icon.png') }}">
-                            @endif
-                        </a>
-                        <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
+                    <img class="arrow"
+                        src="{{ asset('images/keyboard_arrow_down.png') }}"
+                        onclick="toggleDropdown()">
 
                     <div class="dropdown" id="profileDropdown">
-                        <a class="button" href="{{ url('/logout') }}"> Logout </a>
+                        <a class="button" href="{{ url('/logout') }}">Logout</a>
                     </div>
                 </div>
+
+                <a href="{{ url('/logout') }}" class="mobile-logout">
+                    Logout
+                </a>
+                
             </nav>
             @else
-            <nav class="menu">
-                {{-- Simple navigation for guests --}}
+            <nav class="menu" id="topbarMenu">
                 <a href="{{ route('pages.cards') }}">Browse Jobs</a>
                 <a href="{{ route('info') }}#about-us">About Us</a>
                 <a href="{{ route('info') }}#contacts">Contact Us</a>
+
                 @if (!$isAuthFlow)
-                <div class="Login-button-container">
-                    <a class="button shimmer-button" href="{{ route('login') }}">
-                        <span style="color: #ffffffff;">Login</span>
-                        <div class="shimmer-wrapper">
-                            <div class="shimmer"></div>
-                        </div>
-                    </a>
-                </div>
+                <a class="button shimmer-button" href="{{ route('login') }}">
+                    <span>Login</span>
+                    <div class="shimmer-wrapper">
+                        <div class="shimmer"></div>
+                    </div>
+                </a>
                 @endif
             </nav>
             @endauth
@@ -140,6 +145,15 @@
     </div>
 
     <script>
+        const hamburger = document.getElementById('hamburgerBtn');
+        const menu = document.getElementById('topbarMenu');
+
+        hamburger.addEventListener('click', () => {
+            menu.classList.toggle('show');
+            document.body.classList.toggle('menu-open');
+        });
+
+
         document.addEventListener('DOMContentLoaded', () => {
             if (typeof Echo !== 'undefined') {
                 Echo.private(`notifications.{{ auth()->id() }}`)
@@ -155,7 +169,7 @@
             if (dropdown) dropdown.classList.toggle('show');
         }
 
-        window.onclick = function (event) {
+        window.onclick = function(event) {
             if (!event.target.matches('.arrow')) {
                 document
                     .querySelectorAll('.dropdown.show')
@@ -165,7 +179,11 @@
 
         let confirmActionCallback = null;
 
-        function openConfirmModal({ title, message, onConfirm }) {
+        function openConfirmModal({
+            title,
+            message,
+            onConfirm
+        }) {
             document.getElementById('confirmModalTitle').textContent = title;
             document.getElementById('confirmModalMessage').innerHTML = message;
 
