@@ -1595,7 +1595,7 @@ VALUES (
         'Application for Full-Stack Developer with React and Node.js experience',
         '/applications/joao_fullstack.pdf',
         '2024-01-22 10:00:00+00',
-        'Sent',
+        'Accepted',
         1,
         1,
         36

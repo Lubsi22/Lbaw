@@ -17,6 +17,11 @@ class ApplicationPolicy
         return $user->usertype === 'Employer';
     }
 
+    public function viewEmployer(User $user, Application $application)
+    {
+        return $user->usertype === 'Employer' && 
+               $user->id === $application->idemployer;
+    }
     /**
      * Who can CREATE an application?
      * 1. Must be a Job Seeker
