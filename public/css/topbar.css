@@ -182,3 +182,50 @@ main > header {
     background-color: rgba(255, 255, 255, 0.4);
     filter: blur(2px);
 }
+
+/* Dropdown Box */
+.dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background-color: #ffffff;
+    min-width: 180px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 10px; /* Space inside the box */
+    z-index: 1000;
+    border: 1px solid rgba(0,0,0,0.05);
+    /* Centering items inside the dropdown */
+    flex-direction: column;
+    align-items: center; 
+}
+
+.dropdown.show {
+    display: flex; /* Changed from block to flex to allow centering */
+}
+
+/* Logout Link/Button inside Dropdown */
+.dropdown .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 0;
+    color: #333;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+/* Hover Effect */
+.dropdown .button:hover {
+    background-color: #fee2e2; /* Light red tint */
+    color: #e53e3e; /* Your danger red color */
+}

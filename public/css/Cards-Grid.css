@@ -67,14 +67,14 @@
 
 .job-offers-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
     gap: 1.5rem;
     width: 100%;
     max-width: 900px;
-    margin: 0;
+    margin: 0 auto;
     padding-bottom: 0.5em;
+    justify-content: start; 
 }
-
 .no-jobs {
     grid-column: 1 / -1;
     text-align: center;
@@ -87,7 +87,7 @@
 
 @media (max-width: 768px) {
     .job-offers-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
         max-width: 100%;
     }
 

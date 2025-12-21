@@ -158,7 +158,7 @@
 }
 
 .filter-sidebar .btn-primary:hover {
-    background-color: var(--text-dark);
+    background-color: var(--primary-hover);
 }
 
 @media (max-width: 768px) {
