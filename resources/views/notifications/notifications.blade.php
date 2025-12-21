@@ -145,6 +145,7 @@
             .then(data => {
                 if (!data.success) return;
                 card.remove();
+                decrementBadge();
             });
         }
 
@@ -158,7 +159,10 @@
                     'X-CSRF-TOKEN':
                         document.querySelector('meta[name="csrf-token"]').content
                 }
-            }).then(res => res.ok && card.remove());
+            }).then(res => {if(res.ok){
+                card.remove();
+                decrementBadge();
+            }});
         }
     });
 });
