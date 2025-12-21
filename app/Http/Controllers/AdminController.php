@@ -136,7 +136,18 @@ class AdminController extends Controller {
         return redirect()->route('jobs.index')->with('success', 'Job deleted.');
     }
     public function indexUsers() {
-        $users = User::all();
+        $users = User::query()
+            ->orderByRaw("
+                CASE userstatus
+                    WHEN 'Active' THEN 1
+                    WHEN 'Blocked' THEN 2
+                    WHEN 'Deleted' THEN 3
+                    ELSE 4
+                END ASC
+            ")
+        ->orderBy('id', 'asc')
+        ->get();
+        
         return view('admin.users.index', compact('users'));
     }
 
