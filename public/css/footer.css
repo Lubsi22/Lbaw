@@ -1,6 +1,3 @@
-/* ===============================
-   BASE FOOTER
-================================ */
 .siteLicence {
     margin-top: 5rem;
     padding: 3rem 1.5rem;
@@ -44,11 +41,6 @@
     color: var(--white);
 }
 
-/* ===============================
-   RESPONSIVE FOOTER
-================================ */
-
-/* Small tablets / large phones */
 @media (max-width: 900px) {
     .siteLicence {
         padding: 2.5rem 1.5rem;
@@ -64,7 +56,6 @@
     }
 }
 
-/* Mobile phones */
 @media (max-width: 600px) {
     .siteLicence {
         padding: 2rem 1rem;
@@ -87,7 +78,6 @@
     }
 }
 
-/* Very small phones / landscape */
 @media (max-width: 400px) {
     .siteLicence {
         padding: 1.5rem 1rem;

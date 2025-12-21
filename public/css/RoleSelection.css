@@ -1,3 +1,17 @@
+#rs-page .role-selection-card {
+    background-color: var(--white);
+    padding: 2.5rem;
+    border-radius: var(--radius-card, 12px);
+    box-shadow: var(--shadow-md, 0 4px 20px rgba(0,0,0,0.1));
+    width: 100%;
+    max-width: 42rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-sizing: border-box;
+    margin-top: 1.5rem;
+}
+
 #rs-page {
     background-color: var(--bg-color);
     min-height: calc(100vh - var(--header-height, 115px));
@@ -154,6 +168,18 @@
 
 
 @media screen and (max-width: 768px) {
+
+     #rs-page .role-selection-card {
+        padding: 1.5rem;
+    }
+
+    #rs-page h2 {
+        font-size: 1.6rem;
+    }
+
+    #rs-page p {
+        font-size: 1rem;
+    }
     
     #rs-page {
         padding: 1rem;

@@ -1,13 +1,15 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
+<link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
 @endpush
 
 @section('content')
 <div class="roleSelectionPage" id="rs-page">
-    <h2>Choose Your Role</h2>
-    <p>Please select the account type you wish to create</p>
+  <div class="role-selection-card">
+  <h2>Choose Your Role</h2>
+  <p>Please select the account type you wish to create</p>
+
 
     <form method="GET" action="{{ route('register.form') }}">
       @csrf
@@ -38,5 +40,6 @@
         <button class="button" type="submit">Next</button>
       </div>
     </form>
+  </div>
 </div>
 @endsection
