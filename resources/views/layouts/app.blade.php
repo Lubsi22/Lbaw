@@ -7,17 +7,33 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/Register.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/Admin.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/Admin-auth.css') }}">
-    <link rel="stylesheet" href="{{ asset(path: 'css/faceted-search.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/footer.css') }}">
 
     @vite(['resources/js/app.js'])
     @stack('styles')
+
+    <script>
+        function toggleDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('show');
+            }
+        }
+
+        // Close the dropdown if clicked outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.arrow')) {
+                const dropdowns = document.getElementsByClassName('dropdown');
+                for (let i = 0; i < dropdowns.length; i++) {
+                    const openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+    </script>
 </head>
 
 <body>
@@ -31,19 +47,18 @@
             <a class="logo" href="{{ route('pages.cards') }}">JobLens</a>
 
             @auth
-                {{-- Esta secção só é mostrada a utilizadores autenticados --}}
-                <nav class="menu">
-                    @if (Auth::user()->usertype === 'Job Seeker')
-                        {{-- JOB SEEKER Navigation --}}
-                        <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                        <a href="{{ route('jobseeker.applications') }}">My Applications</a>
-                        <a href="{{ route('job-offers.favorites') }}">Favorites</a>
-                    @elseif (Auth::user()->usertype === 'Employer')
-                        {{-- EMPLOYER Navigation --}}
-                        <a href="#">Dashboard</a>
-                        <a href="{{ route('job-offers.create') }}">Post New Job</a>
-                        <a href="{{ route('applications.show') }}">Applicants</a>
-                    @endif
+            <nav class="menu">
+                @if (Auth::user()->usertype === 'Job Seeker')
+                {{-- JOB SEEKER Navigation --}}
+                <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="{{ route('jobseeker.applications') }}">My Applications</a>
+                <a href="{{ route('job-offers.favorites') }}">Favorites</a>
+                @elseif (Auth::user()->usertype === 'Employer')
+                {{-- EMPLOYER Navigation --}}
+                <a href="{{ route('employer.dashboard') }}">Dashboard</a>
+                <a href="{{ route('job-offers.create') }}">Post New Job</a>
+                <a href="{{ route('applications.show') }}">Applicants</a>
+                @endif
 
                     <a href="#">
                         <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
@@ -69,40 +84,28 @@
                         </a>
                         <img class="arrow" src="{{ asset('images/keyboard_arrow_down.png') }}" onclick="toggleDropdown()">
 
-                        <div class="dropdown" id="profileDropdown">
-                            <a class="button" href="{{ url('/logout') }}"> Logout </a>
-                            <form id="deleteAccountForm" action="{{ route('deleteAccount') }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="button" class="button" onclick="openConfirmModal({
-                                        title: 'Delete Account',
-                                        message: 'This action is <strong>irreversible</strong>. Do you want to continue?',
-                                        onConfirm: () => document.getElementById('deleteAccountForm').submit()
-                                    })">
-                                    Delete Account
-                                </button>
-                            </form>
-                        </div>
+                    <div class="dropdown" id="profileDropdown">
+                        <a class="button" href="{{ url('/logout') }}"> Logout </a>
                     </div>
-                </nav>
+                </div>
+            </nav>
             @else
-                <nav class="menu">
-                    {{-- Simple navigation for guests --}}
-                    <a href="{{ route('pages.cards') }}">Browse Jobs</a>
-                    <a href="{{ route('info') }}">About Us</a>
-                    <a href="{{ route('info') }}#contacts">Contact Us</a>
-                    @if (!$isAuthFlow)
-                        <div class="Login-button-container">
-                            <a class="button shimmer-button" href="{{ route('login') }}">
-                                <span>Login</span>
-                                <div class="shimmer-wrapper">
-                                    <div class="shimmer"></div>
-                                </div>
-                            </a>
+            <nav class="menu">
+                {{-- Simple navigation for guests --}}
+                <a href="{{ route('pages.cards') }}">Browse Jobs</a>
+                <a href="{{ route('info') }}#about-us">About Us</a>
+                <a href="{{ route('info') }}#contacts">Contact Us</a>
+                @if (!$isAuthFlow)
+                <div class="Login-button-container">
+                    <a class="button shimmer-button" href="{{ route('login') }}">
+                        <span style="color: #ffffffff;">Login</span>
+                        <div class="shimmer-wrapper">
+                            <div class="shimmer"></div>
                         </div>
-                    @endif
-                </nav>
+                    </a>
+                </div>
+                @endif
+            </nav>
             @endauth
         </header>
 

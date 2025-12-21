@@ -1,79 +1,108 @@
 .search-section-cards {
     display: flex;
     justify-content: center;
+    width: 100%;
+    margin-bottom: 2rem;
 }
-    
+
 .search-form {
     width: 100%;
+    max-width: 100%;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: 5px 10px;
-    margin: 0 auto; 
+    padding: 0;
+    margin: 0;
 }
 
 .search-bar {
-    background-color: #ffffff;
+    margin-top: 30px;
+    background-color: var(--white);
     border: 1px solid #e0e0e0;
-    border-radius: 12px; 
-    padding: 8px 8px;
+    border-radius: 12px;
+    padding: 1.2rem 1.2rem 1.2rem 2rem;
     display: flex;
     align-items: center;
-    width: 75%;
-    margin: 3em 0 2.5em; 
+    width: 100%;
+    max-width: 900px;
     justify-content: space-between;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.search-bar:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.1);
 }
 
 .search-bar input {
     background: none;
     border: none;
     outline: none;
-    font-size: 18px;
+    font-size: 1.2rem;
+    font-family: var(--font-main);
     width: 100%;
-    padding: 5px 0;
-    color: #000000;
+    padding: 0;
+    color: var(--text-dark);
+    margin-right: 1rem;
 }
 
 .search-button {
-    background-color: #6E8498;
-    color: white;
+    background-color: var(--primary-color);
+    color: var(--white);
     border: none;
-    border-radius: .5rem;
+    border-radius: 8px;
     font-weight: 600;
     letter-spacing: 0.04rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
-    border-radius: 6px;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    padding: 0.9rem 2rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
 .search-button:hover {
-    background-color: #606c76;
+    background-color: var(--primary-hover);
 }
 
 .job-offers-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    width: 100%; 
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
     padding-bottom: 0.5em;
-    margin-left: 1.5em;
+    justify-content: start; 
 }
-
 .no-jobs {
-    grid-column: 1 / -1; /* Span all columns */
+    grid-column: 1 / -1;
     text-align: center;
-    font-size: 18px;
-    color: #222;
+    font-size: 1.2rem;
+    color: var(--text-color);
+    padding: 3rem;
+    background: #f9f9f9;
+    border-radius: 12px;
 }
 
-@media (max-width: 480px) {
-    .cards-container {
-        grid-template-columns: 1fr; /* 1 coluna apenas */
-        gap: 16px;
+@media (max-width: 768px) {
+    .job-offers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+        max-width: 100%;
+    }
+
+    .search-bar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 1rem;
+    }
+
+    .search-bar input {
+        margin-right: 0;
+        text-align: center;
+    }
+
+    .search-button {
+        width: 100%;
     }
 }
-
-

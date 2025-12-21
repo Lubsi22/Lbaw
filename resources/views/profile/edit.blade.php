@@ -2,6 +2,8 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/editProfileJS.css') }}">
+<link rel="stylesheet" href="{{ asset('css/modal.css') }}">
+
 @endpush
 
 @section('content')
@@ -147,11 +149,103 @@
                 <button type="submit" class="btn btn-primary">Save Changes</button>
             </div>
         </form>
+
+        <div class="profile-content-card danger-zone" style="margin-top: 3rem; border: 1px solid #fee2e2; background-color: #fffafb; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2rem;">
+            <h3 style="color: #991b1b; margin-top: 0;">Danger Zone</h3>
+            <p style="color: #6b7280; font-size: 0.9rem; max-width: 400px; margin-bottom: 1.5rem;">
+                Once you delete your account, all of your data will be permanently removed.
+            </p>
+            <button type="button" onclick="openDeleteModal()" style="background-color: #e74c3c; color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 700;">
+                Delete Account
+            </button>
+        </div>
+
+        <div id="delete-account-modal" style="display: none;">
+            <div class="delete-modal-content" style="text-align: center;">
+                <h3 style="text-align: center; width: 100%;">Delete Account</h3>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    Are you absolutely sure? This action is permanent and cannot be undone.
+                    All your applications and job offers will be removed.
+                </p>
+
+                <form id="delete-account-form" action="{{ route('deleteAccount') }}" method="POST" style="width: 100%;">
+                    @csrf
+                    @method('DELETE')
+
+                    <div class="modal-actions" style="display: flex; justify-content: center; gap: 15px; margin-top: 10px;">
+                        <button type="button" class="btn btn-primary" onclick="closeDeleteModal()" style="min-width: 140px; padding: 10px 20px;">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-cancel" style="min-width: 140px; padding: 10px 20px;">
+                            Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
-@push('scripts')
-    <script src="{{ asset('js/profilePicture.js') }}"></script>
-@endpush
+{{-- script integrado diretamente para evitar problemas de cache --}}
+<script>
+    function openDeleteModal() {
+        const modal = document.getElementById('delete-account-modal');
+        if (modal) modal.style.display = 'flex';
+    }
 
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-account-modal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Script Profile Edit Loaded!');
+
+        const previewImage = document.getElementById('preview_image');
+        const removeBtn = document.getElementById('btn-remove-photo');
+        const removeInput = document.getElementById('remove_profile_picture');
+        const fileInput = document.getElementById('profile_picture');
+        const triggerUpload = document.getElementById('trigger-upload');
+
+        if (!previewImage || !removeBtn || !removeInput || !fileInput) {
+            console.error('Essential elements not found.');
+            return;
+        }
+
+        removeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const defaultSrc = previewImage.getAttribute('data-default-src');
+            if (defaultSrc) previewImage.src = defaultSrc;
+
+            fileInput.value = '';
+            removeInput.value = '1';
+            removeBtn.style.display = 'none';
+        });
+
+        if (triggerUpload) {
+            triggerUpload.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+
+        fileInput.addEventListener('change', function(event) {
+            if (event.target.files && event.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    removeBtn.style.display = 'inline-block';
+                    removeInput.value = '0';
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        });
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('delete-account-modal');
+            if (event.target === modal) {
+                closeDeleteModal();
+            }
+        });
+    });
+</script>
 @endsection

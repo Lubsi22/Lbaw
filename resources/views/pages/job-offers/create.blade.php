@@ -1,30 +1,35 @@
 @extends('layouts.app')
 
 @push('styles')
+<link rel="stylesheet" href="{{ asset('css/JobPostCreationForm.css') }}">
+
 <style>
-.field-label {
-    display: block !important;
-}
-.help-icon {
-    cursor: pointer !important;
-    color: #007bff !important;
-    font-weight: bold !important;
-    margin-left: 5px !important;
-    display: inline-block !important;
-}
-.help-text {
-    background-color: #f8f9fa !important;
-    border: 1px solid #dee2e6 !important;
-    border-radius: 4px !important;
-    padding: 8px !important;
-    margin-top: 5px !important;
-    font-size: 0.9em !important;
-    color: #495057 !important;
-    display: none !important;
-}
-.help-text.show {
-    display: block !important;
-}
+    .field-label {
+        display: block !important;
+    }
+
+    .help-icon {
+        cursor: pointer !important;
+        color: #007bff !important;
+        font-weight: bold !important;
+        margin-left: 5px !important;
+        display: inline-block !important;
+    }
+
+    .help-text {
+        background-color: #f8f9fa !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 4px !important;
+        padding: 8px !important;
+        margin-top: 5px !important;
+        font-size: 0.9em !important;
+        color: #495057 !important;
+        display: none !important;
+    }
+
+    .help-text.show {
+        display: block !important;
+    }
 </style>
 @endpush
 
@@ -91,8 +96,13 @@
                 <label for="endDate">End Date *</label>
                 <input type="date" name="enddate" id="enddate" required>
             </div>
-            <button type="submit" class="buttons">Create Job Offer</button>
-            <a href="{{ route('profile.show') }}" class="buttons">Cancel</a>
+            <div class="form-actions">
+                <a href="{{ route('job-offers.index') }}" class="buttons secondary">
+                    Cancel
+                </a>
+
+                <input type="submit" class="buttons" value="Create Job Offer">
+            </div>
         </form>
     </div>
 </div>
@@ -100,11 +110,11 @@
 
 @push('scripts')
 <script>
-function toggleHelp(id) {
-    var el = document.getElementById(id);
-    if (el) {
-        el.classList.toggle('show');
+    function toggleHelp(id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.classList.toggle('show');
+        }
     }
-}
 </script>
 @endpush

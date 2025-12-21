@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/RoleSelection.css') }}">
+@endpush
+
 @section('content')
 <div class="roleSelectionPage" id="rs-page">
     <h2>Choose Your Role</h2>

@@ -188,3 +188,57 @@
         width: 100%;
     }
 }
+
+/* Center the modal on the screen */
+#delete-account-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 10000;
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+}
+
+/* Ensure the content box is centered */
+.delete-modal-content {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    max-width: 450px;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centers items inside the column */
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+/* Fix button sizes specifically for this modal */
+#delete-account-form .btn {
+    text-transform: uppercase;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem; /* Slightly smaller text for better proportion */
+    border: none;
+    transition: transform 0.1s;
+}
+
+#delete-account-form .btn:active {
+    transform: scale(0.98);
+}
+
+/* Using your color palette */
+#delete-account-form .btn-primary {
+    background-color: #6E8498;
+    color: white;
+}
+
+#delete-account-form .btn-cancel {
+    background-color: #e53e3e;
+    color: white;
+}
