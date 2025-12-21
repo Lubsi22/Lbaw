@@ -1,0 +1,213 @@
+.job-page-wrapper {
+    --primary-color: #859bae;
+    --primary-hover: #5e6f7e;
+    --card-bg: #e5ecf2;
+    --text-main: #222222;
+    --text-muted: #6b7280;
+    --button-color: #6e8498;
+    --border-color: #dce0e8;
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 0.75rem;
+
+    --font-family: 'Inter', 'Roboto', sans-serif;
+    --font-size-base: 1.5rem;       
+    --font-size-card-title: 1.7rem; 
+    --font-size-page-title: 1.875rem;
+
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    color: var(--text-main);
+    background-color: #f3f4f6;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+
+.job-page-header-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 2rem;
+    align-items: start;
+}
+
+.detail-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    height: 100%;
+    box-sizing: border-box;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-card h3 {
+    font-size: var(--font-size-card-title);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    margin-top: 0;
+}
+
+.side-field-group {
+    margin-bottom: 1.2rem;
+}
+
+.side-field-group label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #111;
+    font-weight: 1000;
+    margin-bottom: 4px;
+}
+
+.field-value {
+    font-weight: 600;
+    color: #111;
+}
+
+.tag-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag-label {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.data-row-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: -1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.btn-view-profile {
+    display: block;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #334155;
+    font-weight: 600;
+}
+
+.btn-view-profile:hover {
+    background-color: #E5E5E5;
+}
+
+.header-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.job-offer-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-right: 20px;
+}
+
+.heart-btn {
+    width: 30px;
+    height: 30px;
+    margin-right: 20px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    
+    background-image: url('/images/heartOutline.png');
+    
+    transition: transform 0.1s;
+}
+
+.heart-btn:hover {
+    transform: scale(1.1); 
+}
+
+.heart-btn:active {
+    transform: scale(0.9); 
+}
+
+.heart-btn.fav {
+    background-image: url('/images/heartFilled.png');
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    padding: 0 2rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    border: none;
+}
+
+.btn-apply, 
+.btn-edit,
+.btn-close {
+    background-color: #6e8498;
+    color: white;
+}
+
+.btn-apply:hover,
+.btn-edit:hover,
+.btn-close:hover {
+    background-color: #4f5c6f;
+}
+
+.btn-delete {
+    background-color: #dc2626;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #b91c1c;
+}
+
+
+@media (max-width: 900px) {
+    .detail-grid {
+        grid-template-columns: 1fr; 
+    }
+}

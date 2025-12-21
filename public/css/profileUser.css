@@ -494,7 +494,7 @@
 }
 
 .delete-btn {
-    background-color: #dc2626; /* Red for delete */
+    background-color: #dc2626; 
 }
 
 .delete-btn:hover {

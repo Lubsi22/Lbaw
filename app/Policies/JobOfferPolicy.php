@@ -60,6 +60,14 @@ class JobOfferPolicy {
     }
 
     /**
+     * Close: Only Owner
+     */
+    public function close(User $user, JobOffer $jobOffer) {
+        return $user->usertype === 'Employer' &&
+               $user->id === $jobOffer->idemployer;
+    }
+
+    /**
      * Delete: Only Owner
      */
     public function delete(User $user, JobOffer $jobOffer) {
