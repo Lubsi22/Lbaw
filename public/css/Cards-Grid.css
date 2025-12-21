@@ -62,7 +62,7 @@
 }
 
 .search-button:hover {
-    background-color: var(--text-dark);
+    background-color: var(--primary-hover);
 }
 
 .job-offers-grid {
