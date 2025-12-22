@@ -33,10 +33,8 @@ class JobSeekerApplicationController extends Controller {
                 ->has('jobOffer');
 
         } elseif ($view === 'archived') {
-            $query->where(function($q) {
-                $q->whereDoesntHave('jobOffer')
-                ->orWhere('is_hidden', true);
-            });
+            // Archived should only show applications whose related job offer no longer exists
+            $query->whereDoesntHave('jobOffer');
 }
 
         $applications = $query->get();

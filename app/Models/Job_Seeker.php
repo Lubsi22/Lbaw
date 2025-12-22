@@ -73,6 +73,11 @@ class Job_Seeker extends Model {
 
         return $items;
     }
+
+     public function applications()
+    {
+        return $this->hasMany(Application::class, 'idjobseeker'); 
+    }
     
 
 }   

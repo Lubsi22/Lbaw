@@ -13,6 +13,9 @@
         $user = Auth::user();
         $isOwner = $user && $job_offer->employer && ($user->id === $job_offer->employer->user->id);
         $isJobSeeker = $user && $user->jobSeeker; 
+        $application = $isJobSeeker 
+        ? $user->jobSeeker->applications()->where('idoffer', $jobId)->first() 
+        : null;
         $isFav = $isJobSeeker && $user->favorites && $user->favorites->contains($jobId);
         @endphp
     <div class="back-nav">
