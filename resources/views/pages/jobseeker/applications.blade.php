@@ -19,13 +19,16 @@
             <li class="js-app-nav-item">
                 <a class="js-app-nav-link {{ $view === 'rejected' ? 'active' : '' }}" href="{{ route('jobseeker.applications', ['view' => 'rejected']) }}">Rejected</a>
             </li>
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'archived' ? 'active' : '' }}" href="{{ route('jobseeker.applications', ['view' => 'archived']) }}">Archived</a>
+            </li>
         </ul>
     </div>
 
     @if($applications->isEmpty())
-    <div class="js-app-empty-state">
-        <p>Nothing to present.</p>
-    </div>
+        <div class="js-app-empty-state">
+            <p>Nothing to present.</p>
+        </div>
     @else
     <div class="js-app-table-wrapper">
         <table class="js-app-table">
@@ -42,62 +45,87 @@
                 @foreach($applications as $application)
                 <tr class="js-app-row">
                     <td data-label="Job Title">
-                        <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">{{ $application->jobOffer->title }}</a>
+                        @if($application->jobOffer)
+                            <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">
+                                {{ $application->jobOffer->title }}
+                            </a>
+                        @else
+                            <span class="text-muted">Job no longer available</span>
+                        @endif
                     </td>
-                    <td data-label="Company"><a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}">{{ $application->jobOffer->employer->user->name }}</a></td>
+                    
+                    <td data-label="Company">
+                        @if($application->jobOffer && $application->jobOffer->employer)
+                            <a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}">
+                                {{ $application->jobOffer->employer->user->name }}
+                            </a>
+                        @else
+                            <span class="text-muted">N/A</span>
+                        @endif
+                    </td>
+                    
                     <td data-label="Status">
                         @php
-                        $status = $application->status;
-                        $badgeClass = match ($status) {
+                        $isArchived = !$application->jobOffer || ($application->jobOffer->jobofferstatus === 'Closed' || !$application->jobOffer->isactive);
+                        $currentStatus = $isArchived ? 'Archived' : $application->status;
+                        $badgeClass = match ($currentStatus) {
                         'Sent' => 'js-app-badge-info',
                         'Reviewing' => 'js-app-badge-primary',
                         'Interviewing' => 'js-app-badge-warning',
                         'Accepted' => 'js-app-badge-success',
                         'Rejected' => 'js-app-badge-danger',
+                        'Archived'     => 'js-app-badge-secondary',
                         default => 'js-app-badge-secondary',
                         };
                         @endphp
-                        <span class="js-app-badge {{ $badgeClass }}">{{ $status }}</span>
+                        <span class="js-app-badge {{ $badgeClass }}">{{ $currentStatus }}</span>
                     </td>
                     <td data-label="Applied At">{{ $application->timestamp ? $application->timestamp->format('Y-m-d') : 'N/A' }}</td>
                     <td data-label="Actions">
-                        @if($application->status === 'Sent')
-
-                        {{-- VIEW BUTTON --}}
-                        <button type="button"
-                            class="js-app-btn js-app-btn-secondary"
-                            data-description="{{ $application->briefdescription }}"
-                            data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
-                            onclick="openViewModal(this)">
-                            View
-                        </button>
-
-                        {{-- EDIT BUTTON --}}
-                        <button type="button"
-                            class="js-app-btn js-app-btn-primary"
-                            data-description="{{ $application->briefdescription }}"
-                            data-update-url="{{ route('jobseeker.applications.update', $application->idapplication) }}"
-                            onclick="openEditModal(this)">
-                            Edit
-                        </button>
-
-                        {{-- WITHDRAW BUTTON --}}
-                        <form id="withdraw-form-{{ $application->idapplication }}"
-                            action="{{ route('applications.destroy', $application->idapplication) }}"
-                            method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="button"
-                                class="js-app-btn js-app-btn-danger"
-                                onclick="openWithdrawModal('{{$application->idapplication }}')">
-                                Withdraw
-                            </button>
+                        @if(!$application->jobOffer || $currentStatus === 'Archived')
+                        {{-- DELETE BUTTON --}}
+                        <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="js-app-btn js-app-btn-secondary">Delete</button>
                         </form>
 
-                        @elseif($application->status === 'Accepted')
-                        <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
+                        @elseif($application->status === 'Sent')
 
-                        @elseif($view === 'rejected')
+                            {{-- VIEW BUTTON --}}
+                            <button type="button"
+                                class="js-app-btn js-app-btn-secondary"
+                                data-description="{{ $application->briefdescription }}"
+                                data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                                onclick="openViewModal(this)">
+                                View
+                            </button>
+
+                            {{-- EDIT BUTTON --}}
+                            <button type="button"
+                                class="js-app-btn js-app-btn-primary"
+                                data-description="{{ $application->briefdescription }}"
+                                data-update-url="{{ route('jobseeker.applications.update', $application->idapplication) }}"
+                                onclick="openEditModal(this)">
+                                Edit
+                            </button>
+
+                            {{-- WITHDRAW BUTTON --}}
+                            <form id="withdraw-form-{{ $application->idapplication }}"
+                                action="{{ route('applications.destroy', $application->idapplication) }}"
+                                method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="button"
+                                    class="js-app-btn js-app-btn-danger"
+                                    onclick="openWithdrawModal('{{$application->idapplication }}')">
+                                    Withdraw
+                                </button>
+                            </form>
+
+                            @elseif($application->status === 'Accepted')
+                                <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
+
+                        @else
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
                             @csrf @method('PATCH')
                             <button type="submit" class="js-app-btn js-app-btn-secondary">Delete</button>
@@ -132,6 +160,7 @@
         <div class="js-modal-content">
             <h3 class="js-modal-title">Edit Application</h3>
 
+            {{-- Error Handling for Modal Re-opening --}}
             @if ($errors->any())
             <div style="background-color: #ffeaea; color: #d94156; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
                 <ul style="margin: 0; padding-left: 20px;">
@@ -140,10 +169,10 @@
                     @endforeach
                 </ul>
             </div>
-
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
-                    document.getElementById('js-edit-modal').showModal();
+                    const modal = document.getElementById('js-edit-modal');
+                    if(modal) modal.showModal();
                 });
             </script>
             @endif
@@ -177,13 +206,13 @@
             <h3 class="js-modal-title">Application Details</h3>
 
             <div class="js-modal-body">
-                <strong class="js-modal-label">Your Brief Description:</strong>
+                <label style="display:block; font-weight:600; color:#444;">Your Brief Description:</label>
                 <div id="js-view-description" class="js-modal-description-text"></div>
 
-                <strong class="js-modal-label">Submitted CV:</strong>
+                <label style="display:block; font-weight:600; color:#444; margin-top: 25px;">Submitted CV:</label>
                 <div class="js-cv-image-container">
                     <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 40px 0;">
-                        Your CV can't be loaded.
+                        Your CV can't be loaded or file not found.
                     </p>
 
                     <img id="js-view-cv-img" src="" alt="Application CV" class="js-modal-cv-img js-hidden">
@@ -316,3 +345,7 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/applicationActions.js') }}"></script>
+@endpush

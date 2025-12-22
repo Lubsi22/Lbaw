@@ -96,6 +96,12 @@ class JobOfferController extends Controller {
     public function show($id) {
         $job_offer = JobOffer::findOrFail($id);
         Gate::authorize('view', arguments: $job_offer);
+        $sessionKey = 'viewed_job_' . $id;
+
+        if (!session()->has($sessionKey)) {
+            $job_offer->increment('views');
+            session()->put($sessionKey, true);
+        }
         return view('pages.job-offers.show', compact('job_offer'));
     }
 
@@ -109,13 +115,13 @@ class JobOfferController extends Controller {
 
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
-            'tag' => 'nullable|string|max:255',
-            'details' => 'nullable|string',
-            'companyContext' => 'nullable|string',
-            'description' => 'nullable|string',
-            'listOfRequirements' => 'nullable|string',
-            'listOfContacts' => 'nullable|string',
-            'salary' => 'nullable|numeric|min:0',
+            'tag' => 'required|string|max:255',
+            'details' => 'required|string',
+            'companyContext' => 'required|string',
+            'description' => 'required|string',
+            'listOfRequirements' => 'required|string',
+            'listOfContacts' => 'required|string',
+            'salary' => 'required|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
             'startdate' => 'required|date|after_or_equal:today',
             'enddate' => 'required|date|after:startdate',
@@ -218,7 +224,7 @@ class JobOfferController extends Controller {
             } else {
                 DB::table('favorite')->where('idoffer', $jobOffer->idoffer)->delete();
             }
-           
+
             DB::table('application')->where('idoffer', $jobOffer->idoffer)->delete();
 
             DB::table('report')->where('idoffer', $jobOffer->idoffer)->delete();

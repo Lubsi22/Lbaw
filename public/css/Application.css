@@ -1,115 +1,150 @@
 .applyPage {
-    background-color: #BBC8D4;    
+    background-color: transparent;    
     display: flex;
-    justify-content: center;   
-    align-items: center;   
-    padding: 20px;
-    height: 100%; 
+    justify-content: center;
+    align-items: center;
+    min-height: 85vh; 
+    padding: 2rem 1rem;
+    box-sizing: border-box;
 }
 
 .applicationPage {
-    background-color: #606c76;
-    color: #ffffff;          
+    background-color: var(--white);
+    color: var(--text-color);          
     width: 100%;
     max-width: 500px;          
-    padding: 32px; 
-    border-radius: 8px;      
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+    padding: 2.5rem; 
+    border-radius: var(--radius-card, 16px);      
+    box-shadow: var(--shadow-md); 
     display: flex;
     flex-direction: column;
-    gap: 20px;              
+    gap: 1.5rem;   
+    font-family: var(--font-main);
 }
 
 .applicationPage h2 {
     margin-top: 0;
     text-align: center;
-    font-size: 24px; 
-    border-bottom: 1px solid rgba(255,255,255,0.2);
-    padding-bottom: 16px; 
-    margin-bottom: 16px;  
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+    border-bottom: 1px solid #f3f4f6;
+    padding-bottom: 1rem; 
+    margin-bottom: 0.5rem;  
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 8px; 
-    margin-bottom: 16px; 
+    gap: 0.5rem; 
+    margin-bottom: 1rem; 
 }
 
 .field label {
-    font-weight: bold;
-    font-size: 14px; 
-    text-transform: uppercase;
-    letter-spacing: 1px; 
+    font-weight: 600;
+    font-size: 0.95rem; 
+    color: var(--text-color);
+    text-transform: none;
 }
 
 .field input[type="file"],
 .field textarea {
     width: 100%;
-    padding: 10px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    background-color: #fff;
-    color: #333;
-    font-family: inherit;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--bg-color);
+    background-color: #f9fafb;
+    color: var(--text-color);
+    font-family: var(--font-main);
+    font-size: 1rem;
     box-sizing: border-box; 
+    transition: all 0.2s ease;
 }
 
 .field textarea {
     resize: vertical; 
+    min-height: 120px;
+}
+
+.field input:focus,
+.field textarea:focus {
+    outline: 2px solid var(--primary-color);
+    background-color: var(--white);
+    border-color: transparent;
+}
+
+.field input[type="file"] {
+    padding: 0.6rem;
+    background: white;
 }
 
 .buttons-container {
     display: flex;
     flex-direction: row;
-    gap: 16px;
+    gap: 1rem;
     width: 100%;
+    margin-top: 1rem;
 }
 
 .submit-btn, .cancel-btn {
-    flex: 1; /* Makes them equal width */
-    padding: 12px;
-    border-radius: 4px;
-    border: 2px solid #6E8498; 
-    font-size: 15px;
-    font-weight: bold;
+    flex: 1;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     text-align: center;
-}
-
-.submit-btn {
-    background-color: #6E8498; 
-    color: white;
+    text-decoration: none;
     border: none;
 }
 
+.submit-btn {
+    background-color: var(--primary-color); 
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(110, 132, 152, 0.2);
+}
+
 .submit-btn:hover {
-    background-color: transparent;    
-    border: 2px solid #6E8498; 
-    color: white; ; 
+    background-color: var(--primary-hover);    
+    transform: translateY(-2px);
 }
 
 .cancel-btn {
     background-color: transparent;    
-    color: white;              
+    color: var(--text-muted, #6b7280);
+    border: 1px solid #d1d5db;
 }
 
 .cancel-btn:hover {
-    background-color: #6E8498;  
-    color: white;              
+    background-color: #f3f4f6;  
+    color: var(--text-color);              
 }
 
-
 .error, .errors {
-    background-color: #e63946;
-    color: white;
-    padding: 10px;
-    border-radius: 4px;
-    font-size: 14px; 
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #ef4444;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem; 
+    text-align: left;
 }
 
 .errors ul {
     margin: 0;
-    padding-left: 20px;
+    padding-left: 1.2rem;
+}
+
+@media (max-width: 600px) {
+    .buttons-container {
+        flex-direction: column-reverse;
+    }
+    
+    .applicationPage {
+        padding: 1.5rem;
+    }
 }

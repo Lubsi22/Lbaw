@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
+
 <head>
     <meta charset="UTF-8">
     <title>@yield('title', 'Admin Panel')</title>
@@ -10,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/LoginPage.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Admin.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    @stack('styles')
     <script>
         document.body.style.display = 'none';
         window.addEventListener('load', function() {

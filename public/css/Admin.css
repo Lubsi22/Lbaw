@@ -42,7 +42,7 @@
 }
 
 #admin-container .logo {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: 600;
     color: var(--white);
     margin-bottom: 2.5rem;
@@ -74,9 +74,9 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 12px 15px;
+    padding: 10px 15px;
     box-sizing: border-box;
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--secondary);
     text-decoration: none;
@@ -104,7 +104,7 @@
 #admin-container .admin-content {
     margin-left: 260px;
     width: calc(100% - 260px);
-    padding: 40px;
+    padding: 30px;
     box-sizing: border-box;
 }
 
@@ -116,14 +116,14 @@
 
 #admin-container h1 {
     color: var(--text-dark);
-    font-size: 2.7rem;
+    font-size: 2rem;
     font-weight: 500;
     margin-bottom: 1.5rem;
 }
 
 #admin-container h2 {
     color: var(--text-dark);
-    font-size: 2.16rem;
+    font-size: 1.5rem;
     margin-bottom: 1rem;
 }
 
@@ -152,7 +152,7 @@
 
 #admin-container .posted-by-card .posted-by-footer .view-employer-btn {
     width: auto;
-    padding: 0.6rem 1rem;
+    padding: 0.5rem 1rem;
 }
 
 #admin-container .table-container {
@@ -189,11 +189,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 3.5rem;
-    padding: 0 2rem;
-    font-size: 1.08rem;
+    height: 2.5rem;
+    padding: 0 1.5rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: 0.1rem;
+    letter-spacing: 0.05rem;
     text-transform: uppercase;
     border-radius: 4px;
     cursor: pointer;
@@ -262,9 +262,9 @@
 
 #admin-container th {
     text-align: left;
-    padding: 18px 15px;
+    padding: 12px 15px;
     color: var(--text-light);
-    font-size: 1.15rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
@@ -273,9 +273,9 @@
 }
 
 #admin-container td {
-    padding: 18px 15px;
+    padding: 12px 15px;
     color: var(--text-dark);
-    font-size: 1.32rem;
+    font-size: 0.95rem;
     border-bottom: 1px solid #f0f4f8;
     vertical-align: middle;
     white-space: nowrap;
@@ -292,6 +292,9 @@
     align-items: center;
     margin: 0 0.25rem;
     vertical-align: middle;
+    height: 36px;
+    font-size: 0.8rem;
+    padding: 0 1rem;
 }
 
 #admin-container tr:last-child td {
@@ -317,14 +320,14 @@
     --primary-hover: #4f5c6f;
     --primary-dark: #4f6a7f;
     letter-spacing: 0.05rem;
-    font-size: 0.92rem;
+    font-size: 0.8rem;
 }
 
 #admin-container .badge.active {
     background-color: #dcfce7;
     color: #166534;
-    font-size: 1rem;
-    padding: 8px 14px;
+    font-size: 0.85rem;
+    padding: 6px 10px;
     font-weight: 700;
     display: inline-block;
     line-height: 1;
@@ -335,8 +338,8 @@
 #admin-container .badge.rejected {
     background-color: #fee2e2;
     color: #991b1b;
-    font-size: 1rem;
-    padding: 8px 14px;
+    font-size: 0.85rem;
+    padding: 6px 10px;
     font-weight: 700;
     display: inline-block;
     line-height: 1;
@@ -346,8 +349,8 @@
 #admin-container .badge.pending {
     background-color: #fef3c7;
     color: #854d0e;
-    font-size: 1rem;
-    padding: 8px 14px;
+    font-size: 0.85rem;
+    padding: 6px 10px;
     font-weight: 700;
     display: inline-block;
     line-height: 1;
@@ -357,8 +360,8 @@
 #admin-container .badge.closed {
     background-color: #eef2f5;
     color: #333333;
-    font-size: 1rem;
-    padding: 8px 14px;
+    font-size: 0.85rem;
+    padding: 6px 10px;
     font-weight: 700;
     display: inline-block;
     line-height: 1;
@@ -370,7 +373,7 @@
     justify-content: space-between;
     align-items: center;
     background-color: var(--white);
-    padding: 30px;
+    padding: 25px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     margin-bottom: 20px;
@@ -391,7 +394,7 @@
 }
 
 #admin-container .stat-card .number {
-    font-size: 3.78rem;
+    font-size: 2.5rem;
     font-weight: 500;
     color: var(--primary);
     margin-top: 10px;
@@ -405,14 +408,14 @@
     display: block;
     color: var(--text-light);
     margin-bottom: 8px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
 }
 
 #admin-container .field-value {
-    font-size: 1.4rem;
+    font-size: 1.1rem;
     color: var(--text-dark);
     font-weight: 400;
 }
@@ -491,7 +494,7 @@
 
 .search-sidebar h4 {
     margin-top: 0 0 10px 0;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: var(--text-dark);
 }
 
@@ -533,7 +536,6 @@
 #faceted-search-form .filter-group {
     margin-bottom: 0;
 }
-
 
 @media (max-width: 992px) {
     .admin-faceted-search-container {
@@ -596,7 +598,7 @@
     }
 
     #admin-container h1 {
-        font-size: 1.8rem;
+        font-size: 1.5rem;
     }
 
     #admin-container .profile-header {

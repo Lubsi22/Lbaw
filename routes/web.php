@@ -5,8 +5,6 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\NotificationsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Http\Request;
 
 use App\Http\Middleware\AdminAuth;
 use App\Models\Report;
@@ -17,9 +15,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\JobOfferController;
-use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
@@ -27,7 +25,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
-use App\Http\Controllers\InterviewChangeRequestController;
+use App\Http\Controllers\EmployerDashboardController;
 
 
 // Auth Controllers
@@ -145,7 +143,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
 
     // Users Management
     Route::prefix('users')->group(function () {
-        Route::get('/', [AdminController::class, 'indexUsers'])->name('users.index');
+        Route::get('/', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/{id}', [AdminController::class, 'showUser'])->name('users.show');
         Route::put('/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::patch('/{id}/block', [AdminController::class, 'block'])->name('users.block');
@@ -212,4 +210,10 @@ Route::controller(NotificationsController::class)->group(function () {
     Route::get('/notifications/{id}', 'detail')->name('notifications.detail');
     Route::patch('/notifications/{id}/mark-read', 'markRead')->name('notifications.markRead');
     Route::delete('/notifications/{id}', 'destroy')->name('notifications.destroy');
+});
+
+// Employer Dashboard
+Route::middleware(['auth'])->controller(EmployerDashboardController::class)->group(function () {
+    Route::get('/employer/dashboard', 'index')->name('employer.dashboard');
+    Route::get('/employer/active-jobs', [EmployerDashboardController::class, 'manageJobs'])->name('employer.active-jobs');
 });

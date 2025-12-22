@@ -13,7 +13,7 @@
     <div class="user-info">
         <h1>{{ $job->title }}</h1>
         <div class="user-meta">
-            <span>By: <a href="{{ url('/admin/users/' . ($job->idEmployer ?? $job->idemployer ?? $job->userid ?? $job->id ?? '')) }}">{{ $job->company_name ?? $job->name ?? $job->poster_name ?? 'Employer' }}</a></span>
+            <span>By: <a href="{{ url('/admin/users/' . ($job->idemployer ?? $job->idEmployer)) }}">{{ $job->employer->user->name ?? $job->company_name ?? 'Employer' }}</a></span>
             <span> • Expires: {{ isset($job->enddate) ? \Carbon\Carbon::parse($job->enddate)->toDateString() : (isset($job->endDate) ? \Carbon\Carbon::parse($job->endDate)->toDateString() : 'N/A') }}</span>
         </div>
     </div>

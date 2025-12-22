@@ -15,9 +15,10 @@
                 <label for="status-filter">Status</label>
                 <select id="status-filter" name="userstatus" class="filter-select" onchange="this.form.submit()">
                     <option value="">All Status</option>
-                    <option value="active" {{ request('userstatus') == 'active' ? 'selected' : '' }}>Active</option>
-                    <option value="blocked" {{ request('userstatus') == 'blocked' ? 'selected' : '' }}>Blocked</option>
-                </select>
+                    <option value="active" {{ strtolower(request('userstatus')) == 'active' ? 'selected' : '' }}> Active </option>
+                    <option value="blocked" {{ strtolower(request('userstatus')) == 'blocked' ? 'selected' : '' }}> Blocked </option>
+                    <option value="deleted" {{ strtolower(request('userstatus')) == 'deleted' ? 'selected' : '' }}> Deleted </option>
+            </select>
             </div>
 
             <div class="filter-group">

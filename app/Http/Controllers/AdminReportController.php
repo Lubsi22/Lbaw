@@ -72,7 +72,13 @@ class AdminReportController extends Controller
             }
         }
 
-        $reports = $query->orderBy('timestamp', 'asc')->get();
+        $reports = $query->orderByRaw("
+            CASE 
+                WHEN idadmin IS NULL THEN 1  
+                ELSE 2
+            END ASC
+        ")
+        ->orderBy('timestamp', 'asc')->get();
 
         return view('admin.reports.index', compact('reports'));
     }
