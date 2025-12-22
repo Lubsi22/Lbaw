@@ -32,6 +32,13 @@
                     Rejected
                 </a>
             </li>
+
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'archived' ? 'active' : '' }}"
+                    href="{{ route('applications.show', ['view' => 'archived']) }}">
+                    Archived
+                </a>
+            </li>
         </ul>
     </div>
 
@@ -58,9 +65,13 @@
                 <tr class="js-app-row">
 
                     <td data-label="Job Title">
-                        <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">
-                            {{ $application->jobOffer->title }}
-                        </a>
+                        @if($application->jobOffer)
+                            <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">
+                                {{ $application->jobOffer->title }}
+                            </a>
+                        @else
+                            <span class="text-muted">Job no longer available</span>
+                        @endif
                     </td>
 
                     <td data-label="Applicant">
@@ -71,15 +82,20 @@
 
                     <td data-label="Status">
                         @php
-                        $badgeClass = match ($application->status) {
+                        $currentStatus = !$application->jobOffer ? 'Archived' : $application->status;
+
+                        $badgeClass = match ($currentStatus) {
                         'Accepted' => 'js-app-badge-success',
                         'Rejected' => 'js-app-badge-danger',
-                        default => 'js-app-badge-info',
+                        'Archived' => 'js-app-badge-secondary',
+                        default => 'js-app-badge-info'
                         };
                         @endphp
 
                         <span class="js-app-badge {{ $badgeClass }}">
-                            @if ( $application->status === "Sent")
+                            @if(!$application->jobOffer)
+                            Archived
+                            @elseif ( $application->status === "Sent")
                             Waiting Approval
                             @else
                             {{ $application->status }}
@@ -105,6 +121,14 @@
                             View Interview
                         </a>
                         @elseif ($application->status === 'Rejected')
+                        <button type="button"
+                            class="js-app-btn js-app-btn-secondary"
+                            data-description="{{ $application->briefdescription }}"
+                            data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                            onclick="openViewModal(this)">
+                            View
+                        </button>
+                        @elseif (!$application->jobOffer)
                         <button type="button"
                             class="js-app-btn js-app-btn-secondary"
                             data-description="{{ $application->briefdescription }}"

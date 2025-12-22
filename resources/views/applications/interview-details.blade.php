@@ -22,16 +22,24 @@
             <div class="js-interview-grid">
                 <div class="js-info-item">
                     <span class="js-info-label">Job Title</span>
-                    <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}" class="js-info-value-link">
-                        {{ $application->jobOffer->title }}
-                    </a>
+                    @if($application->jobOffer)
+                        <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}" class="js-info-value-link">
+                            {{ $application->jobOffer->title }}
+                        </a>
+                    @else
+                        <span class="js-info-muted">Vaga não disponível</span>
+                    @endif
                 </div>
 
                 <div class="js-info-item">
                     <span class="js-info-label">Company</span>
-                    <a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}" class="js-info-value-link">
-                        {{ $application->jobOffer->employer->user->name }}
-                    </a>
+                    @if($application->jobOffer && $application->jobOffer->employer)
+                        <a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}" class="js-info-value-link">
+                            {{ $application->jobOffer->employer->user->name }}
+                        </a>
+                    @else
+                        <span class="js-info-muted">N/A</span>
+                    @endif
                 </div>
 
                 <div class="js-info-item">
@@ -52,22 +60,25 @@
                 <div class="js-info-item">
                     <span class="js-info-label">Date & Time</span>
                     @php
-                        $interviewDate = $application->scheduledInterview->date;
-                        if (is_string($interviewDate)) {
-                            $dateTime = \Carbon\Carbon::parse($interviewDate);
-                        } else {
-                            $dateTime = $interviewDate;
+                        $interview = $application->scheduledInterview;
+                        $dateTime = null;
+                        
+                        if ($interview && $interview->date) {
+                            $dateTime = \Carbon\Carbon::parse($interview->date);
                         }
                     @endphp
                     <span class="js-info-value-highlight">
-                        {{ $dateTime->format('l, F j, Y') }}
+                        {{ $dateTime ? $dateTime->format('l, F j, Y \a\t H:i') : 'Date not set' }}
                     </span>
                 </div>
 
                 <div class="js-info-item">
                     <span class="js-info-label">Location / Meeting URL</span>
                     @php
-                        $location = $application->scheduledInterview->locationurl ?? $application->scheduledInterview->locationURL;
+                        $location = null;
+                        if ($interview) {
+                            $location = $interview->locationurl ?? $interview->locationURL ?? $interview->scheduledlocation;
+                        }
                     @endphp
                     
                     @if($location && filter_var($location, FILTER_VALIDATE_URL))

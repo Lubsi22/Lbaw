@@ -42,9 +42,25 @@
                 @foreach($applications as $application)
                 <tr class="js-app-row">
                     <td data-label="Job Title">
-                        <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">{{ $application->jobOffer->title }}</a>
+                        @if($application->jobOffer)
+                            <a href="{{ route('job-offers.show', $application->jobOffer->idoffer) }}">
+                                {{ $application->jobOffer->title }}
+                            </a>
+                        @else
+                            <span class="text-muted">Job no longer available</span>
+                        @endif
                     </td>
-                    <td data-label="Company"><a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}">{{ $application->jobOffer->employer->user->name }}</a></td>
+                    
+                    <td data-label="Company">
+                        @if($application->jobOffer && $application->jobOffer->employer)
+                            <a href="{{ route('profile.show.other', $application->jobOffer->employer->user->id) }}">
+                                {{ $application->jobOffer->employer->user->name }}
+                            </a>
+                        @else
+                            <span class="text-muted">N/A</span>
+                        @endif
+                    </td>
+                    
                     <td data-label="Status">
                         @php
                         $status = $application->status;

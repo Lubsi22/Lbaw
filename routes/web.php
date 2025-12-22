@@ -17,6 +17,7 @@ use App\Http\Controllers\AdminJobController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;

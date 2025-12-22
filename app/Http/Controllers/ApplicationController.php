@@ -31,13 +31,16 @@ class ApplicationController extends Controller {
         $applications = Application::with(['jobseeker.user', 'jobOffer'])
             ->where('idemployer', $employer)
             ->when($view === 'pending', function ($q) {
-                $q->whereNotIn('status', ['Accepted', 'Rejected']);
+                $q->whereNotIn('status', ['Accepted', 'Rejected'])->has('jobOffer');
             })
             ->when($view === 'accepted', function ($q) {
-                $q->where('status', 'Accepted');
+                $q->where('status', 'Accepted')->has('jobOffer');
             })
             ->when($view === 'rejected', function ($q) {
-                $q->where('status', 'Rejected');
+                $q->where('status', 'Rejected')->has('jobOffer');
+            })
+            ->when($view === 'archived', function ($q) {
+                $q->whereDoesntHave('jobOffer');
             })
             ->orderByDesc('timestamp')
             ->get();
