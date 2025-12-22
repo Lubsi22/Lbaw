@@ -66,7 +66,8 @@
                     
                     <td data-label="Status">
                         @php
-                        $currentStatus = !$application->jobOffer ? 'Archived' : $application->status;
+                        $isArchived = !$application->jobOffer || ($application->jobOffer->jobofferstatus === 'Closed' || !$application->jobOffer->isactive);
+                        $currentStatus = $isArchived ? 'Archived' : $application->status;
                         $badgeClass = match ($currentStatus) {
                         'Sent' => 'js-app-badge-info',
                         'Reviewing' => 'js-app-badge-primary',
@@ -81,7 +82,7 @@
                     </td>
                     <td data-label="Applied At">{{ $application->timestamp ? $application->timestamp->format('Y-m-d') : 'N/A' }}</td>
                     <td data-label="Actions">
-                        @if(!$application->jobOffer)
+                        @if(!$application->jobOffer || $currentStatus === 'Archived')
                         {{-- DELETE BUTTON --}}
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
                             @csrf @method('PATCH')
