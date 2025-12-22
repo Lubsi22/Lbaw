@@ -26,9 +26,9 @@
     </div>
 
     @if($applications->isEmpty())
-    <div class="js-app-empty-state">
-        <p>Nothing to present.</p>
-    </div>
+        <div class="js-app-empty-state">
+            <p>Nothing to present.</p>
+        </div>
     @else
     <div class="js-app-table-wrapper">
         <table class="js-app-table">
@@ -91,39 +91,39 @@
 
                         @elseif($application->status === 'Sent')
 
-                        {{-- VIEW BUTTON --}}
-                        <button type="button"
-                            class="js-app-btn js-app-btn-secondary"
-                            data-description="{{ $application->briefdescription }}"
-                            data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
-                            onclick="openViewModal(this)">
-                            View
-                        </button>
-
-                        {{-- EDIT BUTTON --}}
-                        <button type="button"
-                            class="js-app-btn js-app-btn-primary"
-                            data-description="{{ $application->briefdescription }}"
-                            data-update-url="{{ route('jobseeker.applications.update', $application->idapplication) }}"
-                            onclick="openEditModal(this)">
-                            Edit
-                        </button>
-
-                        {{-- WITHDRAW BUTTON --}}
-                        <form id="withdraw-form-{{ $application->idapplication }}"
-                            action="{{ route('applications.destroy', $application->idapplication) }}"
-                            method="POST">
-                            @csrf
-                            @method('DELETE')
+                            {{-- VIEW BUTTON --}}
                             <button type="button"
-                                class="js-app-btn js-app-btn-danger"
-                                onclick="openWithdrawModal('{{$application->idapplication }}')">
-                                Withdraw
+                                class="js-app-btn js-app-btn-secondary"
+                                data-description="{{ $application->briefdescription }}"
+                                data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                                onclick="openViewModal(this)">
+                                View
                             </button>
-                        </form>
 
-                        @elseif($application->status === 'Accepted')
-                        <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
+                            {{-- EDIT BUTTON --}}
+                            <button type="button"
+                                class="js-app-btn js-app-btn-primary"
+                                data-description="{{ $application->briefdescription }}"
+                                data-update-url="{{ route('jobseeker.applications.update', $application->idapplication) }}"
+                                onclick="openEditModal(this)">
+                                Edit
+                            </button>
+
+                            {{-- WITHDRAW BUTTON --}}
+                            <form id="withdraw-form-{{ $application->idapplication }}"
+                                action="{{ route('applications.destroy', $application->idapplication) }}"
+                                method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="button"
+                                    class="js-app-btn js-app-btn-danger"
+                                    onclick="openWithdrawModal('{{$application->idapplication }}')">
+                                    Withdraw
+                                </button>
+                            </form>
+
+                            @elseif($application->status === 'Accepted')
+                                <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
 
                         @else
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
@@ -160,6 +160,7 @@
         <div class="js-modal-content">
             <h3 class="js-modal-title">Edit Application</h3>
 
+            {{-- Error Handling for Modal Re-opening --}}
             @if ($errors->any())
             <div style="background-color: #ffeaea; color: #d94156; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
                 <ul style="margin: 0; padding-left: 20px;">
@@ -168,10 +169,10 @@
                     @endforeach
                 </ul>
             </div>
-
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
-                    document.getElementById('js-edit-modal').showModal();
+                    const modal = document.getElementById('js-edit-modal');
+                    if(modal) modal.showModal();
                 });
             </script>
             @endif
@@ -210,8 +211,8 @@
 
                 <label style="display:block; font-weight:600; color:#444; margin-top: 25px;">Submitted CV:</label>
                 <div class="js-cv-image-container">
-                    <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 10px 0;">
-                        Your CV can't be loaded.
+                    <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 40px 0;">
+                        Your CV can't be loaded or file not found.
                     </p>
 
                     <img id="js-view-cv-img" src="" alt="Application CV" class="js-modal-cv-img js-hidden">
@@ -232,6 +233,115 @@
             </div>
         </div>
     </dialog>
+
+    <script>
+        let targetFormId = null;
+        const withdrawModal = document.getElementById('js-withdraw-modal');
+        const viewModal = document.getElementById('js-view-modal');
+        const editModal = document.getElementById('js-edit-modal');
+
+        //  Universal Close
+        document.querySelectorAll('.js-modal').forEach(el => {
+            el.addEventListener('click', (event) => {
+                if (event.target === el) {
+                    el.close();
+                }
+            });
+        });
+
+        // Withdraw Modal
+        function openWithdrawModal(applicationId) {
+            targetFormId = 'withdraw-form-' + applicationId;
+            withdrawModal.showModal();
+        }
+
+        function confirmWithdraw() {
+            if (targetFormId) {
+                document.getElementById(targetFormId).submit();
+            }
+        }
+
+        withdrawModal.addEventListener('close', () => {
+            targetFormId = null;
+        });
+
+
+        // Edit Modal
+        const editForm = document.getElementById('js-edit-form');
+        const editDescInput = document.getElementById('js-edit-description');
+
+        function openEditModal(btn) {
+            const description = btn.getAttribute('data-description');
+            const updateUrl = btn.getAttribute('data-update-url');
+
+            // 1. Populate current description
+            editDescInput.value = description;
+
+            // 2. Update form action URL dynamically
+            editForm.action = updateUrl;
+
+            // 3. Show Modal
+            editModal.showModal();
+        }
+
+
+        // View Modal
+        const viewDescriptionEl = document.getElementById('js-view-description');
+        const viewCvImgEl = document.getElementById('js-view-cv-img');
+        const viewCvIframeEl = document.getElementById('js-view-cv-iframe');
+        const viewCvLinkEl = document.getElementById('js-view-cv-link');
+        const viewCvErrorEl = document.getElementById('js-view-cv-error');
+        const viewCvActionsEl = document.getElementById('js-view-cv-actions');
+
+        function openViewModal(buttonElement) {
+            const description = buttonElement.getAttribute('data-description');
+            const cvPath = buttonElement.getAttribute('data-cv-path');
+
+            // 1. Set Text
+            viewDescriptionEl.textContent = description;
+            viewCvLinkEl.href = cvPath;
+
+            // 2. Hide everything initially
+            viewCvImgEl.classList.add('js-hidden');
+            viewCvIframeEl.classList.add('js-hidden');
+            viewCvErrorEl.classList.add('js-hidden');
+            viewCvActionsEl.classList.add('js-hidden');
+
+            // 3. Show Modal
+            viewModal.showModal();
+
+            // 4. Fetch to check if file exists
+            fetch(cvPath, {
+                    method: 'HEAD'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        viewCvActionsEl.classList.remove('js-hidden');
+                        const extension = cvPath.split('.').pop().toLowerCase();
+                        if (extension === 'pdf') {
+                            viewCvIframeEl.src = cvPath;
+                            viewCvIframeEl.classList.remove('js-hidden');
+                        } else {
+                            viewCvImgEl.src = cvPath;
+                            viewCvImgEl.classList.remove('js-hidden');
+                        }
+                    } else {
+                        throw new Error('File not found');
+                    }
+                })
+                .catch(error => {
+                    console.error('CV Load Error:', error);
+                    viewCvErrorEl.classList.remove('js-hidden');
+                });
+        }
+
+        viewModal.addEventListener('close', () => {
+            setTimeout(() => {
+                viewCvImgEl.src = '';
+                viewCvIframeEl.src = '';
+            }, 200);
+        });
+    </script>
 
 </div>
 @endsection

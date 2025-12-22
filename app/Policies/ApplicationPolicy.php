@@ -17,6 +17,12 @@ class ApplicationPolicy
         return $user->usertype === 'Employer';
     }
 
+    public function view(User $user, Application $application)
+    {
+        return $user->id === $application->idjobseeker || 
+               $user->id === $application->idemployer;
+    }
+
     public function viewEmployer(User $user, Application $application)
     {
         return $user->usertype === 'Employer' && 

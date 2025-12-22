@@ -1,22 +1,29 @@
 .job-page-wrapper {
+    --primary-hover-local: #5e6f7e;
     --primary-color: #6E8498;
     --primary-hover: #5a6d7e;
     --card-bg: #ffffff; 
     --text-main: #222222;
+    --border-color: #dce0e8;
+    
+    --font-size-base: 1.1rem;       
+    --font-size-card-title: 1.3rem; 
+    --font-size-page-title: 1.5rem;
+
+    font-family: var(--font-main);
+    font-size: var(--font-size-base);
     --text-muted: #666666;
     --border-color: rgba(0, 0, 0, 0.05); 
     --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05); 
     --radius: 8px; 
 
-    font-family: 'Roboto', sans-serif;
-    font-size: 1rem;
     color: var(--text-main);
     background-color: var(--bg-color); 
 
     width: 100%;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
     box-sizing: border-box;
 }
 
@@ -61,7 +68,7 @@
 
 .detail-card {
     background: var(--card-bg);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     padding: 2rem;
     border: 1px solid var(--border-color);

@@ -18,14 +18,12 @@
                     Pending
                 </a>
             </li>
-
             <li class="js-app-nav-item">
                 <a class="js-app-nav-link {{ $view === 'accepted' ? 'active' : '' }}"
                     href="{{ route('applications.show', ['view' => 'accepted']) }}">
                     Accepted
                 </a>
             </li>
-
             <li class="js-app-nav-item">
                 <a class="js-app-nav-link {{ $view === 'rejected' ? 'active' : '' }}"
                     href="{{ route('applications.show', ['view' => 'rejected']) }}">
@@ -42,27 +40,26 @@
         </ul>
     </div>
 
-
     @if ($applications->isEmpty())
-    <div class="js-app-empty-state">
-        <p>No applications found.</p>
-    </div>
+        <div class="js-app-empty-state">
+            <p>No applications found.</p>
+        </div>
     @else
-    <div class="js-app-table-wrapper">
-        <table class="js-app-table">
-            <thead>
-                <tr>
-                    <th>Job Title</th>
-                    <th>Applicant</th>
-                    <th>Status</th>
-                    <th>Applied At</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="js-app-table-wrapper">
+            <table class="js-app-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Applicant</th>
+                        <th>Status</th>
+                        <th>Applied At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                @foreach ($applications as $application)
-                <tr class="js-app-row">
+                <tbody>
+                    @foreach ($applications as $application)
+                    <tr class="js-app-row">
 
                     <td data-label="Job Title">
                         @if($application->jobOffer)
@@ -74,11 +71,11 @@
                         @endif
                     </td>
 
-                    <td data-label="Applicant">
-                        <a href="{{ route('profile.show.other', $application->jobseeker->user->id) }}">
-                            {{ $application->jobseeker->user->name }}
-                        </a>
-                    </td>
+                        <td data-label="Applicant">
+                            <a href="{{ route('profile.show.other', $application->jobSeeker->user->id) }}">
+                                {{ $application->jobSeeker->user->name }}
+                            </a>
+                        </td>
 
                     <td data-label="Status">
                         @php
@@ -103,9 +100,9 @@
                         </span>
                     </td>
 
-                    <td data-label="Applied At">
-                        {{ optional($application->timestamp)->format('Y-m-d') }}
-                    </td>
+                        <td data-label="Applied At">
+                            {{ optional($application->timestamp)->format('Y-m-d') }}
+                        </td>
 
                     <td data-label="Actions">
                         @if ($application->status === 'Accepted')
@@ -152,24 +149,25 @@
                             Accept
                         </a>
 
-                        <form action="{{ route('applications.reject', $application->idapplication) }}"
-                            method="POST" style="display:inline;">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit"
-                                class="js-app-btn js-app-btn-danger">
-                                Reject
-                            </button>
-                        </form>
-                        @endif
-                    </td>
+                                <form action="{{ route('applications.reject', $application->idapplication) }}"
+                                    method="POST" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="js-app-btn js-app-btn-danger">
+                                        Reject
+                                    </button>
+                                </form>
+                            @endif
+                        </td>
 
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
+
+    {{-- VIEW MODAL --}}
     <dialog id="js-view-modal" class="js-modal js-modal-lg">
         <div class="js-modal-content">
             <h3 class="js-modal-title">Application Details</h3>
@@ -195,7 +193,7 @@
                             <p id="js-view-cv-error" class="js-hidden" style="color:#dc3545; font-weight:600; padding: 20px;">
                                 CV could not be loaded.
                             </p>
-                            <img id="js-view-cv-img" class="js-modal-cv-img js-hidden">
+                            <img id="js-view-cv-img" class="js-modal-cv-img js-hidden" alt="CV Preview">
                             <iframe id="js-view-cv-iframe" class="js-modal-cv-iframe js-hidden"></iframe>
                         </div>
                     </div>
@@ -204,7 +202,7 @@
             </div>
 
             <div class="js-modal-actions js-mt-4">
-                <button type="button" class="js-app-btn js-app-btn-secondary" onclick="this.closest('dialog').close()">
+                <button type="button" class="js-app-btn js-app-btn-secondary" onclick="document.getElementById('js-view-modal').close()">
                     Close
                 </button>
             </div>
@@ -214,7 +212,6 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-
         const viewModal = document.getElementById('js-view-modal');
         const viewDescriptionEl = document.getElementById('js-view-description');
         const viewCvImgEl = document.getElementById('js-view-cv-img');
@@ -223,54 +220,47 @@
         const viewCvErrorEl = document.getElementById('js-view-cv-error');
         const viewCvActionsEl = document.getElementById('js-view-cv-actions');
 
+        // Make function globally available for the onclick attribute
         window.openViewModal = function(btn) {
             const description = btn.dataset.description || 'No description provided.';
             const cvPath = btn.dataset.cvPath;
 
-
+            // Reset UI
             viewCvImgEl.classList.add('js-hidden');
             viewCvIframeEl.classList.add('js-hidden');
             viewCvErrorEl.classList.add('js-hidden');
             viewCvActionsEl.classList.add('js-hidden');
-
             viewDescriptionEl.textContent = description;
 
-            if (!cvPath) {
+            // Validation: Check if path is empty or just points to root storage
+            if (!cvPath || cvPath.endsWith('/storage/') || cvPath === "") {
                 viewCvErrorEl.classList.remove('js-hidden');
                 viewModal.showModal();
                 return;
             }
 
+            const ext = cvPath.split('.').pop().toLowerCase();
             viewCvLinkEl.href = cvPath;
+            viewCvActionsEl.classList.remove('js-hidden');
 
-            fetch(cvPath, {
-                    method: 'HEAD'
-                })
-                .then(res => {
-                    if (!res.ok) throw new Error();
-
-                    viewCvActionsEl.classList.remove('js-hidden');
-                    const ext = cvPath.split('.').pop().toLowerCase();
-
-                    if (ext === 'pdf') {
-                        viewCvIframeEl.src = cvPath;
-                        viewCvIframeEl.classList.remove('js-hidden');
-                    } else {
-                        viewCvImgEl.src = cvPath;
-                        viewCvImgEl.classList.remove('js-hidden');
-                    }
-                })
-                .catch(() => {
-                    viewCvErrorEl.classList.remove('js-hidden');
-                });
+            if (ext === 'pdf') {
+                viewCvIframeEl.src = cvPath;
+                viewCvIframeEl.classList.remove('js-hidden');
+            } else if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                viewCvImgEl.src = cvPath;
+                viewCvImgEl.classList.remove('js-hidden');
+            } else {
+                viewCvErrorEl.textContent = "Format not supported for preview.";
+                viewCvErrorEl.classList.remove('js-hidden');
+            }
 
             viewModal.showModal();
         };
 
+        // Close on backdrop click
         viewModal.addEventListener('click', e => {
             if (e.target === viewModal) viewModal.close();
         });
     });
 </script>
-
 @endsection

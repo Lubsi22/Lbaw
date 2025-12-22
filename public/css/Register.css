@@ -42,6 +42,7 @@
 #registration input[type="text"],
 #registration input[type="email"],
 #registration input[type="password"],
+#registration input[type="phoneNumber"],
 #registration input[type="tel"],
 #registration input[type="text"][name="location"],
 #registration input[type="date"] {

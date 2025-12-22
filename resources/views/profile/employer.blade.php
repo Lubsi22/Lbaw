@@ -6,86 +6,81 @@
 @endpush
 
 @section('content')
-    <div class="profile-page-wrapper">
+<div class="profile-page-wrapper">
 
-        <div class="profile-page-header">
-            <div class="profile-page-header-content">
-                <h1>{{ $user->name ?? 'Company Profile' }}</h1>
-                @if ($isOwner)
-                    <a href="{{ route('profile.edit') }}" class="profile-edit-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                        Edit Profile
-                    </a>
-                @endif
+    <div class="profile-page-header">
+        <div class="profile-page-header-content">
+            <h1>{{ $user->name ?? 'Company Profile' }}</h1>
+            @if ($isOwner)
+            <a href="{{ route('profile.edit') }}" class="profile-edit-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Edit Profile
+            </a>
+            @endif
+        </div>
+    </div>
+
+    <div class="profile-top-grid">
+
+        <div class="profile-content-card profile-avatar-card">
+            <div class="profile-avatar-wrapper">
+                <img src="{{ $user->avatar }}"
+                    alt="{{ $user->name }}"
+                    class="profile-avatar-img">
+            </div>
+            <h2 class="profile-user-name">{{ $user->name ?? 'Company Name' }}</h2>
+            <p class="profile-user-handle">{{ '@' . $user->username }}</p>
+            <div class="profile-badges">
+                <span class="profile-badge">{{ $user->location ?? 'Location' }}</span>
             </div>
         </div>
 
-        <div class="profile-top-grid">
-
-            <div class="profile-content-card profile-avatar-card">
-                <div class="profile-avatar-wrapper">
-                    @if($profileP)
-                        <img class="profile-avatar-img" src="{{ Storage::url($profileP) }}">
-                    @else
-                        <div class="profile-avatar-placeholder">
-                            {{ substr($user->name, 0, 1) }}
-                        </div>
-                    @endif
-                </div>
-                <h2 class="profile-user-name">{{ $user->name ?? 'Company Name' }}</h2>
-                <p class="profile-user-handle">{{ '@' . $user->username }}</p>
-                <div class="profile-badges">
-                    <span class="profile-badge">{{ $user->location ?? 'Location' }}</span>
-                    <!--<span class="profile-badge">{{ $user->userStatus ?? 'Status' }}</span>-->
-                </div>
-            </div>
-
-            <div class="profile-content-card">
-                <h3>About Us</h3>
-                <p class="profile-about-text">{{ $employer->aboutus ?? 'No information provided.' }}</p>
-            </div>
-
-            <div class="profile-content-card">
-                <h3>Contacts</h3>
-                <div class="profile-contact-list">
-                    <div class="profile-contact-item">
-                        <span class="label">Phone</span>
-                        <span class="value">{{ $user->phonenumber ?? 'N/A' }}</span>
-                    </div>
-                    <div class="profile-contact-item">
-                        <span class="label">Email</span>
-                        <span class="value">{{ $user->email ?? 'N/A' }}</span>
-                    </div>
-                </div>
-            </div>
-
+        <div class="profile-content-card">
+            <h3>About Us</h3>
+            <p class="profile-about-text">{{ $employer->aboutus ?? 'No information provided.' }}</p>
         </div>
 
-        <div class="profile-bottom-container">
+        <div class="profile-content-card">
+            <h3>Contacts</h3>
+            <div class="profile-contact-list">
+                <div class="profile-contact-item">
+                    <span class="label">Phone</span>
+                    <span class="value">{{ $user->phonenumber ?? 'N/A' }}</span>
+                </div>
+                <div class="profile-contact-item">
+                    <span class="label">Email</span>
+                    <span class="value">{{ $user->email ?? 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
 
-            <section class="profile-content-card">
-                <h3>CEO</h3>
-                <p>{{ $employer->ceo ?? 'Not listed' }}</p>
-            </section>
+    </div>
 
-            <section class="profile-content-card">
-                <h3>CHRO</h3>
-                <p>{{ $employer->chro ?? 'Not listed' }}</p>
-            </section>
+    <div class="profile-bottom-container">
 
-            <section class="profile-content-card">
-                <h3>Headquarters</h3>
-                <p>{{ $employer->headquarters ?? 'Not listed' }}</p>
-            </section>
+        <section class="profile-content-card">
+            <h3>CEO</h3>
+            <p>{{ $employer->ceo ?? 'Not listed' }}</p>
+        </section>
 
-            <section class="profile-content-card">
-                <h3>Revenue</h3>
-                <p>{{ $employer->revenue ?? 'N/A' }}€</p>
-            </section>
+        <section class="profile-content-card">
+            <h3>CHRO</h3>
+            <p>{{ $employer->chro ?? 'Not listed' }}</p>
+        </section>
+
+        <section class="profile-content-card">
+            <h3>Headquarters</h3>
+            <p>{{ $employer->headquarters ?? 'Not listed' }}</p>
+        </section>
+
+        <section class="profile-content-card">
+            <h3>Revenue</h3>
+            <p>{{ $employer->revenue ?? 'N/A' }}€</p>
+        </section>
 
             <section class="profile-content-card">
                 <h3>Active Job Offers</h3>
@@ -103,8 +98,8 @@
                                 </div>
                                 @if ($isOwner)
                                     <div class="job-offer-actions">
-                                        @if($job_offer->isactive)
                                         <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="js-app-btn js-app-btn-primary">Edit</a>
+                                        @if($job_offer->isactive)
                                             <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
                                                 style="display:inline;"
                                                 onsubmit="return confirm('Are you sure you want to close this job offer?')">
@@ -140,13 +135,13 @@
                 @endif
 
 
-            </section>
-
-        </div>
+        </section>
 
     </div>
 
-    <dialog id="js-delete-job-offer-modal" class="js-modal">
+</div>
+
+<dialog id="js-delete-job-offer-modal" class="js-modal">
     <div class="js-modal-content">
         <h3 class="js-modal-title">Delete Job Offer?</h3>
 
@@ -158,14 +153,14 @@
 
         <div class="js-modal-actions">
             <button type="button"
-                    class="js-app-btn js-app-btn-secondary"
-                    onclick="this.closest('dialog').close()">
+                class="js-app-btn js-app-btn-secondary"
+                onclick="this.closest('dialog').close()">
                 Cancel
             </button>
 
             <button type="button"
-                    class="js-app-btn js-app-btn-danger"
-                    onclick="confirmDeleteJobOffer()">
+                class="js-app-btn js-app-btn-danger"
+                onclick="confirmDeleteJobOffer()">
                 Yes, Delete
             </button>
         </div>
@@ -198,8 +193,6 @@
             }
         });
     });
-
-
 </script>
 
 @endsection

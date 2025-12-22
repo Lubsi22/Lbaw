@@ -14,6 +14,7 @@ DROP TYPE IF EXISTS status_types CASCADE;
 DROP TYPE IF EXISTS user_types CASCADE;
 
 DROP TYPE IF EXISTS user_status CASCADE;
+
 DROP TYPE IF EXISTS job_offer_status CASCADE;
 
 DROP TABLE IF EXISTS notification CASCADE;
@@ -81,6 +82,7 @@ CREATE TYPE status_types AS ENUM ('Sent', 'Accepted', 'Rejected');
 CREATE TYPE user_types AS ENUM ('Job Seeker', 'Employer');
 
 CREATE TYPE user_status AS ENUM ('Active', 'Blocked', 'Deleted');
+
 CREATE TYPE job_offer_status AS ENUM ('Approved', 'Rejected', 'Pending', 'Closed');
 
 ---------- Tables ----------
@@ -825,7 +827,7 @@ VALUES (
         '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W',
         'joao.silva@email.pt',
         '912345678',
-        'profiles/joao.jpg',
+        NULL,
         'Lisboa, Portugal',
         'Job Seeker'
     ),
@@ -835,7 +837,7 @@ VALUES (
         '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W',
         'maria.santos@email.pt',
         '923456789',
-        'profiles/maria.png',
+        NULL,
         'Porto, Portugal',
         'Job Seeker'
     ),
@@ -855,7 +857,7 @@ VALUES (
         '$2y$10$eTHzwQVZmbRnz9MEmcdgQ.FSkSj3O472Kk4ih2Zz1DgkDNhBhpL.W',
         'ana.oliveira@email.pt',
         '945678901',
-        'profiles/ana.png',
+        NULL,
         'Coimbra, Portugal',
         'Job Seeker'
     ),
@@ -885,7 +887,7 @@ VALUES (
         '$2y$10$zqidG5cinR3MIOYUG6Tave3MT2VXuE5Jt9/4kLhLdXreNeFvZhxFy',
         'sofia.pereira@email.pt',
         '922222222',
-        'profiles/sofia.png',
+        NULL,
         'Porto, Portugal',
         'Job Seeker'
     ),
@@ -905,7 +907,7 @@ VALUES (
         '$2y$10$eTHzwQVZmbRnz9MEmcdgQ.FSkSj3O472Kk4ih2Zz1DgkDNhBhpL.W',
         'catarina.lopes@email.pt',
         '944444444',
-        'profiles/catarina.jpg',
+        NULL,
         'Funchal, Portugal',
         'Job Seeker'
     ),
@@ -945,7 +947,7 @@ VALUES (
         '$2y$10$XpYqbpRlU8UHzrr8dBqgf.7nrJ60zr511M4V/Xyougrbp7EMG1w8i',
         'lara.pinto@email.pt',
         '934333333',
-        'profiles/lara.png',
+        NULL,
         'Braga, Portugal',
         'Job Seeker'
     ),
@@ -965,7 +967,7 @@ VALUES (
         '$2y$10$nW1iWzC1IaMhjyYb6P.aNu7chBmunGWLGiFoQUOlV3L4Y0ymM6Qdu',
         'beatriz.lima@email.pt',
         '956555555',
-        'profiles/beatriz.jpg',
+        NULL,
         'Faro, Portugal',
         'Job Seeker'
     ),
@@ -985,7 +987,7 @@ VALUES (
         '$2y$10$zqidG5cinR3MIOYUG6Tave3MT2VXuE5Jt9/4kLhLdXreNeFvZhxFy',
         'carolina.reis@email.pt',
         '923456702',
-        'profiles/carolina.png',
+        NULL,
         'Porto, Portugal',
         'Job Seeker'
     ),
@@ -1015,7 +1017,7 @@ VALUES (
         '$2y$10$nW1iWzC1IaMhjyYb6P.aNu7chBmunGWLGiFoQUOlV3L4Y0ymM6Qdu',
         'david.mota@email.pt',
         '956789005',
-        'profiles/david.jpg',
+        NULL,
         'Faro, Portugal',
         'Job Seeker'
     ),
@@ -1035,7 +1037,7 @@ VALUES (
         '$2y$10$zqidG5cinR3MIOYUG6Tave3MT2VXuE5Jt9/4kLhLdXreNeFvZhxFy',
         'sergio.meireles@email.pt',
         '922333444',
-        'profiles/sergio.png',
+        NULL,
         'Porto, Portugal',
         'Job Seeker'
     ),
@@ -1065,7 +1067,7 @@ VALUES (
         '$2y$10$nW1iWzC1IaMhjyYb6P.aNu7chBmunGWLGiFoQUOlV3L4Y0ymM6Qdu',
         'patricia.morais@email.pt',
         '955666777',
-        'profiles/patricia.jpg',
+        NULL,
         'Faro, Portugal',
         'Job Seeker'
     ),
@@ -1085,7 +1087,7 @@ VALUES (
         '$2y$10$zqidG5cinR3MIOYUG6Tave3MT2VXuE5Jt9/4kLhLdXreNeFvZhxFy',
         'tania.castro@email.pt',
         '923456722',
-        'profiles/tania.png',
+        NULL,
         'Porto, Portugal',
         'Job Seeker'
     ),
@@ -1105,7 +1107,7 @@ VALUES (
         '$2y$10$eTHzwQVZmbRnz9MEmcdgQ.FSkSj3O472Kk4ih2Zz1DgkDNhBhpL.W',
         'helena.faria@email.pt',
         '945678944',
-        'profiles/helena.jpg',
+        NULL,
         'Coimbra, Portugal',
         'Job Seeker'
     ),
@@ -1145,7 +1147,7 @@ VALUES (
         '$2y$10$XpYqbpRlU8UHzrr8dBqgf.7nrJ60zr511M4V/Xyougrbp7EMG1w8i',
         'elsa.moreira@email.pt',
         '934567843',
-        'profiles/elsa.png',
+        NULL,
         'Braga, Portugal',
         'Job Seeker'
     ),
@@ -1165,7 +1167,7 @@ VALUES (
         '$2y$10$nW1iWzC1IaMhjyYb6P.aNu7chBmunGWLGiFoQUOlV3L4Y0ymM6Qdu',
         'sara.viana@email.pt',
         '956789065',
-        'profiles/sara.jpg',
+        NULL,
         'Faro, Portugal',
         'Job Seeker'
     ),
@@ -1175,7 +1177,7 @@ VALUES (
         '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W',
         'hr@sonae.pt',
         '967890123',
-        'companies/sonae.png',
+        NULL,
         'Maia, Portugal',
         'Employer'
     ),
@@ -1185,7 +1187,7 @@ VALUES (
         '$2y$10$xyfyFpwzvbg0FBEFBHzAW.mnTehAW1yOVgMvMGrBP76ea0Gd0vzL6',
         'careers@altice.pt',
         '978901234',
-        'companies/altice.jpg',
+        NULL,
         'Lisboa, Portugal',
         'Employer'
     ),
@@ -1195,7 +1197,7 @@ VALUES (
         '$2y$10$mvOz41XSbzH.z7ga6vV8te9QhMIR2AFw26evubhIAX0sTk6/s1RJO',
         'recruitment@farfetch.pt',
         '989012345',
-        'companies/farfetch.png',
+        NULL,
         'Porto, Portugal',
         'Employer'
     ),
@@ -1215,7 +1217,7 @@ VALUES (
         '$2y$10$zBa9B6qjFIWB548k3yEWLOTPU.rf9QURyibRjOGZdJ4penLaCdBBS',
         'hr@continente.pt',
         '901234567',
-        'companies/continente.jpg',
+        NULL,
         'Matosinhos, Portugal',
         'Employer'
     ),
@@ -1225,7 +1227,7 @@ VALUES (
         '$2y$10$OH9FcvvMgGvj7aD/sfOgh.oR7GrPhFgHo/euKq4xK1bMpayk5ALAK',
         'hr@critical.pt',
         '966666666',
-        'companies/critical.png',
+        NULL,
         'Porto, Portugal',
         'Employer'
     ),
@@ -1235,7 +1237,7 @@ VALUES (
         '$2y$10$xyfyFpwzvbg0FBEFBHzAW.mnTehAW1yOVgMvMGrBP76ea0Gd0vzL6',
         'careers@blip.pt',
         '977777777',
-        'companies/blip.jpg',
+        NULL,
         'Porto, Portugal',
         'Employer'
     ),
@@ -1245,7 +1247,7 @@ VALUES (
         '$2y$10$mvOz41XSbzH.z7ga6vV8te9QhMIR2AFw26evubhIAX0sTk6/s1RJO',
         'recruitment@websummit.pt',
         '988888888',
-        'companies/websummit.png',
+        NULL,
         'Lisboa, Portugal',
         'Employer'
     ),
@@ -1265,7 +1267,7 @@ VALUES (
         '$2y$10$zBa9B6qjFIWB548k3yEWLOTPU.rf9QURyibRjOGZdJ4penLaCdBBS',
         'hr@outsystems.pt',
         '900000000',
-        'companies/outsystems.jpg',
+        NULL,
         'Oeiras, Portugal',
         'Employer'
     ),
@@ -1275,7 +1277,7 @@ VALUES (
         '$2y$10$OH9FcvvMgGvj7aD/sfOgh.oR7GrPhFgHo/euKq4xK1bMpayk5ALAK',
         'hr@pipedrive.pt',
         '961111111',
-        'companies/pipedrive.png',
+        NULL,
         'Lisboa, Portugal',
         'Employer'
     ),
@@ -1285,7 +1287,7 @@ VALUES (
         '$2y$10$xyfyFpwzvbg0FBEFBHzAW.mnTehAW1yOVgMvMGrBP76ea0Gd0vzL6',
         'careers@mindera.pt',
         '972222222',
-        'companies/mindera.jpg',
+        NULL,
         'Porto, Portugal',
         'Employer'
     ),
@@ -1295,7 +1297,7 @@ VALUES (
         '$2y$10$mvOz41XSbzH.z7ga6vV8te9QhMIR2AFw26evubhIAX0sTk6/s1RJO',
         'recruitment@feedzai.pt',
         '983333333',
-        'companies/feedzai.png',
+        NULL,
         'Coimbra, Portugal',
         'Employer'
     ),
@@ -1315,7 +1317,7 @@ VALUES (
         '$2y$10$zBa9B6qjFIWB548k3yEWLOTPU.rf9QURyibRjOGZdJ4penLaCdBBS',
         'hr@cloudflare.pt',
         '905555555',
-        'companies/cloudflare.jpg',
+        NULL,
         'Lisboa, Portugal',
         'Employer'
     );
@@ -1323,7 +1325,7 @@ VALUES (
 -- 3. JOB SEEKERS
 INSERT INTO job_seeker (idJobSeeker, birthDate, aboutMe, personalLinks, "resume", experience, education, certifications, languages) 
 VALUES
-(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], 'cv/joao_cv.pdf', ARRAY['Senior Developer at TechCompany (2018-2023)'], ARRAY['MSc Computer Engineering, University of Porto'], ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
+(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], 'cvs/defaultCV.png', ARRAY['Senior Developer at TechCompany (2018-2023)'], ARRAY['MSc Computer Engineering, University of Porto'], ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
 (2, '1992-08-22', 'Data scientist passionate about machine learning and AI', ARRAY['https://github.com/mariasantos', 'https://linkedin.com/in/mariasantos'], 'cv/maria_cv.pdf', ARRAY['Data Analyst at DataCorp (2019-2023)'], ARRAY['PhD in Data Science, University of Lisbon'], ARRAY['TensorFlow Developer', 'Data Science Specialist'], ARRAY['Portuguese', 'English', 'French']),
 (3, '2004-12-10', 'Full-stack developer specialized in React and Node.js', ARRAY['https://github.com/pedrocosta'], '/cv/pedro_cv.pdf', NULL, ARRAY['BSc Software Engineering, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
 (4, '1995-03-30', 'Recent graduate looking for first opportunity in software development', ARRAY['https://linkedin.com/in/anaoliveira'], 'cv/ana_cv.pdf', ARRAY['Internship at SoftwareHouse (2022)'], ARRAY['BSc Computer Science, University of Coimbra'], ARRAY['Java Certification'], ARRAY['Portuguese', 'English', 'Spanish']),
@@ -1538,7 +1540,7 @@ VALUES (
         0
     );
 
--- 5. JOB OFFERS 
+-- 5. JOB OFFERS
 INSERT INTO job_offer (tag, title, details, companyContext, "description", listOfRequirements, listOfContacts, salary, schedule, startDate, endDate, jobOfferStatus, isActive, idEmployer) 
 VALUES
 ('Technology', 'Full-Stack Developer', 'Position for web application development', 'SONAE Technology Department', 'We are looking for a full-stack developer to join our digital innovation team', ARRAY['Experience with React and Node.js', 'SQL database knowledge', 'Fluent English'], ARRAY['hr@sonae.pt', '+351 221234567'], 35000.00, 'Full-Time', '2026-02-01 09:00:00+00', '2026-03-15 18:00:00+00', 'Approved', TRUE, 36),
@@ -1593,7 +1595,7 @@ INSERT INTO
     )
 VALUES (
         'Application for Full-Stack Developer with React and Node.js experience',
-        '/applications/joao_fullstack.pdf',
+        'cvs/defaultCV.png',
         '2024-01-22 10:00:00+00',
         'Accepted',
         1,
@@ -1674,7 +1676,7 @@ VALUES (
     ),
     (
         'Application for Low-Code Developer (Outsystems)',
-        '/applications/joao_outsystems.pdf',
+        'cvs/defaultCV.png',
         '2024-02-03 10:00:00+00',
         'Rejected',
         11,
@@ -1683,7 +1685,7 @@ VALUES (
     ),
     (
         'Applying for QA Automation Engineer',
-        '/applications/diogo_qa.pdf',
+        '/cvs/diogoCV.png',
         '2024-02-04 14:00:00+00',
         'Sent',
         12,
@@ -1845,7 +1847,7 @@ VALUES (
     ),
     (
         'Applying for Senior Java Developer',
-        '/applications/joao_architect.pdf',
+        '/cvs/defaultCV.png',
         '2024-02-13 10:00:00+00',
         'Sent',
         17,
@@ -1890,7 +1892,7 @@ VALUES (
     ),
     (
         'Application for Junior Backend (Node.js)',
-        '/applications/ricardo_node.pdf',
+        '/cvs/ricardoCV.png',
         '2024-02-15 14:00:00+00',
         'Sent',
         1,
@@ -1917,7 +1919,7 @@ VALUES (
     ),
     (
         'Application for QA Manual Tester',
-        '/applications/daniela_qa.pdf',
+        '/cvs/danielaCV.png',
         '2024-02-17 10:00:00+00',
         'Sent',
         12,
@@ -2798,7 +2800,6 @@ VALUES (
         28,
         '2025-12-02 15:00:00+00'
     );
-
 
 -- Reset Report Sequence
 SELECT setval (

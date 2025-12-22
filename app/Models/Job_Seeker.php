@@ -74,6 +74,17 @@ class Job_Seeker extends Model {
         return $items;
     }
 
+    public function getCvUrlAttribute() {
+        $path = $this->attributes['cvpath'] ?? null;
+
+        if ($path && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            return \Illuminate\Support\Facades\Storage::url($path);
+        }
+
+        return null;
+    }
+    
+
      public function applications()
     {
         return $this->hasMany(Application::class, 'idjobseeker'); 

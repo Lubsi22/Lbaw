@@ -22,6 +22,7 @@
         <a href="{{ url()->previous() }}" style="color: var(--text-light); text-decoration: none;">
             <i class="fas fa-arrow-left"></i> Back to Jobs
         </a>
+
     </div>
     <div class="job-page-header-content">
         <h1 class="job-title">{{ $job_offer->title }}</h1>
@@ -120,9 +121,9 @@
                 <h3>Requirements</h3>
                 <ul class="job-bullet-list">
                     @forelse($job_offer->listofrequirements ?? [] as $requirement)
-                        <li>{{ $requirement }}</li>
+                    <li>{{ $requirement }}</li>
                     @empty
-                        <li class="text-muted">No specific requirements listed.</li>
+                    <li class="text-muted">No specific requirements listed.</li>
                     @endforelse
                 </ul>
             </section>
@@ -308,14 +309,14 @@
 
         <div class="js-modal-actions">
             <button type="button"
-                    class="js-app-btn js-app-btn-secondary"
-                    onclick="this.closest('dialog').close()">
+                class="js-app-btn js-app-btn-secondary"
+                onclick="this.closest('dialog').close()">
                 Cancel
             </button>
 
             <button type="button"
-                    class="js-app-btn js-app-btn-danger"
-                    onclick="confirmDeleteJobOffer()">
+                class="js-app-btn js-app-btn-danger"
+                onclick="confirmDeleteJobOffer()">
                 Yes, Delete
             </button>
         </div>
@@ -348,8 +349,6 @@
             }
         });
     });
-
-
 </script>
 
 @endsection

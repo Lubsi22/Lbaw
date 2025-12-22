@@ -73,13 +73,10 @@
                 @endif
             </a>
 
-            <div class="profile">
-                <a href="{{ route('profile.show') }}">
-                    <img class="avatar"
-                        src="{{ Auth::user()->profilepicturepath
-                    ? Storage::url(Auth::user()->profilepicturepath)
-                    : asset('images/Profile_Icon.png') }}">
-                </a>
+                <div class="profile">
+                    <a href="{{ route('profile.show') }}">
+                        <img class="avatar"
+                            src="{{ Auth::user()->avatar }}"> </a>
 
                 <img class="arrow"
                     src="{{ asset('images/keyboard_arrow_down.png') }}"
@@ -118,6 +115,15 @@
             @yield('content')
         </section>
 
+    </main>
+    <footer class="siteLicence">
+        <div id="footerLinks" class="hidden-footer">
+            <a href="{{ route('info') }}">About Us</a>
+            <a href="{{ route('info') }}#main-features">Main Features</a>
+            <a href="{{ route('info') }}#contacts">Contact Us</a>
+        </div>
+        <p> © 2025 JobLens. All rights reserved. </p>
+    </footer>
     </main>
     <footer class="siteLicence">
         <div id="footerLinks" class="hidden-footer">
