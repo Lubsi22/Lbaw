@@ -123,45 +123,6 @@
     gap: 15px;
 }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 1.5rem;
-    height: 42px;
-    border-radius: 4px;
-    font-size: 1rem;
-    font-weight: 500;
-    text-decoration: none;
-    cursor: pointer;
-    border: none;
-    transition: background-color 0.2s;
-}
-
-.btn-apply, 
-.btn-edit, 
-.btn-close,
-.btn-view-profile {
-    background-color: #6E8498;
-    color: #ffffff;
-}
-
-.btn-apply:hover, 
-.btn-edit:hover, 
-.btn-close:hover,
-.btn-view-profile:hover {
-    background-color: #5a6d7e;
-}
-
-.btn-delete {
-    background-color: #dc3545;
-    color: #ffffff;
-}
-
-.btn-delete:hover {
-    background-color: #c82333;
-}
-
 .heart-btn {
     width: 32px;
     height: 32px;

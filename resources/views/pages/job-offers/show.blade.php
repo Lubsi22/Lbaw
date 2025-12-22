@@ -27,7 +27,44 @@
         <h1 class="job-title">{{ $job_offer->title }}</h1>
         @if($isJobSeeker)
         <div class="header-actions">
-            <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="btn btn-apply">Apply Now</a>
+            @if($application && $application->status === 'Sent')
+                {{-- VIEW BUTTON --}}
+                <button type="button"
+                    class="js-app-btn js-app-btn-secondary"
+                    data-description="{{ $application->briefdescription }}"
+                    data-cv-path="{{ asset('storage/' . $application->cvimagepath) }}"
+                    onclick="openViewModal(this)">
+                    View Application
+                </button>
+
+                {{-- EDIT BUTTON --}}
+                <button type="button"
+                    class="js-app-btn js-app-btn-primary"
+                    data-description="{{ $application->briefdescription }}"
+                    data-update-url="{{ route('jobseeker.applications.update', $application->idapplication) }}"
+                    onclick="openEditModal(this)">
+                    Edit Application
+                </button>
+
+                {{-- WITHDRAW BUTTON --}}
+                <form id="withdraw-form-{{ $application->idapplication }}"
+                    action="{{ route('applications.destroy', $application->idapplication) }}"
+                    method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button"
+                        class="js-app-btn js-app-btn-danger"
+                        onclick="openWithdrawModal('{{$application->idapplication }}')">
+                        Withdraw Application
+                    </button>
+                </form>
+
+            @elseif($application && $application->status === 'Accepted')
+                <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
+            
+            @elseif(!$application)
+            <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="js-app-btn js-app-btn-primary">Apply Now</a>
+            @endif
             <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -37,7 +74,7 @@
         @elseif ($isOwner)
         <div class="job-offer-actions">
             @if($job_offer->isactive)
-            <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class=" btn btn-edit">
+            <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="js-app-btn js-app-btn-primary"">
                 <span style="display: flex; justify-content: center; align-items: center; gap: 3px;">
                      Edit
                 </span>
@@ -49,7 +86,7 @@
                     onsubmit="return confirm('Are you sure you want to close this job offer?')">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="btn btn-close"><span>Close</span></button>
+                    <button type="submit" class="js-app-btn js-app-btn-close"><span>Close</span></button>
                 </form>
             @endif
             <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
@@ -58,7 +95,7 @@
                 @csrf
                 @method('DELETE')
 
-                <button type="button" class="btn btn-delete"
+                <button type="button" class="js-app-btn js-app-btn-delete"
                     onclick="openDeleteJobOfferModal('{{ $jobId }}')">
                     <span>Delete</span>
                 </button>
@@ -155,7 +192,7 @@
                 </div>
 
                 <div style="margin-top: 1.9rem; display: flex; align-items: center; justify-content: center;">
-                    <a href="{{ url('/profile/' . $job_offer->employer->user->id) }}" class=" btn btn-view-profile">
+                    <a href="{{ url('/profile/' . $job_offer->employer->user->id) }}" class="js-app-btn js-app-btn-secondary" style="width: 100%;">
                         View Employer Profile
                     </a>
                 </div>
@@ -163,6 +200,100 @@
         </aside>
 
     </div>
+
+    {{-- WITHDRAW MODAL --}}
+    <dialog id="js-withdraw-modal" class="js-modal">
+        <div class="js-modal-content">
+            <h3 class="js-modal-title">Withdraw Application?</h3>
+            <p class="js-modal-text">Are you sure you want to withdraw this application? This action cannot be undone.</p>
+            <div class="js-modal-actions">
+                <button type="button" class="js-app-btn js-app-btn-secondary" onclick="this.closest('dialog').close()">
+                    Cancel
+                </button>
+                <button type="button" class="js-app-btn js-app-btn-danger" onclick="confirmWithdraw()">
+                    Yes, Withdraw
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    {{-- EDIT MODAL --}}
+    <dialog id="js-edit-modal" class="js-modal">
+        <div class="js-modal-content">
+            <h3 class="js-modal-title">Edit Application</h3>
+
+            @if ($errors->any())
+            <div style="background-color: #ffeaea; color: #d94156; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
+                <ul style="margin: 0; padding-left: 20px;">
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.getElementById('js-edit-modal').showModal();
+                });
+            </script>
+            @endif
+
+            <form id="js-edit-form" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PATCH')
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-weight:600; color:#444;">Brief Description</label>
+                    <textarea id="js-edit-description" name="brief_description" class="js-form-control" rows="4" required></textarea>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-weight:600; color:#444;">Update CV</label>
+                    <input type="file" name="cv" accept=".pdf,.jpg,.jpeg,.png" class="js-form-control" style="padding: 6px;">
+                    <small style="color: #666; display: block; margin-top: 5px;">Leave empty to keep current CV.</small>
+                </div>
+
+                <div class="js-modal-actions">
+                    <button type="button" class="js-app-btn js-app-btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit" class="js-app-btn js-app-btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    {{-- VIEW MODAL --}}
+    <dialog id="js-view-modal" class="js-modal js-modal-lg">
+        <div class="js-modal-content">
+            <h3 class="js-modal-title">Application Details</h3>
+
+            <div class="js-modal-body">
+                <label style="display:block; font-weight:600; color:#444;">Your Brief Description:</label>
+                <div id="js-view-description" class="js-modal-description-text"></div>
+
+                <label style="display:block; font-weight:600; color:#444; margin-top: 25px;">Submitted CV:</label>
+                <div class="js-cv-image-container">
+                    <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 10px 0;">
+                        Your CV can't be loaded.
+                    </p>
+
+                    <img id="js-view-cv-img" src="" alt="Application CV" class="js-modal-cv-img js-hidden">
+                    <iframe id="js-view-cv-iframe" src="" class="js-modal-cv-iframe js-hidden"></iframe>
+
+                    <div id="js-view-cv-actions" class="js-hidden" style="margin-top: 10px; text-align: right;">
+                        <a id="js-view-cv-link" href="#" target="_blank" class="js-app-btn js-app-btn-secondary">
+                            Open File in New Tab
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="js-modal-actions">
+                <button type="button" class="js-app-btn js-app-btn-secondary" onclick="this.closest('dialog').close()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </dialog>
 </div>
 
 <dialog id="js-delete-job-offer-modal" class="js-modal">

@@ -1,5 +1,6 @@
 :root {
     --js-app-primary-color: #6e8498;
+    --js-app-primary-hover: #5a6d7e;
     --js-app-text-dark: #222;
     --js-app-text-muted: #606c76;
     --js-app-bg-white: #ffffff;
@@ -150,6 +151,13 @@
 
 .js-app-btn-danger { background-color: #fff; border-color: #fecaca; color: #dc2626 !important; }
 .js-app-btn-danger:hover { background-color: #fef2f2; border-color: #dc2626; }
+
+.js-app-btn-close { background-color: var(--js-app-primary-color); color: #fff !important; }
+.js-app-btn-close:hover { background-color: var(--js-app-primary-hover); box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
+
+
+.js-app-btn-delete { background-color: #dc3545; color: #fff !important; }
+.js-app-btn-delete:hover { background-color: #c82333; box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
 
 .js-app-badge {
     padding: 6px 12px;
