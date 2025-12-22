@@ -26,15 +26,9 @@
 
         <div class="profile-content-card profile-avatar-card">
             <div class="profile-avatar-wrapper">
-                @if($user->profilepicturepath)
-                <img src="{{ Storage::url($user->profilepicturepath) }}"
+                <img src="{{ $user->avatar }}"
                     alt="{{ $user->name }}"
                     class="profile-avatar-img">
-                @else
-                <div class="profile-avatar-placeholder">
-                    {{ substr($user->name, 0, 1) }}
-                </div>
-                @endif
             </div>
 
             <h2 class="profile-user-name">{{ $user->name }}</h2>

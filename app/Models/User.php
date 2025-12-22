@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable {
     use HasFactory, Notifiable;
@@ -32,7 +33,7 @@ class User extends Authenticatable {
 
     /**
      * The attributes that should be hidden when serializing the model
-    */
+     */
     protected $hidden = [
         'password',
         'remember_token',
@@ -61,8 +62,7 @@ class User extends Authenticatable {
         return $this->hasOne(Employer::class, 'idemployer', 'id');
     }
 
-    public function favorites()
-    {
+    public function favorites() {
         return $this->belongsToMany(
             JobOffer::class,
             'favorite',
@@ -71,20 +71,33 @@ class User extends Authenticatable {
         );
     }
 
-    public static function blockUser(int $userId)
-    {
+    public static function blockUser(int $userId) {
         return User::where('id', $userId)
             ->update(['userstatus' => 'Blocked']);
     }
 
-    public static function activateUser(int $userId)
-    {
+    public static function activateUser(int $userId) {
         return User::where('id', $userId)
             ->update(['userstatus' => 'Active']);
     }
 
-    public static function deleteUser(int $userId)
-    {
+    public static function deleteUser(int $userId) {
         return User::where('id', $userId)->delete();
+    }
+
+    public function getAvatarAttribute() {
+        $path = trim($this->profilepicturepath);
+
+        if ($path && Storage::disk('public')->exists($path)) {
+            return Storage::url($path);
+        }
+
+        $userType = strtolower(trim($this->attributes['usertype'] ?? $this->usertype ?? ''));
+
+        if ($userType === 'employer') {
+            return asset('images/defaultCompany.png');
+        }
+
+        return asset('images/Profile_Icon.svg');
     }
 }

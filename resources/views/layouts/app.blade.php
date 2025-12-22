@@ -77,10 +77,7 @@
                 <div class="profile">
                     <a href="{{ route('profile.show') }}">
                         <img class="avatar"
-                            src="{{ Auth::user()->profilepicturepath
-                        ? Storage::url(Auth::user()->profilepicturepath)
-                        : asset('images/Profile_Icon.png') }}">
-                    </a>
+                            src="{{ Auth::user()->avatar }}"> </a>
 
                     <img class="arrow"
                         src="{{ asset('images/keyboard_arrow_down.png') }}"
@@ -94,7 +91,7 @@
                 <a href="{{ url('/logout') }}" class="mobile-logout">
                     Logout
                 </a>
-                
+
             </nav>
             @else
             <nav class="menu" id="topbarMenu">

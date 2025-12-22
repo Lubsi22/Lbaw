@@ -39,8 +39,8 @@
 
                     <div id="trigger-upload" style="position: relative; cursor: pointer;">
                         <img id="preview_image"
-                            src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
-                            data-default-src="{{ asset('images/Profile_Icon.png') }}"
+                            src="{{ $user->avatar }}"
+                            data-default-src="{{ asset('images/Profile_Icon.svg') }}"
                             alt="Profile Preview"
                             class="profile-preview-img"
                             style="object-fit: cover; width: 150px; height: 150px; border-radius: 50%;">
