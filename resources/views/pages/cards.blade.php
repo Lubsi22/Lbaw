@@ -13,6 +13,7 @@
         <div class="search-bar">
             <form action="{{ route('pages.cards') }}" method="GET" class="search-form">
                 <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
+                <button type="submit" class="search-button">Search</button>
                 @if(request('sort'))
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
                 @endif

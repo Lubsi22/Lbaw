@@ -11,6 +11,7 @@ function closeDeleteModal() {
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Script Profile Edit Loaded!');
 
+    // {{--- Profile Picture Upload and Preview ---}}
     const previewImage = document.getElementById('preview_image');
     const removeBtn = document.getElementById('btn-remove-photo');
     const removeInput = document.getElementById('remove_profile_picture');
@@ -50,6 +51,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+
+    // {{--- Resume Upload Feedback ---}}
     const resumeInput = document.getElementById('resume');
     const resumeFilename = document.getElementById('resume-filename');
     const resumeArea = document.getElementById('resume-upload-area');
@@ -69,37 +72,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    window.addNewExperience = function() {
-        const input = document.getElementById('experience-new');
-        const list = document.getElementById('experience-list');
+
+    // {{--- Addition and Removal of Profile Items ---}}
+
+    window.addNewItem = function(type) {
+        const input = document.getElementById(`${type}-new`);
+        const list = document.getElementById(`${type}-list`);
         if (!input || !list || !input.value.trim()) return;
 
         const div = document.createElement('div');
         div.className = 'repeat-item';
-        div.style.display = 'flex';
-        div.style.gap = '6px';
-        div.style.marginBottom = '6px';
-        div.style.fontSize = '0.9rem';
 
         const field = document.createElement('input');
         field.type = 'text';
-        field.name = 'experience[]';
-        field.className = 'form-control';
+        field.name = `${type}[]`;
+        field.className = 'form-control form-control-readonly';
         field.value = input.value.trim();
         field.readOnly = true;
         field.tabIndex = -1;
-        field.style.backgroundColor = '#f5f5f5';
-        field.style.fontSize = '0.9rem';
-        field.style.padding = '6px 10px';
-        field.style.pointerEvents = 'none';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-sm';
-        btn.style.backgroundColor = '#e74c3c';
-        btn.style.color = 'white';
-        btn.style.fontSize = '0.85rem';
-        btn.style.padding = '6px 12px';
+        btn.className = 'btn btn-sm btn-delete-item';
         btn.innerHTML = '<i class="fas fa-trash"></i>';
         btn.addEventListener('click', function() { div.remove(); });
 
@@ -109,87 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
         input.value = '';
     }
 
-    window.addNewEducation = function() {
-        const input = document.getElementById('education-new');
-        const list = document.getElementById('education-list');
-        if (!input || !list || !input.value.trim()) return;
-
-        const div = document.createElement('div');
-        div.className = 'repeat-item';
-        div.style.display = 'flex';
-        div.style.gap = '6px';
-        div.style.marginBottom = '6px';
-        div.style.fontSize = '0.9rem';
-
-        const field = document.createElement('input');
-        field.type = 'text';
-        field.name = 'education[]';
-        field.className = 'form-control';
-        field.value = input.value.trim();
-        field.readOnly = true;
-        field.tabIndex = -1;
-        field.style.backgroundColor = '#f5f5f5';
-        field.style.fontSize = '0.9rem';
-        field.style.padding = '6px 10px';
-        field.style.pointerEvents = 'none';
-        field.style.padding = '6px 10px';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-sm';
-        btn.style.backgroundColor = '#e74c3c';
-        btn.style.color = 'white';
-        btn.style.fontSize = '0.85rem';
-        btn.style.padding = '6px 12px';
-        btn.innerHTML = '<i class="fas fa-trash"></i>';
-        btn.addEventListener('click', function() { div.remove(); });
-
-        div.appendChild(field);
-        div.appendChild(btn);
-        list.appendChild(div);
-        input.value = '';
-    }
-
-    window.addNewCertification = function() {
-        const input = document.getElementById('certifications-new');
-        const list = document.getElementById('certifications-list');
-        if (!input || !list || !input.value.trim()) return;
-
-        const div = document.createElement('div');
-        div.className = 'repeat-item';
-        div.style.display = 'flex';
-        div.style.gap = '6px';
-        div.style.marginBottom = '6px';
-        div.style.fontSize = '0.9rem';
-
-        const field = document.createElement('input');
-        field.type = 'text';
-        field.name = 'certifications[]';
-        field.className = 'form-control';
-        field.value = input.value.trim();
-        field.readOnly = true;
-        field.tabIndex = -1;
-        field.style.backgroundColor = '#f5f5f5';
-        field.style.fontSize = '0.9rem';
-        field.style.padding = '6px 10px';
-        field.style.pointerEvents = 'none';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-sm';
-        btn.style.backgroundColor = '#e74c3c';
-        btn.style.color = 'white';
-        btn.style.fontSize = '0.85rem';
-        btn.style.padding = '6px 12px';
-        btn.innerHTML = '<i class="fas fa-trash"></i>';
-        btn.addEventListener('click', function() { div.remove(); });
-
-        div.appendChild(field);
-        div.appendChild(btn);
-        list.appendChild(div);
-        input.value = '';
-    }
-
+    // {{--- Remove Function ---}}
     window.removeItem = function(btn) {
         const parent = btn.closest('.repeat-item');
         if (parent) parent.remove();

@@ -207,20 +207,10 @@ class ProfileController extends Controller {
             }
 
             $formatPgArray = function(array $items) {
-                $escaped = [];
-                foreach ($items as $it) {
-                    $it = trim($it);
-                    // escape backslashes and double quotes
-                    $it = str_replace('\\', '\\\\', $it);
-                    $it = str_replace('"', '\\"', $it);
-                    // quote if contains special chars
-                    if (preg_match('/[{},\"]/', $it)) {
-                        $escaped[] = '"' . str_replace('"', '\\"', $it) . '"';
-                    } else {
-                        $escaped[] = $it;
-                    }
-                }
-                return '{' . implode(',', $escaped) . '}';
+                return '{' . implode(',', array_map(function($item) {
+                    $item = str_replace(['\\', '"'], ['\\\\', '\\"'], trim($item));
+                    return preg_match('/[{},\"]/', $item) ? "\"$item\"" : $item;
+                }, $items)) . '}';
             };
 
             $experiences = $request->input('experience', []);
@@ -235,9 +225,9 @@ class ProfileController extends Controller {
                 $jobSeeker->education = !empty($clean) ? $formatPgArray($clean) : null;
             }
 
-            $certs = $request->input('certifications', []);
-            if (is_array($certs)) {
-                $clean = array_values(array_filter(array_map('trim', $certs)));
+            $certifications = $request->input('certifications', []);
+            if (is_array($certifications)) {
+                $clean = array_values(array_filter(array_map('trim', $certifications)));
                 $jobSeeker->certifications = !empty($clean) ? $formatPgArray($clean) : null;
             }
 

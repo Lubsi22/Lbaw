@@ -123,16 +123,20 @@
 
                     <div id="experience-list">
                         @foreach($experiences as $exp)
-                        <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                            <input type="text" name="experience[]" class="form-control" value="{{ $exp }}" placeholder="" readonly style="background-color:#f5f5f5; font-size:0.9rem; padding:6px 10px; pointer-events:none;" tabindex="-1" />
-                            <button type="button" class="btn btn-sm" style="background-color: #e74c3c; color: white; font-size:0.85rem; padding:6px 12px;" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        <div class="repeat-item">
+                            <input type="text" name="experience[]" class="form-control form-control-readonly" value="{{ $exp }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                         @endforeach
                     </div>
 
-                    <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                        <input type="text" id="experience-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" style="font-size:0.9rem; padding:6px 10px;" />
-                        <button type="button" class="btn btn-sm btn-primary" style="font-size:0.85rem; padding:6px 12px;" onclick="addNewExperience()"><i class="fas fa-plus"></i></button>
+                    <div class="repeat-item">
+                        <input type="text" id="experience-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('experience')">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -149,42 +153,50 @@
 
                     <div id="education-list">
                         @foreach($educations as $edu)
-                        <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                            <input type="text" name="education[]" class="form-control" value="{{ $edu }}" placeholder="" readonly style="background-color:#f5f5f5; font-size:0.9rem; padding:6px 10px; pointer-events:none;" tabindex="-1" />
-                            <button type="button" class="btn btn-sm" style="background-color: #e74c3c; color: white; font-size:0.85rem; padding:6px 12px;" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        <div class="repeat-item">
+                            <input type="text" name="education[]" class="form-control form-control-readonly" value="{{ $edu }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                         @endforeach
                     </div>
-
-                    <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                        <input type="text" id="education-new" class="form-control" placeholder="e.g. MSc Computer Engineering, University X" style="font-size:0.9rem; padding:6px 10px;" />
-                        <button type="button" class="btn btn-sm btn-primary" style="font-size:0.85rem; padding:6px 12px;" onclick="addNewEducation()"><i class="fas fa-plus"></i></button>
+                    
+                    <div class="repeat-item">
+                        <input type="text" id="education-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('education')">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label>Certifications</label>
                     @php
-                        $certs = [];
+                        $certifications = [];
                         if (!empty(old('certifications'))) {
-                            $certs = old('certifications');
+                            $certifications = old('certifications');
                         } elseif (!empty($jobSeeker->certifications)) {
-                            $certs = is_array($jobSeeker->certifications) ? $jobSeeker->certifications : (array)$jobSeeker->certifications;
+                            $certifications = is_array($jobSeeker->certifications) ? $jobSeeker->certifications : (array)$jobSeeker->certifications;
                         }
                     @endphp
 
                     <div id="certifications-list">
-                        @foreach($certs as $c)
-                        <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                            <input type="text" name="certifications[]" class="form-control" value="{{ $c }}" placeholder="" readonly style="background-color:#f5f5f5; font-size:0.9rem; padding:6px 10px; pointer-events:none;" tabindex="-1" />
-                            <button type="button" class="btn btn-sm" style="background-color: #e74c3c; color: white; font-size:0.85rem; padding:6px 12px;" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        @foreach($certifications as $cert)
+                        <div class="repeat-item">
+                            <input type="text" name="certifications[]" class="form-control form-control-readonly" value="{{ $cert }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                         @endforeach
                     </div>
 
-                    <div class="repeat-item" style="display:flex; gap:6px; margin-bottom:6px; font-size:0.9rem;">
-                        <input type="text" id="certifications-new" class="form-control" placeholder="e.g. AWS Certified Solutions Architect" style="font-size:0.9rem; padding:6px 10px;" />
-                        <button type="button" class="btn btn-sm btn-primary" style="font-size:0.85rem; padding:6px 12px;" onclick="addNewCertification()"><i class="fas fa-plus"></i></button>
+                    <div class="repeat-item">
+                        <input type="text" id="certifications-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('certifications')">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                 </div>
 
