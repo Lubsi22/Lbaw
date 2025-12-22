@@ -106,6 +106,28 @@ class ProfileController extends Controller {
                 $jobSeeker->languages = [];
             }
 
+            // Normalize experience / education / certifications into arrays for the edit view
+            $normalize = function ($value) {
+                if (is_null($value)) return [];
+                if (is_array($value)) return $value;
+                if (is_string($value)) {
+                    $decoded = json_decode($value, true);
+                    if (is_array($decoded)) return $decoded;
+
+                    $trim = trim($value);
+                    if (str_starts_with($trim, '{') && str_ends_with($trim, '}')) {
+                        $inner = trim($trim, '{}');
+                        if ($inner === '') return [];
+                        return str_getcsv($inner);
+                    }
+                }
+                return [];
+            };
+
+            $jobSeeker->experience = $normalize($jobSeeker->experience);
+            $jobSeeker->education = $normalize($jobSeeker->education);
+            $jobSeeker->certifications = $normalize($jobSeeker->certifications);
+
             return view('profile.edit', compact('user', 'jobSeeker', 'allLanguages'));
         }
 
@@ -182,6 +204,41 @@ class ProfileController extends Controller {
                 $jobSeeker->languages = '{' . implode(',', $cleanLangs) . '}';
             } else {
                 $jobSeeker->languages = '{}';
+            }
+
+            $formatPgArray = function(array $items) {
+                $escaped = [];
+                foreach ($items as $it) {
+                    $it = trim($it);
+                    // escape backslashes and double quotes
+                    $it = str_replace('\\', '\\\\', $it);
+                    $it = str_replace('"', '\\"', $it);
+                    // quote if contains special chars
+                    if (preg_match('/[{},\"]/', $it)) {
+                        $escaped[] = '"' . str_replace('"', '\\"', $it) . '"';
+                    } else {
+                        $escaped[] = $it;
+                    }
+                }
+                return '{' . implode(',', $escaped) . '}';
+            };
+
+            $experiences = $request->input('experience', []);
+            if (is_array($experiences)) {
+                $clean = array_values(array_filter(array_map('trim', $experiences)));
+                $jobSeeker->experience = !empty($clean) ? $formatPgArray($clean) : null;
+            }
+
+            $educations = $request->input('education', []);
+            if (is_array($educations)) {
+                $clean = array_values(array_filter(array_map('trim', $educations)));
+                $jobSeeker->education = !empty($clean) ? $formatPgArray($clean) : null;
+            }
+
+            $certs = $request->input('certifications', []);
+            if (is_array($certs)) {
+                $clean = array_values(array_filter(array_map('trim', $certs)));
+                $jobSeeker->certifications = !empty($clean) ? $formatPgArray($clean) : null;
             }
 
             $jobSeeker->save();
