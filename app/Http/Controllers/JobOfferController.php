@@ -123,7 +123,7 @@ class JobOfferController extends Controller {
             'listOfContacts' => 'required|string',
             'salary' => 'required|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
-            'startdate' => 'required|date',
+            'startdate' => 'required|date|after_or_equal:today',
             'enddate' => 'required|date|after:startdate',
         ]);
 
@@ -247,7 +247,13 @@ class JobOfferController extends Controller {
     public function showApply($id) {
         $jobOffer = JobOffer::findOrFail($id);
         if (!$jobOffer->isactive || $jobOffer->jobofferstatus !== 'Approved') {
-            abort(404, 'Job offer is closed.');
+            abort(404, 'Job offer is not available for applications.');
+        }
+        if ($jobOffer->startdate > now()) {
+            return redirect()->back()->with('error', 'This job offer has not started yet. Applications open on ' . $jobOffer->startdate->format('M d, Y'));
+        }
+        if ($jobOffer->enddate < now()) {
+            return redirect()->back()->with('error', 'This job offer has closed. The application deadline was ' . $jobOffer->enddate->format('M d, Y'));
         }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }

@@ -64,7 +64,28 @@
                 <a href="{{ route('applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">View Interview</a>
             
             @elseif(!$application)
-            <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="js-app-btn js-app-btn-primary">Apply Now</a>
+                @php
+                    $canApply = $job_offer->startdate <= now() && 
+                                $job_offer->enddate >= now() && 
+                                $job_offer->isactive && 
+                                $job_offer->jobofferstatus === 'Approved';
+                    
+                    // Debug: uncomment to see why applications are closed
+                    // dd([
+                    //     'startdate' => $job_offer->startdate,
+                    //     'enddate' => $job_offer->enddate,
+                    //     'now' => now(),
+                    //     'isactive' => $job_offer->isactive,
+                    //     'jobofferstatus' => $job_offer->jobofferstatus,
+                    //     'startdate_check' => $job_offer->startdate <= now(),
+                    //     'enddate_check' => $job_offer->enddate >= now(),
+                    // ]);
+                @endphp
+                @if($canApply)
+                    <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="js-app-btn js-app-btn-primary">Apply Now</a>
+                @else
+                    <span class="js-app-btn js-app-btn-secondary" style="opacity: 0.6; cursor: not-allowed;">Applications Closed</span>
+                @endif
             @endif
             <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">

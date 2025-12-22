@@ -124,7 +124,21 @@
             </div>
         </a>
 
-        {{-- 3. Unread Notifications --}}
+        {{-- 3. Scheduled Interviews --}}
+        <a class="stat-card" href="{{ route('applications.show', ['view' => 'accepted']) }}">
+            <h3>Scheduled Interviews</h3>
+            <div class="number">{{ $stats['scheduled_interviews'] }}</div>
+        </a>
+
+        {{-- 4. Pending Change Requests --}}
+        <a class="stat-card" href="{{ route('applications.show', ['view' => 'accepted']) }}">
+            <h3>Schedule Requests</h3>
+            <div class="number {{ $stats['pending_changes'] > 0 ? 'text-highlight-danger' : '' }}">
+                {{ $stats['pending_changes'] }}
+            </div>
+        </a>
+
+        {{-- 5. Unread Notifications --}}
         <a class="stat-card" href="{{ route('notifications.show') }}">
             <h3>Unread Notifications</h3>
             <div class="number {{ $stats['unread_notifications'] > 0 ? 'text-highlight-danger' : '' }}">
@@ -132,13 +146,13 @@
             </div>
         </a>
 
-        {{-- 4. Active Jobs --}}
+        {{-- 6. Active Jobs --}}
         <a class="stat-card" href="{{ route('employer.active-jobs') }}">
             <h3>Active Jobs</h3>
             <div class="number">{{ $stats['active_jobs'] }}</div>
         </a>
 
-        {{-- 5. Total Views --}}
+        {{-- 7. Total Views --}}
         <div class="stat-card" style="cursor: default; pointer-events: none;">
             <h3>Total Job Views</h3>
             <div class="number">{{ $stats['total_views'] ?? 0 }}</div>

@@ -30,7 +30,8 @@ class JobSeekerApplicationController extends Controller {
         } elseif ($view === 'accepted') {
             $query->where('status', 'Accepted')
                 ->where('is_hidden', false)
-                ->has('jobOffer');
+                ->has('jobOffer')
+                ->with('scheduledInterview.changeRequests');
 
         } elseif ($view === 'archived') {
             $query->where(function ($q) {
@@ -64,7 +65,7 @@ class JobSeekerApplicationController extends Controller {
     }
 
     public function showInterviewDetails($id) {
-        $application = Application::with('scheduledInterview', 'jobOffer')
+        $application = Application::with('scheduledInterview.changeRequests', 'jobOffer')
             ->where('idjobseeker', Auth::user()->id)
             ->findOrFail($id);
 

@@ -150,7 +150,7 @@ CREATE TABLE job_offer (
     listOfContacts TEXT[] NOT NULL,
     salary DOUBLE PRECISION CHECK (salary > 0.0),
     schedule schedule_types NOT NULL,
-    startDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (startDate >= CURRENT_DATE),
+    startDate TIMESTAMP WITH TIME ZONE NOT NULL,
     endDate TIMESTAMP WITH TIME ZONE NOT NULL CHECK (endDate > startDate),
     jobOfferStatus job_offer_status NOT NULL DEFAULT 'Pending',
     isActive BOOLEAN NOT NULL DEFAULT FALSE,
@@ -187,7 +187,7 @@ CREATE TABLE application (
 --* Scheduled interviews
 CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "date" DATE NOT NULL,
+    "date" TIMESTAMP NOT NULL,
     locationURL TEXT NOT NULL,
     idApplication INTEGER REFERENCES application (idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
@@ -1518,18 +1518,18 @@ VALUES (
 -- 5. JOB OFFERS
 INSERT INTO job_offer (tag, title, details, companyContext, "description", listOfRequirements, listOfContacts, salary, schedule, startDate, endDate, jobOfferStatus, isActive, idEmployer) 
 VALUES
-('Technology', 'Full-Stack Developer', 'Position for web application development', 'SONAE Technology Department', 'We are looking for a full-stack developer to join our digital innovation team', ARRAY['Experience with React and Node.js', 'SQL database knowledge', 'Fluent English'], ARRAY['hr@sonae.pt', '+351 221234567'], 35000.00, 'Full-Time', '2026-02-01 09:00:00+00', '2026-03-15 18:00:00+00', 'Approved', TRUE, 36),
-('Data Science', 'Data Scientist', 'Data analysis and modeling for business optimization', 'Altice Analytics Team', 'Work with large data volumes to improve telecommunications services', ARRAY['Python and R', 'Machine Learning', 'Advanced SQL', '3+ years experience'], ARRAY['careers@altice.pt', '+351 219876543'], 45000.00, 'Full-Time', '2026-01-20 09:00:00+00', '2026-02-28 18:00:00+00', 'Approved', TRUE, 37),
-('Fashion Tech', 'React Frontend Developer', 'Interface development for luxury platform', 'Farfetch Engineering Department', 'Create exceptional experiences for our global customers', ARRAY['Advanced React.js', 'TypeScript', 'Unit testing', 'Fluent English'], ARRAY['recruitment@farfetch.pt', '+351 225558888'], 40000.00, 'Hybrid', '2026-02-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 38),
-('Energy', 'Systems Engineer', 'Technology infrastructure management', 'EDP IT Department', 'Ensure stability and security of critical systems', ARRAY['Linux/Windows Server', 'Networks and security', 'VMware/AWS', '5+ years experience'], ARRAY['jobs@edp.pt', '+351 213334444'], 42000.00, 'Full-Time', '2026-01-25 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 39),
-('Retail', 'Junior Data Analyst', 'Sales and operations data analysis', 'Continente Business Intelligence Team', 'Support decision making through data analysis', ARRAY['SQL', 'Advanced Excel', 'Power BI/Tableau', 'Completed professional internship'], ARRAY['hr@continente.pt', '+351 227779999'], 25000.00, 'Full-Time', '2026-02-05 09:00:00+00', '2026-03-30 18:00:00+00', 'Approved', TRUE, 40),
-('Technology', 'DevOps Engineer', 'CI/CD pipeline automation and management', 'Farfetch Cloud Team', 'Implement and maintain scalable cloud infrastructures', ARRAY['Docker/Kubernetes', 'AWS/Azure', 'Terraform', 'GitLab CI/Jenkins'], ARRAY['tech.recruitment@farfetch.pt', '+351 226667777'], 50000.00, 'Remote', '2026-02-15 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 38),
-('Technology', 'Senior Backend Engineer (Go)', 'Develop high-performance microservices', 'Critical TechWorks', 'Join the BMW automotive projects', ARRAY['Golang (5+ years)', 'Microservices', 'PostgreSQL', 'English'], ARRAY['hr@critical.pt'], 60000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Approved', TRUE, 41),
-('Design', 'Lead UX/UI Designer', 'Lead a team of designers for our mobile app', 'Blip', 'Sports betting platform design', ARRAY['UX/UI (7+ years)', 'Team Leadership', 'Figma', 'Mobile First'], ARRAY['careers@blip.pt'], 48000.00, 'Hybrid', '2026-03-01 09:00:00+00', '2026-04-15 18:00:00+00', 'Approved', TRUE, 42),
-('Marketing', 'Digital Marketing Manager', 'Manage SEO/SEM campaigns', 'WebSummit', 'Promote the worlds largest tech events', ARRAY['SEO/SEM (5+ years)', 'Google Ads', 'Google Analytics'], ARRAY['recruitment@websummit.pt'], 40000.00, 'Remote', '2026-02-20 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 43),
-('Cloud', 'Senior DevOps Engineer', 'Manage cloud infrastructure (AWS/GCP)', 'Talkdesk', 'SaaS platform reliability', ARRAY['AWS/GCP (5+ years)', 'Kubernetes', 'Terraform', 'CI/CD'], ARRAY['jobs@talkdesk.pt'], 65000.00, 'Remote', '2026-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 44),
+('Technology', 'Full-Stack Developer', 'Position for web application development', 'SONAE Technology Department', 'We are looking for a full-stack developer to join our digital innovation team', ARRAY['Experience with React and Node.js', 'SQL database knowledge', 'Fluent English'], ARRAY['hr@sonae.pt', '+351 221234567'], 35000.00, 'Full-Time', '2025-02-01 09:00:00+00', '2026-03-15 18:00:00+00', 'Approved', TRUE, 36),
+('Data Science', 'Data Scientist', 'Data analysis and modeling for business optimization', 'Altice Analytics Team', 'Work with large data volumes to improve telecommunications services', ARRAY['Python and R', 'Machine Learning', 'Advanced SQL', '3+ years experience'], ARRAY['careers@altice.pt', '+351 219876543'], 45000.00, 'Full-Time', '2025-01-20 09:00:00+00', '2026-02-28 18:00:00+00', 'Approved', TRUE, 37),
+('Fashion Tech', 'React Frontend Developer', 'Interface development for luxury platform', 'Farfetch Engineering Department', 'Create exceptional experiences for our global customers', ARRAY['Advanced React.js', 'TypeScript', 'Unit testing', 'Fluent English'], ARRAY['recruitment@farfetch.pt', '+351 225558888'], 40000.00, 'Hybrid', '2025-02-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 38),
+('Energy', 'Systems Engineer', 'Technology infrastructure management', 'EDP IT Department', 'Ensure stability and security of critical systems', ARRAY['Linux/Windows Server', 'Networks and security', 'VMware/AWS', '5+ years experience'], ARRAY['jobs@edp.pt', '+351 213334444'], 42000.00, 'Full-Time', '2025-01-25 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 39),
+('Retail', 'Junior Data Analyst', 'Sales and operations data analysis', 'Continente Business Intelligence Team', 'Support decision making through data analysis', ARRAY['SQL', 'Advanced Excel', 'Power BI/Tableau', 'Completed professional internship'], ARRAY['hr@continente.pt', '+351 227779999'], 25000.00, 'Full-Time', '2025-02-05 09:00:00+00', '2026-03-30 18:00:00+00', 'Approved', TRUE, 40),
+('Technology', 'DevOps Engineer', 'CI/CD pipeline automation and management', 'Farfetch Cloud Team', 'Implement and maintain scalable cloud infrastructures', ARRAY['Docker/Kubernetes', 'AWS/Azure', 'Terraform', 'GitLab CI/Jenkins'], ARRAY['tech.recruitment@farfetch.pt', '+351 226667777'], 50000.00, 'Remote', '2025-02-15 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 38),
+('Technology', 'Senior Backend Engineer (Go)', 'Develop high-performance microservices', 'Critical TechWorks', 'Join the BMW automotive projects', ARRAY['Golang (5+ years)', 'Microservices', 'PostgreSQL', 'English'], ARRAY['hr@critical.pt'], 60000.00, 'Hybrid', '2025-03-01 09:00:00+00', '2026-04-01 18:00:00+00', 'Approved', TRUE, 41),
+('Design', 'Lead UX/UI Designer', 'Lead a team of designers for our mobile app', 'Blip', 'Sports betting platform design', ARRAY['UX/UI (7+ years)', 'Team Leadership', 'Figma', 'Mobile First'], ARRAY['careers@blip.pt'], 48000.00, 'Hybrid', '2025-03-01 09:00:00+00', '2026-04-15 18:00:00+00', 'Approved', TRUE, 42),
+('Marketing', 'Digital Marketing Manager', 'Manage SEO/SEM campaigns', 'WebSummit', 'Promote the worlds largest tech events', ARRAY['SEO/SEM (5+ years)', 'Google Ads', 'Google Analytics'], ARRAY['recruitment@websummit.pt'], 40000.00, 'Remote', '2025-02-20 09:00:00+00', '2026-03-20 18:00:00+00', 'Approved', TRUE, 43),
+('Cloud', 'Senior DevOps Engineer', 'Manage cloud infrastructure (AWS/GCP)', 'Talkdesk', 'SaaS platform reliability', ARRAY['AWS/GCP (5+ years)', 'Kubernetes', 'Terraform', 'CI/CD'], ARRAY['jobs@talkdesk.pt'], 65000.00, 'Remote', '2025-03-10 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 44),
 ('Technology', 'Low-Code Developer', 'Build enterprise apps with Outsystems', 'Outsystems', 'Platform development team', ARRAY['Outsystems Certified', 'SQL', 'Web Development'], ARRAY['hr@outsystems.pt'], 38000.00, 'Full-Time', '2026-02-25 09:00:00+00', '2026-03-31 18:00:00+00', 'Approved', TRUE, 45),
-('QA', 'QA Automation Engineer', 'Automate testing for web platforms', 'SONAE', 'E-commerce platform testing', ARRAY['Selenium', 'Cypress', 'Java/JS', 'ISTQB'], ARRAY['hr@sonae.pt'], 32000.00, 'Hybrid', '2026-03-05 09:00:00+00', '2026-04-05 18:00:00+00', 'Approved', TRUE, 36),
+('QA', 'QA Automation Engineer', 'Automate testing for web platforms', 'SONAE', 'E-commerce platform testing', ARRAY['Selenium', 'Cypress', 'Java/JS', 'ISTQB'], ARRAY['hr@sonae.pt'], 32000.00, 'Hybrid', '2025-03-05 09:00:00+00', '2026-04-05 18:00:00+00', 'Approved', TRUE, 36),
 ('Data Science', 'BI Developer', 'Develop dashboards in PowerBI', 'EDP Portugal', 'Energy consumption analysis', ARRAY['PowerBI', 'SQL Server', 'ETL'], ARRAY['jobs@edp.pt'], 34000.00, 'Full-Time', '2026-03-12 09:00:00+00', '2026-04-20 18:00:00+00', 'Approved', TRUE, 39),
 ('Technology', 'Junior Frontend Developer', 'Entry-level position for React', 'Farfetch', 'Internal tools team', ARRAY['React', 'HTML', 'CSS', 'Git'], ARRAY['recruitment@farfetch.pt'], 24000.00, 'Hybrid', '2026-03-15 09:00:00+00', '2026-04-30 18:00:00+00', 'Approved', TRUE, 38),
 ('Telecom', 'Network Engineer', 'Manage internal network infrastructure', 'Altice Portugal', 'Core network team', ARRAY['CCNA/CCNP', 'BGP', 'OSPF', '5+ years experience'], ARRAY['careers@altice.pt'], 43000.00, 'Full-Time', '2026-03-01 09:00:00+00', '2026-04-10 18:00:00+00', 'Approved', TRUE, 37),
@@ -2323,7 +2323,7 @@ INSERT INTO
         idApplication
     )
 VALUES (
-        '2025-12-05',
+        '2025-12-05 14:30:00',
         'https://meet.google.com/sonae-interview-joao',
         1
     ),

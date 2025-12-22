@@ -23,6 +23,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
+use App\Http\Controllers\InterviewChangeRequestController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
 use App\Http\Controllers\EmployerDashboardController;
@@ -74,7 +75,6 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
-
 // Applications
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
     Route::get('/applications', 'show')->name('applications.show');
@@ -84,6 +84,8 @@ Route::middleware('auth')->controller(ApplicationController::class)->group(funct
     Route::get('/applications/{id}/accept', 'acceptPage')->name('applications.accept.form');
     Route::post('/applications/{id}/accept', 'acceptApplication')->name('applications.accept');
     Route::get('applications/{id}/interview', 'interview')->name('applications.interview');
+    Route::post('/change-requests/{id}/accept', 'acceptChangeRequest')->name('change.request.accept');
+    Route::post('/change-requests/{id}/reject', 'rejectChangeRequest')->name('change.request.reject');
 });
 
 // Job Seeker Specific
@@ -92,6 +94,12 @@ Route::middleware('auth')->controller(JobSeekerApplicationController::class)->gr
     Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
     Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
     Route::patch('/jobseeker/applications/{id}', 'update')->name('jobseeker.applications.update');
+});
+
+// Interview Change Requests
+Route::middleware('auth')->controller(InterviewChangeRequestController::class)->group(function () {
+    Route::get('/jobseeker/applications/{id}/request-change', 'create')->name('interview.change.create');
+    Route::post('/jobseeker/applications/{id}/request-change', 'store')->name('interview.change.store');
 });
 
 // Appeals (Unauthenticated)
