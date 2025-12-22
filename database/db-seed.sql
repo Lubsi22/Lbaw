@@ -1817,40 +1817,40 @@ VALUES (
         50
     ),
     (
-        'Applying for Elixir Developer',
+        'Application for Elixir Developer',
         '/applications/fabio_elixir.pdf',
         '2024-02-12 10:00:00+00',
         'Sent',
-        27,
+        6,
         18,
-        42
+        38
     ),
     (
         'Application for Tech Recruiter',
         '/applications/patricia_hr.pdf',
         '2024-02-12 11:00:00+00',
         'Sent',
-        28,
+        11,
         25,
-        44
+        45
     ),
     (
-        'Applying for Events Coordinator',
+        'Application for Events Coordinator',
         '/applications/catarina_events.pdf',
         '2024-02-12 14:00:00+00',
         'Sent',
-        29,
+        9,
         9,
         43
     ),
     (
-        'Application for Solution Architect (Outsystems)',
+        'Application for Solution Architect',
         '/applications/joao_architect.pdf',
         '2024-02-13 10:00:00+00',
         'Sent',
-        30,
+        17,
         1,
-        45
+        46
     ),
     (
         'Re-applying for Junior Frontend Developer',
@@ -1868,7 +1868,7 @@ VALUES (
         'Sent',
         19,
         23,
-        48
+        43
     ),
     (
         'Applying for Senior Frontend (Angular)',
