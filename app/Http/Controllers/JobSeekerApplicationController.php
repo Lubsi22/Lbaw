@@ -73,7 +73,7 @@ class JobSeekerApplicationController extends Controller {
                 ->with('error', 'No interview scheduled for this application.');
         }
 
-        return view('pages.jobseeker.interview-details', compact('application'));
+        return redirect()->route('applications.interview', $id);
     }
 
 

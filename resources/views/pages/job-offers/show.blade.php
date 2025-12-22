@@ -61,7 +61,7 @@
                 </form>
 
             @elseif($application && $application->status === 'Accepted')
-                <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
+                <a href="{{ route('applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">View Interview</a>
             
             @elseif(!$application)
             <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="js-app-btn js-app-btn-primary">Apply Now</a>

@@ -106,6 +106,27 @@ class ProfileController extends Controller {
                 $jobSeeker->languages = [];
             }
 
+            $normalize = function ($value) {
+                if (is_null($value)) return [];
+                if (is_array($value)) return $value;
+                if (is_string($value)) {
+                    $decoded = json_decode($value, true);
+                    if (is_array($decoded)) return $decoded;
+
+                    $trim = trim($value);
+                    if (str_starts_with($trim, '{') && str_ends_with($trim, '}')) {
+                        $inner = trim($trim, '{}');
+                        if ($inner === '') return [];
+                        return str_getcsv($inner);
+                    }
+                }
+                return [];
+            };
+
+            $jobSeeker->experience = $normalize($jobSeeker->experience);
+            $jobSeeker->education = $normalize($jobSeeker->education);
+            $jobSeeker->certifications = $normalize($jobSeeker->certifications);
+
             return view('profile.edit', compact('user', 'jobSeeker', 'allLanguages'));
         }
 
@@ -134,6 +155,8 @@ class ProfileController extends Controller {
             'aboutme' => 'nullable',
             'aboutus' => 'nullable|string',
             'company_name' => 'nullable',
+            'ceo' => 'nullable|string',
+            'chro' => 'nullable|string',
             'revenue' => 'nullable',
         ]);
 
@@ -182,12 +205,39 @@ class ProfileController extends Controller {
                 $jobSeeker->languages = '{}';
             }
 
+            $formatPgArray = function(array $items) {
+                return '{' . implode(',', array_map(function($item) {
+                    $item = str_replace(['\\', '"'], ['\\\\', '\\"'], trim($item));
+                    return preg_match('/[{},\"]/', $item) ? "\"$item\"" : $item;
+                }, $items)) . '}';
+            };
+
+            $experiences = $request->input('experience', []);
+            if (is_array($experiences)) {
+                $clean = array_values(array_filter(array_map('trim', $experiences)));
+                $jobSeeker->experience = !empty($clean) ? $formatPgArray($clean) : null;
+            }
+
+            $educations = $request->input('education', []);
+            if (is_array($educations)) {
+                $clean = array_values(array_filter(array_map('trim', $educations)));
+                $jobSeeker->education = !empty($clean) ? $formatPgArray($clean) : null;
+            }
+
+            $certifications = $request->input('certifications', []);
+            if (is_array($certifications)) {
+                $clean = array_values(array_filter(array_map('trim', $certifications)));
+                $jobSeeker->certifications = !empty($clean) ? $formatPgArray($clean) : null;
+            }
+
             $jobSeeker->save();
         } elseif ($user->usertype === 'Employer') {
 
             $employer = Employer::firstOrNew(['idemployer' => $user->id]);
 
             $employer->tag = $request->input('company_name');
+            $employer->ceo = $request->input('ceo');
+            $employer->chro = $request->input('chro');
             $employer->revenue = $request->input('revenue');
             $employer->aboutus = $request->input('aboutus');
             $employer->ceo = $employer->ceo ?? '';

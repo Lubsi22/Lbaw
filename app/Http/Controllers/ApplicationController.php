@@ -22,7 +22,6 @@ class ApplicationController extends Controller {
      * Show list of applications received (Employer View)
      */
     public function show(Request $request) {
-        // Policy: Check if user is allowed to view applications list
         Gate::authorize('viewAny', Application::class);
 
         $employer = Auth::id(); 
@@ -75,8 +74,7 @@ class ApplicationController extends Controller {
             'scheduledInterview'
         ])->findOrFail($id);
 
-        // Policy: Check if user is allowed to view this specific interview/application
-        Gate::authorize('viewEmployer', $application);
+        Gate::authorize('view', $application);
 
         return view('applications.interview-details', [
             'application' => $application,

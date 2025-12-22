@@ -84,7 +84,12 @@
                 @foreach ($experiences as $experience)
                 <li>
                     <div class="profile-bullet"></div>
-                    <div class="profile-timeline-content">{{ $experience }}</div>
+                    @php
+                        $expText = $experience;
+                        // Wrap year ranges like 2018-2022 with parentheses if not already
+                        $expText = preg_replace('/(?<!\()\b(\d{4}\s*-\s*\d{4})\b(?!\))/','($1)',$expText);
+                    @endphp
+                    <div class="profile-timeline-content">{{ $expText }}</div>
                 </li>
                 @endforeach
             </ul>
@@ -100,7 +105,11 @@
                 @foreach ($educations as $education)
                 <li>
                     <div class="profile-bullet education"></div>
-                    <div class="profile-timeline-content">{{ $education }}</div>
+                    @php
+                        $eduText = $education;
+                        $eduText = preg_replace('/(?<!\()\b(\d{4}\s*-\s*\d{4})\b(?!\))/','($1)',$eduText);
+                    @endphp
+                    <div class="profile-timeline-content">{{ $eduText }}</div>
                 </li>
                 @endforeach
             </ul>
@@ -115,7 +124,11 @@
                 @if(count($certifications) > 0)
                 <ul class="profile-bullet-list">
                     @foreach ($certifications as $certification)
-                    <li>{{ $certification }}</li>
+                    @php
+                        $certText = $certification;
+                        $certText = preg_replace('/(?<!\()\b(\d{4}\s*-\s*\d{4})\b(?!\))/','($1)',$certText);
+                    @endphp
+                    <li>{{ $certText }}</li>
                     @endforeach
                 </ul>
                 @else
