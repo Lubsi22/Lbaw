@@ -101,6 +101,15 @@ class ApplicationController extends Controller {
 
         $jobOffer = JobOffer::findOrFail($id);
 
+        // Check if already applied
+        $alreadyApplied = Application::where('idjobseeker', $user->jobSeeker->idjobseeker)
+                                     ->where('idoffer', $jobOffer->idoffer)
+                                     ->exists();
+        
+        if ($alreadyApplied) {
+            return redirect()->back()->with('error', 'You have already applied to this job offer.');
+        }
+
         // Policy: Can this user apply to this specific job offer
         Gate::authorize('create', [Application::class, $jobOffer]);
 
@@ -144,14 +153,23 @@ class ApplicationController extends Controller {
                 'id' => $jobOffer->idemployer,
             ]);
 
-            broadcast(new NewNotification($notification, $notification->id))->toOthers();
+            try {
+                error_log('✓ BROADCAST (Apply): Attempting to send notification');
+                broadcast(new NewNotification($notification, $notification->id))->toOthers();
+                error_log('✓ BROADCAST (Apply): Success!');
+            } catch (\Exception $broadcastException) {
+                error_log('✗ BROADCAST (Apply): Failed - ' . $broadcastException->getMessage());
+                // Log broadcast failure but don't stop the application process
+                \Log::warning('Notification broadcast failed: ' . $broadcastException->getMessage());
+            }
 
         } catch (\Exception $e) {
             // Clean up file if DB insert fails
             if (Storage::disk('public')->exists($cvPath)) {
                 Storage::disk('public')->delete($cvPath);
             }
-            return redirect()->back()->with('error', 'Failed to submit application. Please try again.');
+            \Log::error('Application submission failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to submit application. Please try again. Error: ' . $e->getMessage());
         }
 
         return redirect()->route('job-offers.show', $jobOffer->idoffer)
@@ -271,7 +289,11 @@ class ApplicationController extends Controller {
             'id' => $application->idjobseeker,
         ]);
 
-        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+        try {
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
+        } catch (\Exception $broadcastException) {
+            \Log::warning('Notification broadcast failed: ' . $broadcastException->getMessage());
+        }
 
         return redirect()->route('applications.show')
             ->with('success', 'Application accepted and interview scheduled.');
@@ -299,7 +321,14 @@ class ApplicationController extends Controller {
             'id' => $changeRequest->id_job_seeker,
         ]);
 
-        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+        try {
+            error_log('✓ BROADCAST (Accept Change): Attempting to send notification');
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
+            error_log('✓ BROADCAST (Accept Change): Success!');
+        } catch (\Exception $broadcastException) {
+            error_log('✗ BROADCAST (Accept Change): Failed - ' . $broadcastException->getMessage());
+            \Log::warning('Notification broadcast failed: ' . $broadcastException->getMessage());
+        }
 
         return redirect()->route('applications.show', ['view' => 'accepted'])
             ->with('success', 'Change request accepted and interview updated.');
@@ -320,7 +349,14 @@ class ApplicationController extends Controller {
             'id' => $changeRequest->id_job_seeker,
         ]);
 
-        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+        try {
+            error_log('✓ BROADCAST (Reject Change): Attempting to send notification');
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
+            error_log('✓ BROADCAST (Reject Change): Success!');
+        } catch (\Exception $broadcastException) {
+            error_log('✗ BROADCAST (Reject Change): Failed - ' . $broadcastException->getMessage());
+            \Log::warning('Notification broadcast failed: ' . $broadcastException->getMessage());
+        }
 
         return redirect()->route('applications.show', ['view' => 'accepted'])
             ->with('success', 'Change request rejected.');

@@ -57,12 +57,18 @@ class InterviewChangeRequestController extends Controller
         }
 
         $request->validate([
-            'requested_date' => 'required|date|after:now',
+            'requested_date' => ['required', 'date', 'after:today'],
             'requested_time' => 'required',
             'requested_location' => 'required|string|max:255',
         ]);
 
+        // Additional validation: ensure combined date and time is in the future
         $datetime = $request->requested_date . ' ' . $request->requested_time;
+        if (\Carbon\Carbon::parse($datetime)->isPast()) {
+            return redirect()->back()
+                ->withErrors(['requested_time' => 'The requested date and time must be in the future.'])
+                ->withInput();
+        }
 
         $changeRequest = InterviewChangeRequest::create([
             'id_schedule' => $application->scheduledInterview->idschedule,
@@ -80,7 +86,14 @@ class InterviewChangeRequestController extends Controller
             'id' => $application->idemployer,
         ]);
 
-        broadcast(new NewNotification($notification, $notification->id))->toOthers();
+        try {
+            error_log('✓ BROADCAST (Request Change): Attempting to send notification');
+            broadcast(new NewNotification($notification, $notification->id))->toOthers();
+            error_log('✓ BROADCAST (Request Change): Success!');
+        } catch (\Exception $broadcastException) {
+            error_log('✗ BROADCAST (Request Change): Failed - ' . $broadcastException->getMessage());
+            \Log::warning('Notification broadcast failed: ' . $broadcastException->getMessage());
+        }
 
         // Send email to employer
         Mail::to($application->employer->user->email)

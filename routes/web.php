@@ -23,6 +23,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\JobSeekerApplicationController;
+use App\Http\Controllers\InterviewChangeRequestController;
 use App\Http\Controllers\AppealUnblockController;
 use App\Http\Controllers\AdminAppealController;
 use App\Http\Controllers\EmployerDashboardController;
@@ -59,13 +60,13 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
     Route::get('/job-offers/favorites', 'favorites')->name('job-offers.favorites');
+    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards', 'index')->name('pages.cards');
     Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
-    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
 Route::middleware('auth')->controller(FavoriteController::class)->group(function () {

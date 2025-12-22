@@ -246,8 +246,14 @@ class JobOfferController extends Controller {
 
     public function showApply($id) {
         $jobOffer = JobOffer::findOrFail($id);
-        if (!$jobOffer->isactive || $jobOffer->jobofferstatus !== 'Approved' || $jobOffer->startdate > now() || $jobOffer->enddate < now()) {
+        if (!$jobOffer->isactive || $jobOffer->jobofferstatus !== 'Approved') {
             abort(404, 'Job offer is not available for applications.');
+        }
+        if ($jobOffer->startdate > now()) {
+            return redirect()->back()->with('error', 'This job offer has not started yet. Applications open on ' . $jobOffer->startdate->format('M d, Y'));
+        }
+        if ($jobOffer->enddate < now()) {
+            return redirect()->back()->with('error', 'This job offer has closed. The application deadline was ' . $jobOffer->enddate->format('M d, Y'));
         }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
