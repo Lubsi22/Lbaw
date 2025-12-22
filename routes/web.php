@@ -66,16 +66,14 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
-    Route::get('/job-offers/favorites', 'favorites')->name('job-offers.favorites');
-    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
     Route::get('/pages/cards', 'index')->name('pages.cards');
     Route::get('/pages/cards/search', 'search')->name('pages.cards.search');
     Route::get('/job-offers/{id}', 'show')->name('job-offers.show');
+    Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
-
 
 // Applications
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {

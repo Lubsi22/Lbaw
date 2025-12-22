@@ -24,167 +24,181 @@
 
 .filter-sidebar h5 {
     font-size: 1.1rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    color: var(--text-dark);
-}
-
-.filter-sidebar .mb-3:not(:first-of-type) h5 {
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    padding-top: 0.8rem;
-    margin-top: 0.6rem;
-}
-
-.filter-sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-.filter-sidebar::-webkit-scrollbar-track {
-    background: transparent;
-}
-.filter-sidebar::-webkit-scrollbar-thumb {
-    background-color: rgba(110, 132, 152, 0.3);
-    border-radius: 10px;
-}
-.filter-sidebar::-webkit-scrollbar-thumb:hover {
-    background-color: var(--primary-color);
-}
-
-.salary-inputs {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 1rem;
-}
-
-#min_salary,
-#max_salary {
-    width: 100%;
-    font-size: 1.1rem;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    padding: 0.6rem;
-    font-family: var(--font-main);
-    color: var(--text-dark);
-    transition: border-color 0.2s;
-}
-
-#min_salary:focus,
-#max_salary:focus {
-    border-color: var(--primary-color);
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.1);
-}
-
-.checkbox-wrapper-21 .control {
-    display: flex;
-    align-items: center;
-    position: relative;
-    padding-left: 28px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    font-size: 1rem;
-    color: var(--text-color);
-}
-
-.checkbox-wrapper-21 .control input {
-    position: absolute;
-    z-index: -1;
-    opacity: 0;
-}
-
-.checkbox-wrapper-21 .control__indicator {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    left: 0;
-    height: 20px;
-    width: 20px;
-    background: var(--white);
-    border: 2px solid #b0b0b0;
-    border-radius: 4px;
-    transition: all 0.2s ease-in-out;
-}
-
-.checkbox-wrapper-21 .control:hover input ~ .control__indicator {
-    border-color: var(--primary-color);
-}
-
-.checkbox-wrapper-21 .control input:checked ~ .control__indicator {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-.checkbox-wrapper-21 .control__indicator:after {
-    content: "";
-    position: absolute;
-    display: none;
-}
-
-.checkbox-wrapper-21 .control input:checked ~ .control__indicator:after {
-    display: block;
-}
-
-.checkbox-wrapper-21 .control--checkbox .control__indicator:after {
-    left: 6px;
-    top: 2px;
-    width: 5px;
-    height: 10px;
-    border: solid var(--white);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-.filter-sidebar .btn-primary {
-    font-size: 0.9rem;
-    font-weight: 550;
-    width: 100%;
-    display: block;
-    margin: 1.2rem auto 0.4rem auto;
-    border-radius: 7px;
-    border: none;
-    padding: 0.7rem;
-    background-color: var(--primary-color);
-    color: var(--white);
-    text-transform: uppercase;
-    letter-spacing: 0.04rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.filter-sidebar .btn-primary:hover {
-    background-color: var(--primary-hover);
-}
-
-@media (max-width: 600px) {
     .faceted-search-container {
-        flex-direction: column;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+        margin: 0 auto 5rem auto;
+        padding: 2rem 1rem;
+        max-width: 1400px;
+        align-items: flex-start;
     }
 
     .filter-sidebar {
-        width: 100%;
-        position: static;
-        max-height: none;
-        margin-bottom: 2rem;
-    }
-}
-
-@media (max-width: 420px) {
-    .faceted-search-container {
-        flex-direction: column;
-        padding: 1rem;
-        margin: 0;
+        flex: 0 0 220px;
+        background-color: var(--white);
+        padding: 0.8rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 4px rgba(0, 0, 0, 0.04);
+        position: sticky;
+        top: 14px;
+        align-self: start;
+        max-height: calc(100vh - 36px);
+        overflow-y: auto;
     }
 
-    .filter-sidebar {
-        width: 100%;
-        flex: none;
-        position: static;
-        max-height: none;
-        margin-bottom: 2rem;
+    .filter-sidebar h5 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+    }
+
+    .filter-sidebar .mb-3:not(:first-of-type) h5 {
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        padding-top: 0.8rem;
+        margin-top: 0.6rem;
+    }
+
+    .filter-sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+    .filter-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .filter-sidebar::-webkit-scrollbar-thumb {
+        background-color: rgba(110, 132, 152, 0.3);
+        border-radius: 10px;
+    }
+    .filter-sidebar::-webkit-scrollbar-thumb:hover {
+        background-color: var(--primary-color);
     }
 
     .salary-inputs {
-        flex-direction: row;
-        gap: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 1rem;
     }
-}
+
+    #min_salary,
+    #max_salary {
+        width: 100%;
+        font-size: 1.1rem;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        padding: 0.6rem;
+        font-family: var(--font-main);
+        color: var(--text-dark);
+        transition: border-color 0.2s;
+    }
+
+    #min_salary:focus,
+    #max_salary:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.1);
+    }
+
+    .checkbox-wrapper-21 .control {
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-left: 28px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        color: var(--text-color);
+    }
+
+    .checkbox-wrapper-21 .control input {
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+    }
+
+    .checkbox-wrapper-21 .control__indicator {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 0;
+        height: 20px;
+        width: 20px;
+        background: var(--white);
+        border: 2px solid #b0b0b0;
+        border-radius: 4px;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .checkbox-wrapper-21 .control:hover input ~ .control__indicator {
+        border-color: var(--primary-color);
+    }
+
+    .checkbox-wrapper-21 .control input:checked ~ .control__indicator {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .checkbox-wrapper-21 .control__indicator:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    .checkbox-wrapper-21 .control input:checked ~ .control__indicator:after {
+        display: block;
+    }
+
+    .checkbox-wrapper-21 .control--checkbox .control__indicator:after {
+        left: 6px;
+        top: 2px;
+        width: 5px;
+        height: 10px;
+        border: solid var(--white);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .filter-sidebar .btn-primary {
+        background-color: var(--primary-color);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 0.04rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        white-space: nowrap;
+        width: 100%;
+        text-transform: uppercase;
+    }
+
+    .filter-sidebar .btn-primary:hover {
+        background-color: var(--primary-hover);
+    }
+
+    @media (max-width: 420px) {
+        .faceted-search-container {
+            flex-direction: column;
+            padding: 1rem;
+            margin: 0;
+        }
+
+        .filter-sidebar {
+            width: 100%;
+            flex: none;
+            position: static;
+            max-height: none;
+            margin-bottom: 2rem;
+        }
+
+        .salary-inputs {
+            flex-direction: row;
+            gap: 1rem;
+        }
+    }
