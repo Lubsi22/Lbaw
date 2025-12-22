@@ -5,20 +5,56 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use App\Models\JobOffer;
 
 class FavoriteController extends Controller {
-    public function toggle($id) {
-        $user = Auth::user();
 
-        // 1. Check if user is a Job Seeker
-        if ($user->usertype !== 'Job Seeker') {
-            return redirect()->back()->with('error', 'Employers cannot favorite jobs.');
+    public function index(Request $request) {
+        $user = Auth::user();
+        Gate::authorize('viewAny', JobOffer::class);
+
+        $query = $user->favorites()
+            ->where('jobofferstatus', 'Approved')
+            ->where('isactive', true)
+            ->with('employer.user');
+
+        if ($request->filled('query')) {
+            $q = trim($request->input('query'));
+
+            $query->where(function ($qb) use ($q) {
+                $qb->whereRaw(
+                    "to_tsvector('english', coalesce(title,'') || ' ' || coalesce(description,'')) @@ plainto_tsquery('english', ?)",
+                    [$q]
+                )
+                    ->orWhere('title', 'ilike', "%{$q}%")
+                    ->orWhere('description', 'ilike', "%{$q}%")
+
+                    ->orWhere('tag', 'ilike', "%{$q}%")
+
+                    ->orWhere('schedule', 'ilike', "%{$q}%")
+
+                    ->orWhereHas('employer.user', function ($u) use ($q) {
+                        $u->where(function ($userQuery) use ($q) {
+                            $userQuery->where('name', 'ilike', "%{$q}%")
+                                ->orWhere('location', 'ilike', "%{$q}%");
+                        });
+                    });
+            });
         }
 
-        // 2. Toggle the favorite
-        $user->favorites()->toggle($id);
+        $favorites = $query->paginate(12)->withQueryString();
 
-        // 3. Reload the page so the heart icon updates (Red/Empty)
+        return view('pages.favorites', compact('favorites'));
+    }
+
+    public function toggle($id) {
+        $user = Auth::user();
+        $jobOffer = JobOffer::findOrFail($id);
+        Gate::authorize('toggleFavorite', $jobOffer);
+
+        $user->favorites()->toggle($jobOffer->idoffer);
         return redirect()->back();
     }
 }

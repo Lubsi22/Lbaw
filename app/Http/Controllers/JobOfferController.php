@@ -257,23 +257,5 @@ class JobOfferController extends Controller {
         }
         return view('pages.job-offers.apply', compact('jobOffer'));
     }
-    public function favorites() {
-        $favoritedOffers = Auth::user()->favorites()
-            ->where('jobofferstatus', 'Approved')
-            ->where('isactive', true)
-            ->paginate(20);
-        return view('pages.favorites', ['jobOffers' => $favoritedOffers]);
-    }
-
-    public function toggleFavorite($id) {
-        $jobOffer = JobOffer::findOrFail($id);
-
-        Gate::authorize('toggleFavorite', $jobOffer);
-
-        $user = Auth::user();
-
-        $user->favorites()->toggle($jobOffer->idoffer);
-
-        return redirect()->back();
-    }
+   
 }

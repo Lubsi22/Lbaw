@@ -75,7 +75,7 @@ class LoginController extends Controller {
                 $request->session()->regenerate();
 
                 if ($user->usertype === 'Employer') {
-                    return redirect()->route('applications.show');
+                    return redirect()->route('employer.dashboard');
                 }
 
                 return redirect()->intended(route('pages.cards'));

@@ -3,6 +3,7 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/modal.css') }}">
 <link rel="stylesheet" href="{{ asset('css/editProfileUser.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 @endpush
 
 @section('content')
@@ -109,6 +110,96 @@
                     <textarea name="aboutme" id="aboutme" class="form-control" rows="5" placeholder="Tell us about yourself...">{{ old('aboutme', $jobSeeker->aboutme) }}</textarea>
                 </div>
 
+                <div class="form-group">
+                    <label>Experience</label>
+                    @php
+                        $experiences = [];
+                        if (!empty(old('experience'))) {
+                            $experiences = old('experience');
+                        } elseif (!empty($jobSeeker->experience)) {
+                            $experiences = is_array($jobSeeker->experience) ? $jobSeeker->experience : (array)$jobSeeker->experience;
+                        }
+                    @endphp
+
+                    <div id="experience-list">
+                        @foreach($experiences as $exp)
+                        <div class="repeat-item">
+                            <input type="text" name="experience[]" class="form-control form-control-readonly" value="{{ $exp }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <div class="repeat-item">
+                        <input type="text" id="experience-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('experience')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Education</label>
+                    @php
+                        $educations = [];
+                        if (!empty(old('education'))) {
+                            $educations = old('education');
+                        } elseif (!empty($jobSeeker->education)) {
+                            $educations = is_array($jobSeeker->education) ? $jobSeeker->education : (array)$jobSeeker->education;
+                        }
+                    @endphp
+
+                    <div id="education-list">
+                        @foreach($educations as $edu)
+                        <div class="repeat-item">
+                            <input type="text" name="education[]" class="form-control form-control-readonly" value="{{ $edu }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        @endforeach
+                    </div>
+                    
+                    <div class="repeat-item">
+                        <input type="text" id="education-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('education')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Certifications</label>
+                    @php
+                        $certifications = [];
+                        if (!empty(old('certifications'))) {
+                            $certifications = old('certifications');
+                        } elseif (!empty($jobSeeker->certifications)) {
+                            $certifications = is_array($jobSeeker->certifications) ? $jobSeeker->certifications : (array)$jobSeeker->certifications;
+                        }
+                    @endphp
+
+                    <div id="certifications-list">
+                        @foreach($certifications as $cert)
+                        <div class="repeat-item">
+                            <input type="text" name="certifications[]" class="form-control form-control-readonly" value="{{ $cert }}" readonly tabindex="-1" />
+                            <button type="button" class="btn btn-sm btn-delete-item" onclick="removeItem(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <div class="repeat-item">
+                        <input type="text" id="certifications-new" class="form-control" placeholder="e.g. Senior Developer at ACME (2018-2022)" />
+                        <button type="button" class="btn btn-sm btn-primary-item" onclick="addNewItem('certifications')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <x-lang-input name="languages" :selected="$jobSeeker->languages ?? []" :options="$allLanguages" />
 
                 <div class="form-group">
@@ -153,6 +244,14 @@
 
                     <div class="form-grid">
                         <div class="form-group">
+                            <label for="ceo">CEO</label>
+                            <input type="text" name="ceo" id="ceo" class="form-control" value="{{ old('ceo', $employer->ceo) }}" placeholder="Tell us who is the CEO">
+                        </div>
+                        <div class="form-group">
+                            <label for="chro">CHRO</label>
+                            <input type="text" name="chro" id="chro" class="form-control" value="{{ old('chro', $employer->chro) }}" placeholder="Tell us who is the CHRO">
+                        </div>
+                        <div class="form-group">
                             <label for="revenue">Revenue</label>
                             <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}" placeholder="Enter annual revenue">
                         </div>
@@ -171,7 +270,7 @@
             <p style="color: #6b7280; font-size: 0.9rem; max-width: 400px; margin-bottom: 1.5rem;">
                 Once you delete your account, all of your data will be permanently removed.
             </p>
-            <button type="button" onclick="openDeleteModal()" style="background-color: #e74c3c; color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 700;">
+            <button type="button" onclick="openDeleteModal()" style="background-color: #e74c3c; color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; cursor: pointer">
                 Delete Account
             </button>
         </div>
@@ -200,85 +299,8 @@
         </div>
     </div>
 </div>
-
-<script>
-    function openDeleteModal() {
-        const modal = document.getElementById('delete-account-modal');
-        if (modal) modal.style.display = 'flex';
-    }
-
-    function closeDeleteModal() {
-        const modal = document.getElementById('delete-account-modal');
-        if (modal) modal.style.display = 'none';
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Script Profile Edit Loaded!');
-
-        const previewImage = document.getElementById('preview_image');
-        const removeBtn = document.getElementById('btn-remove-photo');
-        const removeInput = document.getElementById('remove_profile_picture');
-        const fileInput = document.getElementById('profile_picture');
-        const triggerUpload = document.getElementById('trigger-upload');
-
-        if (!previewImage || !removeBtn || !removeInput || !fileInput) {
-            console.error('Essential elements not found.');
-            return;
-        }
-
-        removeBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const defaultSrc = previewImage.getAttribute('data-default-src');
-            if (defaultSrc) previewImage.src = defaultSrc;
-
-            fileInput.value = '';
-            removeInput.value = '1';
-            removeBtn.style.display = 'none';
-        });
-
-        if (triggerUpload) {
-            triggerUpload.addEventListener('click', function() {
-                fileInput.click();
-            });
-        }
-
-        fileInput.addEventListener('change', function(event) {
-            if (event.target.files && event.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    previewImage.src = e.target.result;
-                    removeBtn.style.display = 'inline-block';
-                    removeInput.value = '0';
-                };
-                reader.readAsDataURL(event.target.files[0]);
-            }
-        });
-
-        const resumeInput = document.getElementById('resume');
-        const resumeFilename = document.getElementById('resume-filename');
-        const resumeArea = document.getElementById('resume-upload-area');
-
-        if (resumeInput && resumeFilename && resumeArea) {
-            resumeInput.addEventListener('change', function(e) {
-                if (e.target.files && e.target.files[0]) {
-                    const file = e.target.files[0];
-
-                    resumeFilename.textContent = "Selected: " + file.name;
-                    resumeFilename.style.color = "#255D8E";
-                    resumeFilename.style.fontWeight = "700";
-
-                    resumeArea.style.borderColor = "#255D8E";
-                    resumeArea.style.backgroundColor = "#f0f9ff";
-                }
-            });
-        }
-
-        window.addEventListener('click', function(event) {
-            const modal = document.getElementById('delete-account-modal');
-            if (event.target === modal) {
-                closeDeleteModal();
-            }
-        });
-    });
-</script>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/editProfile.js') }}"></script>
+@endpush
