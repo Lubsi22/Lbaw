@@ -117,7 +117,7 @@ class JobOfferController extends Controller {
             'listOfContacts' => 'nullable|string',
             'salary' => 'nullable|numeric|min:0',
             'schedule' => 'required|in:Full-Time,Part-Time,Remote,Hybrid',
-            'startdate' => 'required|date',
+            'startdate' => 'required|date|after_or_equal:today',
             'enddate' => 'required|date|after:startdate',
         ]);
 
