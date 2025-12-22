@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\JobOffer;
 use App\Models\Application;
 use Illuminate\Support\Facades\DB;
+use App\Models\ScheduleInterview;
+use App\Models\InterviewChangeRequest;
 
 class EmployerDashboardController extends Controller {
     public function index() {
@@ -31,6 +33,13 @@ class EmployerDashboardController extends Controller {
 
             'total_views' => JobOffer::where('idemployer', $employerId)
                 ->sum('views'),
+            'scheduled_interviews' => ScheduleInterview::whereHas('application', function ($q) use ($employerId) {
+                $q->where('idemployer', $employerId);
+            })->count(),
+            'pending_changes' => InterviewChangeRequest::where('status', 'Pending')
+                ->whereHas('scheduleInterview.application', function ($q) use ($employerId) {
+                    $q->where('idemployer', $employerId);
+                })->count(),
         ];
 
         return view('pages.employer.dashboard', compact('stats'));

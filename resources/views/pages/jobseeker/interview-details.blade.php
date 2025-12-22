@@ -11,7 +11,7 @@
     <div class="js-interview-header">
         <h1 class="js-app-heading" style="margin-bottom: 0;">Interview Details</h1>
         <a href="{{ route('jobseeker.applications', ['view' => 'accepted']) }}" class="js-app-btn js-app-btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Applications
+            <i class="fas fa-arrow-left"></i>   Back to Applications
         </a>
     </div>
 

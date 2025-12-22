@@ -9,7 +9,6 @@
     --js-app-page-title: #255d8e;
 }
 
-
 /* Layout Principal */
 .js-interview-content {
     display: flex;
@@ -21,13 +20,12 @@
     margin: 0 auto;
 }
 
-
 .js-interview-card {
     display: grid;
-    grid-template-columns: 1fr 1.3fr; 
+    grid-template-columns: 1fr 1.3fr;
     gap: 24px;
     width: 100%;
-    align-items: stretch; 
+    align-items: stretch;
 }
 
 .js-interview-section {
@@ -36,7 +34,7 @@
     border-radius: 12px;
     box-shadow: var(--js-app-shadow-card);
     border: 1px solid var(--js-app-border-light);
-    margin-bottom: 0; 
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
 }
@@ -170,12 +168,14 @@
     border-bottom: 2px solid var(--js-app-border-light);
 }
 
-.js-app-table th, .js-app-table td {
+.js-app-table th,
+.js-app-table td {
     padding: 18px 25px;
     text-align: left;
 }
 
-.js-app-table th:last-child, .js-app-table td:last-child {
+.js-app-table th:last-child,
+.js-app-table td:last-child {
     text-align: center;
 }
 
@@ -201,7 +201,7 @@
     gap: 8px;
 }
 
-#change-requests{
+#change-requests {
     grid-column: 1 / -1;
     width: 100%;
 }
@@ -224,22 +224,52 @@
     line-height: 1.2;
 }
 
-.js-app-btn-secondary { background-color: #fff; border-color: #d1d5db; color: #4b5563; }
-.js-app-btn-secondary:hover { background-color: #f3f4f6; border-color: #9ca3af; }
+.js-app-btn-secondary {
+    background-color: #fff;
+    border-color: #d1d5db;
+    color: #4b5563;
+}
+.js-app-btn-secondary:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
 
-.js-app-btn-primary { background-color: var(--js-app-page-title); color: #fff !important; }
-.js-app-btn-primary:hover { background-color: #1a4b75; box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
+.js-app-btn-primary {
+    background-color: var(--js-app-page-title);
+    color: #fff !important;
+}
+.js-app-btn-primary:hover {
+    background-color: #1a4b75;
+    box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3);
+}
 
-.js-app-btn-danger { background-color: #fff; border-color: #fecaca; color: #dc2626 !important; }
-.js-app-btn-danger:hover { background-color: #fef2f2; border-color: #dc2626; }
+.js-app-btn-danger {
+    background-color: #fff;
+    border-color: #fecaca;
+    color: #dc2626 !important;
+}
+.js-app-btn-danger:hover {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+}
 
-.js-app-btn-close { background-color: var(--js-app-primary-color); color: #fff !important; }
-.js-app-btn-close:hover { background-color: var(--js-app-primary-hover); box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
+.js-app-btn-close {
+    background-color: var(--js-app-primary-color);
+    color: #fff !important;
+}
+.js-app-btn-close:hover {
+    background-color: var(--js-app-primary-hover);
+    box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3);
+}
 
-
-.js-app-btn-delete { background-color: #dc3545; color: #fff !important; }
-.js-app-btn-delete:hover { background-color: #c82333; box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
-
+.js-app-btn-delete {
+    background-color: #dc3545;
+    color: #fff !important;
+}
+.js-app-btn-delete:hover {
+    background-color: #c82333;
+    box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3);
+}
 
 .js-app-badge {
     padding: 6px 12px;
@@ -250,11 +280,26 @@
     display: inline-block;
     white-space: nowrap;
 }
-.js-app-badge-info { background-color: #e8f5fe; color: #35a3d4; }
-.js-app-badge-warning { background-color: #fff6e8; color: #f7a935; }
-.js-app-badge-success { background-color: #e6fae9; color: #37c75b; }
-.js-app-badge-danger { background-color: #ffeaea; color: #d94156; }
-.js-app-badge-secondary { background-color: #f0f0f0; color: #777; }
+.js-app-badge-info {
+    background-color: #e8f5fe;
+    color: #35a3d4;
+}
+.js-app-badge-warning {
+    background-color: #fff6e8;
+    color: #f7a935;
+}
+.js-app-badge-success {
+    background-color: #e6fae9;
+    color: #37c75b;
+}
+.js-app-badge-danger {
+    background-color: #ffeaea;
+    color: #d94156;
+}
+.js-app-badge-secondary {
+    background-color: #f0f0f0;
+    color: #777;
+}
 
 .js-modal {
     border: none;
@@ -266,7 +311,9 @@
     overflow: hidden;
 }
 
-#js-edit-modal, #js-view-modal, .js-modal:not(.js-modal-lg) {
+#js-edit-modal,
+#js-view-modal,
+.js-modal:not(.js-modal-lg) {
     max-width: 600px;
     width: 90%;
 }
@@ -310,7 +357,8 @@
     font-size: 1rem;
 }
 
-.js-modal-description-text, .js-form-control {
+.js-modal-description-text,
+.js-form-control {
     width: 100%;
     box-sizing: border-box;
     border-radius: 8px;
@@ -370,7 +418,9 @@ textarea.js-form-control {
     border-top: 1px solid #eee;
 }
 
-.js-hidden { display: none !important; }
+.js-hidden {
+    display: none !important;
+}
 
 .js-app-empty-state {
     display: flex;
@@ -399,10 +449,92 @@ textarea.js-form-control {
     padding: 0;
 }
 
+.js-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.js-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.js-form-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--js-app-text-dark);
+}
+
+.js-form-input {
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: #333;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.js-form-input:focus {
+    outline: none;
+    border-color: var(--js-app-primary-color);
+    box-shadow: 0 0 0 3px rgba(110, 132, 152, 0.15);
+}
+
+.js-form-group input[type="radio"] {
+    accent-color: var(--js-app-primary-color);
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.js-form-group label {
+    font-size: 0.95rem;
+    color: #4b5563;
+    display: inline-flex;
+    align-items: center;
+}
+
+.js-form-group small {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--js-app-text-muted);
+}
+
+.js-form-error {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+.js-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--js-app-border-light);
+}
+
 @media screen and (max-width: 900px) {
-    .js-app-table thead { display: none; }
-    .js-app-table, .js-app-table tbody, .js-app-table tr, .js-app-table td {
-        display: block; width: 100%; box-sizing: border-box;
+    .js-app-table thead {
+        display: none;
+    }
+    .js-app-table,
+    .js-app-table tbody,
+    .js-app-table tr,
+    .js-app-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
     }
     .js-app-table tr {
         margin-bottom: 20px;
