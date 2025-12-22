@@ -61,11 +61,7 @@
             <a href="{{ route('job-offers.create') }}">Post New Job</a>
             <a href="{{ route('applications.show') }}">Applicants</a>
             @endif
-
-            <a href="#">
-                <img class="messages" src="{{ asset('images/chat_bubble.png') }}">
-            </a>
-
+            
             <a href="{{ route('notifications.show') }}" class="notification-wrapper">
                 <img class="notifications" src="{{ asset('images/Bell.png') }}">
                 @if(($unreadNotificationsCount ?? 0) > 0)
