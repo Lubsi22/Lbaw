@@ -94,11 +94,11 @@
                 </div>
             </div>
         </div>
-
+        @if($application->idjobseeker === Auth::id())
         <div class="js-interview-note">
             <strong>Note:</strong> Please ensure you are prepared and available at the scheduled time. If you need to reschedule, please contact the employer directly.
         </div>
-
+        @endif
     </div>
 </div>
 @endsection
