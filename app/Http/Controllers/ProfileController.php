@@ -134,6 +134,8 @@ class ProfileController extends Controller {
             'aboutme' => 'nullable',
             'aboutus' => 'nullable|string',
             'company_name' => 'nullable',
+            'ceo' => 'nullable|string',
+            'chro' => 'nullable|string',
             'revenue' => 'nullable',
         ]);
 
@@ -188,6 +190,8 @@ class ProfileController extends Controller {
             $employer = Employer::firstOrNew(['idemployer' => $user->id]);
 
             $employer->tag = $request->input('company_name');
+            $employer->ceo = $request->input('ceo');
+            $employer->chro = $request->input('chro');
             $employer->revenue = $request->input('revenue');
             $employer->aboutus = $request->input('aboutus');
             $employer->ceo = $employer->ceo ?? '';

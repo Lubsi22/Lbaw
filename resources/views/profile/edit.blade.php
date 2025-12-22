@@ -153,6 +153,14 @@
 
                     <div class="form-grid">
                         <div class="form-group">
+                            <label for="ceo">CEO</label>
+                            <input type="text" name="ceo" id="ceo" class="form-control" value="{{ old('ceo', $employer->ceo) }}" placeholder="Tell us who is the CEO">
+                        </div>
+                        <div class="form-group">
+                            <label for="chro">CHRO</label>
+                            <input type="text" name="chro" id="chro" class="form-control" value="{{ old('chro', $employer->chro) }}" placeholder="Tell us who is the CHRO">
+                        </div>
+                        <div class="form-group">
                             <label for="revenue">Revenue</label>
                             <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}" placeholder="Enter annual revenue">
                         </div>
