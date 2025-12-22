@@ -19,6 +19,9 @@
             <li class="js-app-nav-item">
                 <a class="js-app-nav-link {{ $view === 'rejected' ? 'active' : '' }}" href="{{ route('jobseeker.applications', ['view' => 'rejected']) }}">Rejected</a>
             </li>
+            <li class="js-app-nav-item">
+                <a class="js-app-nav-link {{ $view === 'archived' ? 'active' : '' }}" href="{{ route('jobseeker.applications', ['view' => 'archived']) }}">Archived</a>
+            </li>
         </ul>
     </div>
 
@@ -63,21 +66,29 @@
                     
                     <td data-label="Status">
                         @php
-                        $status = $application->status;
-                        $badgeClass = match ($status) {
+                        $currentStatus = !$application->jobOffer ? 'Archived' : $application->status;
+                        $badgeClass = match ($currentStatus) {
                         'Sent' => 'js-app-badge-info',
                         'Reviewing' => 'js-app-badge-primary',
                         'Interviewing' => 'js-app-badge-warning',
                         'Accepted' => 'js-app-badge-success',
                         'Rejected' => 'js-app-badge-danger',
+                        'Archived'     => 'js-app-badge-secondary',
                         default => 'js-app-badge-secondary',
                         };
                         @endphp
-                        <span class="js-app-badge {{ $badgeClass }}">{{ $status }}</span>
+                        <span class="js-app-badge {{ $badgeClass }}">{{ $currentStatus }}</span>
                     </td>
                     <td data-label="Applied At">{{ $application->timestamp ? $application->timestamp->format('Y-m-d') : 'N/A' }}</td>
                     <td data-label="Actions">
-                        @if($application->status === 'Sent')
+                        @if(!$application->jobOffer)
+                        {{-- DELETE BUTTON --}}
+                        <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="js-app-btn js-app-btn-secondary">Delete</button>
+                        </form>
+
+                        @elseif($application->status === 'Sent')
 
                         {{-- VIEW BUTTON --}}
                         <button type="button"
@@ -113,7 +124,7 @@
                         @elseif($application->status === 'Accepted')
                         <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary" >View Interview</a>
 
-                        @elseif($view === 'rejected')
+                        @else
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
                             @csrf @method('PATCH')
                             <button type="submit" class="js-app-btn js-app-btn-secondary">Delete</button>

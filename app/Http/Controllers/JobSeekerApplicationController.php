@@ -18,12 +18,26 @@ class JobSeekerApplicationController extends Controller {
             ->with('jobOffer.employer.user');
 
         if ($view === 'active') {
-            $query->whereNotIn('status', ['Accepted', 'Rejected'])->where('is_hidden', false);
+            $query->whereNotIn('status', ['Accepted', 'Rejected'])
+                ->where('is_hidden', false)
+                ->has('jobOffer'); 
+
         } elseif ($view === 'rejected') {
-            $query->where('status', 'Rejected')->where('is_hidden', false);
-        } else {
-            $query->where('status', ucfirst($view));
-        }
+            $query->where('status', 'Rejected')
+                ->where('is_hidden', false)
+                ->has('jobOffer');
+
+        } elseif ($view === 'accepted') {
+            $query->where('status', 'Accepted')
+                ->where('is_hidden', false)
+                ->has('jobOffer');
+
+        } elseif ($view === 'archived') {
+            $query->where(function($q) {
+                $q->whereDoesntHave('jobOffer')
+                ->orWhere('is_hidden', true);
+            });
+}
 
         $applications = $query->get();
 
