@@ -1790,7 +1790,7 @@ VALUES (
         47
     ),
     (
-        'Application for Senior Data Scientist',
+        'Applying for Senior Data Scientist',
         '/applications/maria_ds_senior.pdf',
         '2024-02-10 13:00:00+00',
         'Sent',
@@ -1799,7 +1799,7 @@ VALUES (
         48
     ),
     (
-        'Application for Product Designer',
+        'Applying for Product Designer',
         '/applications/sofia_pd.pdf',
         '2024-02-11 15:00:00+00',
         'Sent',
@@ -1808,7 +1808,7 @@ VALUES (
         49
     ),
     (
-        'Application for Full-stack Engineer (Rust)',
+        'Applying for Full-stack Engineer (Rust)',
         '/applications/rui_rust.pdf',
         '2024-02-11 18:00:00+00',
         'Sent',
@@ -1817,7 +1817,7 @@ VALUES (
         50
     ),
     (
-        'Application for Elixir Developer',
+        'Applying for DevOps Engineer',
         '/applications/fabio_elixir.pdf',
         '2024-02-12 10:00:00+00',
         'Sent',
@@ -1826,7 +1826,7 @@ VALUES (
         38
     ),
     (
-        'Application for Tech Recruiter',
+        'Applying for Low-Code Developer',
         '/applications/patricia_hr.pdf',
         '2024-02-12 11:00:00+00',
         'Sent',
@@ -1835,7 +1835,7 @@ VALUES (
         45
     ),
     (
-        'Application for Events Coordinator',
+        'Applying for Digital Marketing Manager',
         '/applications/catarina_events.pdf',
         '2024-02-12 14:00:00+00',
         'Sent',
@@ -1844,7 +1844,7 @@ VALUES (
         43
     ),
     (
-        'Application for Solution Architect',
+        'Applying for Senior Java Developer',
         '/applications/joao_architect.pdf',
         '2024-02-13 10:00:00+00',
         'Sent',
