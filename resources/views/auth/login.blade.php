@@ -6,6 +6,16 @@
 
 @section('content')
 <div class="authentication-page">
+    <div class="search-section">
+        <h1>Find your <span id="number">Next</span> Chapter</h1>
+        <div class="search-bar">
+            <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
+                <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+    </div>
+
     <div class="authPage">
         <div class="auth-form">
             <form method="POST" action="{{ route('login') }}">
@@ -13,23 +23,17 @@
 
                 <div class="field">
                     <label for="username">Username</label>
-                    <input id="username" name="username" type="username" value="{{ old('username') }}" , placeholder="Username" required
-                        autofocus inputmode="text" autocomplete="username">
+                    <input id="username" name="username" type="text" value="{{ old('username') }}" placeholder="Username" required autofocus>
                     @error('username')
-                        <span id="username-error" class="error" role="alert">
-                            {{ $message }}
-                        </span>
+                        <span class="error">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <div class="field">
                     <label for="password">Password</label>
-                    <input id="password" name="password" type="password" , placeholder="Password" required
-                        autocomplete="current-password">
+                    <input id="password" name="password" type="password" placeholder="Password" required autocomplete="current-password">
                     @error('password')
-                        <span id="password-error" class="error" role="alert">
-                            {{ $message }}
-                        </span>
+                        <span class="error">{{ $message }}</span>
                     @enderror
                 </div>
 
@@ -57,13 +61,5 @@
         </div>
     </div>
 
-    <div class="search-section">
-        <div class="search-bar">
-            <form action="{{ route('pages.cards.search') }}" method="GET" class="search-form">
-                <input type="text" name="query" placeholder="Search for jobs..." class="search-input" value="{{ request('query') }}">
-                <button type="submit" class="search-button">Search</button>
-            </form>
-        </div>
-    </div>
 </div>
 @endsection
