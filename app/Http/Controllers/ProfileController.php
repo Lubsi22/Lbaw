@@ -106,7 +106,6 @@ class ProfileController extends Controller {
                 $jobSeeker->languages = [];
             }
 
-            // Normalize experience / education / certifications into arrays for the edit view
             $normalize = function ($value) {
                 if (is_null($value)) return [];
                 if (is_array($value)) return $value;
