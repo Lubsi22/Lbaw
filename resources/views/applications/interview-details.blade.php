@@ -53,28 +53,24 @@
                 </div>
             </div>
 
-        <div class="js-interview-separator"></div>
-
-        <div class="js-interview-section">
-            <h2 class="js-interview-subtitle">Schedule & Location</h2>
-
-            <div class="js-interview-grid">
-                @if($application->scheduledInterview)
-                <div class="js-info-item">
-                    <span class="js-info-label">Date & Time</span>
-                    @php
-                    $interviewDate = $application->scheduledInterview->date;
-                    if ($interviewDate) {
-                    $dateTime = is_string($interviewDate) ? \Carbon\Carbon::parse($interviewDate) : $interviewDate;
-                    } else {
-                    $dateTime = null;
-                    }
-                    @endphp
-
-                    <span class="js-info-value-highlight">
-                        {{ $dateTime ? $dateTime->format('l, F j, Y \a\t H:i') : 'Date not set' }}
-                    </span>
-                </div>
+            <div class="js-interview-section">
+                <h2 class="js-interview-subtitle">Schedule & Location</h2>
+                
+                <div class="js-interview-grid">
+                    <div class="js-info-item">
+                        <span class="js-info-label">Date & Time</span>
+                        @php
+                            $interview = $application->scheduledInterview;
+                            $dateTime = null;
+                            
+                            if ($interview && $interview->date) {
+                                $dateTime = \Carbon\Carbon::parse($interview->date);
+                            }
+                        @endphp
+                        <span class="js-info-value-highlight">
+                            {{ $dateTime ? $dateTime->format('l, F j, Y \a\t H:i') : 'Date not set' }}
+                        </span>
+                    </div>
 
                     <div class="js-info-item">
                         <span class="js-info-label">Location / Meeting URL</span>
@@ -96,17 +92,6 @@
                         @endif
                     </div>
                 </div>
-                @else
-                <div class="js-info-item" style="grid-column: span 2;">
-                    <span class="js-info-label">Status</span>
-                    <div style="color: #d9534f; font-weight: bold; margin-top: 5px;">
-                        Error: Interview details missing from database.
-                    </div>
-                    <small style="color: #666;">
-                        This application is marked as "Accepted", but the interview record was not found.
-                    </small>
-                </div>
-                @endif
             </div>
         </div>
 
