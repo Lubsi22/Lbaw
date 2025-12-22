@@ -118,15 +118,15 @@
             @yield('content')
         </section>
 
-        <footer class="siteLicence">
-            <div id="footerLinks" class="hidden-footer">
-                <a href="{{ route('info') }}">About Us</a>
-                <a href="{{ route('info') }}#main-features">Main Features</a>
-                <a href="{{ route('info') }}#contacts">Contact Us</a>
-            </div>
-            <p> © 2025 JobLens. All rights reserved. </p>
-        </footer>
     </main>
+    <footer class="siteLicence">
+        <div id="footerLinks" class="hidden-footer">
+            <a href="{{ route('info') }}">About Us</a>
+            <a href="{{ route('info') }}#main-features">Main Features</a>
+            <a href="{{ route('info') }}#contacts">Contact Us</a>
+        </div>
+        <p> © 2025 JobLens. All rights reserved. </p>
+    </footer>
     <div id="confirmModal" class="modal-overlay hidden">
         <div class="modal-box">
             <h2 id="confirmModalTitle">Confirm Action</h2>

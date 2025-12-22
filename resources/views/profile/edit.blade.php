@@ -3,7 +3,6 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/editProfileJS.css') }}">
 <link rel="stylesheet" href="{{ asset('css/modal.css') }}">
-
 @endpush
 
 @section('content')
@@ -39,7 +38,6 @@
                 <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
 
                     <div id="trigger-upload" style="position: relative; cursor: pointer;">
-
                         <img id="preview_image"
                             src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
                             data-default-src="{{ asset('images/Profile_Icon.png') }}"
@@ -69,28 +67,24 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="name">
-                        @if ($user->usertype === 'Employer')
-                        Company Name
-                        @else
-                        Name
-                        @endif
+                        @if ($user->usertype === 'Employer') Company Name @else Name @endif
                     </label>
-                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="@if ($user->usertype === 'Employer') Enter company name @else Enter your name @endif" required>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="Enter name" required>
                 </div>
 
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" placeholder="Enter your username" required>
+                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" placeholder="Enter username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter your email address" required>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter email" required>
                 </div>
 
                 <div class="form-group">
                     <label for="phonenumber">Phone Number</label>
-                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter your phone number">
+                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter phone">
                 </div>
 
                 <x-location-input name="location" :value="$user->location" />
@@ -100,8 +94,14 @@
             <div class="form-section">
                 <div class="form-group">
                     <label for="birthdate">Date of Birth</label>
+                    @php
+                        $dob = $jobSeeker->birthdate;
+                        if($dob && $dob instanceof \Carbon\Carbon) {
+                            $dob = $dob->format('Y-m-d');
+                        }
+                    @endphp
                     <input type="date" name="birthdate" id="birthdate" class="form-control"
-                        value="{{ old('birthdate', optional($jobSeeker->birthdate)->format('Y-m-d')) }}">
+                        value="{{ old('birthdate', $dob) }}">
                 </div>
 
                 <div class="form-group">
@@ -112,20 +112,30 @@
                 <x-lang-input name="languages" :selected="$jobSeeker->languages ?? []" :options="$allLanguages" />
 
                 <div class="form-group">
-                    <label for="resume">Update Resume (PDF/Doc)</label>
-                    <input type="file" name="resume" id="resume" class="form-control" hidden>
+                    <label for="resume">Resume (PDF/Doc)</label>
+                    
+                    @if($jobSeeker->resume)
+                        <div class="mb-2">
+                            <small class="text-success">
+                                ✓ Current file: <a href="{{ Storage::url($jobSeeker->resume) }}" target="_blank">View Resume</a>
+                            </small>
+                        </div>
+                    @endif
+
+                    <input type="file" name="resume" id="resume" class="form-control" hidden accept=".pdf,.doc,.docx">
                     <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
-                        <div class="upload-overlay" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; text-align: center;">
+                        <div class="upload-overlay" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; text-align: center; background: #f9f9f9;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="17 8 12 3 7 8"></polyline>
                                 <line x1="12" y1="3" x2="12" y2="15"></line>
                             </svg>
-                            <span style="font-size:15px; margin-left: 5px;">Update Resume</span>
+                            <span style="font-size:15px; margin-left: 5px;">
+                                {{ $jobSeeker->resume ? 'Upload New Resume' : 'Upload Resume' }}
+                            </span>
                         </div>
                     </div>
                 </div>
-
             </div>
 
             @elseif ($user->usertype === 'Employer')
@@ -165,7 +175,6 @@
                 <h3 style="text-align: center; width: 100%;">Delete Account</h3>
                 <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
                     Are you absolutely sure? This action is permanent and cannot be undone.
-                    All your applications and job offers will be removed.
                 </p>
 
                 <form id="delete-account-form" action="{{ route('deleteAccount') }}" method="POST" style="width: 100%;">
@@ -186,7 +195,6 @@
     </div>
 </div>
 
-{{-- script integrado diretamente para evitar problemas de cache --}}
 <script>
     function openDeleteModal() {
         const modal = document.getElementById('delete-account-modal');
