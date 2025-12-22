@@ -1,30 +1,23 @@
 .job-page-wrapper {
-    --primary-color: #859bae;
-    --primary-hover: #5e6f7e;
+    --primary-hover-local: #5e6f7e;
     --card-bg: #e5ecf2;
     --text-main: #222222;
-    --text-muted: #6b7280;
-    --button-color: #6e8498;
     --border-color: #dce0e8;
     
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --radius: 0.75rem;
+    --font-size-base: 1.1rem;       
+    --font-size-card-title: 1.3rem; 
+    --font-size-page-title: 1.5rem;
+    */
 
-    --font-family: 'Inter', 'Roboto', sans-serif;
-    --font-size-base: 1.5rem;       
-    --font-size-card-title: 1.7rem; 
-    --font-size-page-title: 1.875rem;
-
-    font-family: var(--font-family);
+    font-family: var(--font-main);
     font-size: var(--font-size-base);
     color: var(--text-main);
     background-color: #f3f4f6;
 
     width: 100%;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
     box-sizing: border-box;
 }
 
@@ -44,7 +37,7 @@
 
 .detail-card {
     background: var(--card-bg);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     padding: 2rem;
     border: 1px solid var(--border-color);
@@ -186,24 +179,52 @@
 .btn-apply, 
 .btn-edit,
 .btn-close {
-    background-color: #6e8498;
-    color: white;
+    background-color: var(--primary-color);
+    color: var(--white);
 }
 
 .btn-apply:hover,
 .btn-edit:hover,
 .btn-close:hover {
-    background-color: #4f5c6f;
+    background-color: var(--primary-hover);
 }
 
 .btn-delete {
-    background-color: #dc2626;
-    color: white;
+    background-color: var(--danger-hover); 
+    color: var(--white);
 }
 
 .btn-delete:hover {
     background-color: #b91c1c;
 }
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease;
+}
+
+.back-link svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.back-link:hover {
+    color: var(--primary-color);
+    transform: translateX(-5px);
+}
+
 
 
 @media (max-width: 900px) {

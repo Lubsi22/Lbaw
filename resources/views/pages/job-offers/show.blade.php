@@ -9,16 +9,20 @@
 @section('content')
 <div class="job-page-wrapper">
     @php
-        $jobId = $job_offer->idoffer ?? $job_offer->id ?? null;
-        $user = Auth::user();
-        $isOwner = $user && $job_offer->employer && ($user->id === $job_offer->employer->user->id);
-        $isJobSeeker = $user && $user->jobSeeker; 
-        $isFav = $isJobSeeker && $user->favorites && $user->favorites->contains($jobId);
-        @endphp
+    $jobId = $job_offer->idoffer ?? $job_offer->id ?? null;
+    $user = Auth::user();
+    $isOwner = $user && $job_offer->employer && ($user->id === $job_offer->employer->user->id);
+    $isJobSeeker = $user && $user->jobSeeker;
+    $isFav = $isJobSeeker && $user->favorites && $user->favorites->contains($jobId);
+    @endphp
     <div class="back-nav">
-        <a href="{{ url()->previous() }}">
-            <i class="fas fa-arrow-left"></i> Back
+        <a href="{{ route('job-offers.index') }}" class="back-link">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Back to Jobs
         </a>
+
     </div>
     <div class="job-page-header-content">
         <h1 class="job-title">{{ $job_offer->title }}</h1>
@@ -37,18 +41,18 @@
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                     </svg>
-                     Edit
+                    Edit
                 </span>
             </a>
             @endif
             @if($job_offer->isactive)
-                <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
-                    style="display:inline;"
-                    onsubmit="return confirm('Are you sure you want to close this job offer?')">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="btn btn-close"><span><i class="fas fa-close"></i> Close</span></button>
-                </form>
+            <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
+                style="display:inline;"
+                onsubmit="return confirm('Are you sure you want to close this job offer?')">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn-close"><span><i class="fas fa-close"></i> Close</span></button>
+            </form>
             @endif
             <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
                 action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST"
@@ -81,9 +85,9 @@
                 <h3>Requirements</h3>
                 <ul class="job-bullet-list">
                     @forelse($job_offer->listofrequirements ?? [] as $requirement)
-                        <li>{{ $requirement }}</li>
+                    <li>{{ $requirement }}</li>
                     @empty
-                        <li class="text-muted">No specific requirements listed.</li>
+                    <li class="text-muted">No specific requirements listed.</li>
                     @endforelse
                 </ul>
             </section>
@@ -151,14 +155,14 @@
 
         <div class="js-modal-actions">
             <button type="button"
-                    class="js-app-btn js-app-btn-secondary"
-                    onclick="this.closest('dialog').close()">
+                class="js-app-btn js-app-btn-secondary"
+                onclick="this.closest('dialog').close()">
                 Cancel
             </button>
 
             <button type="button"
-                    class="js-app-btn js-app-btn-danger"
-                    onclick="confirmDeleteJobOffer()">
+                class="js-app-btn js-app-btn-danger"
+                onclick="confirmDeleteJobOffer()">
                 Yes, Delete
             </button>
         </div>
@@ -191,12 +195,10 @@
             }
         });
     });
-
-
 </script>
 
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/favorites.js') }}"></script>
+<script src="{{ asset('js/favorites.js') }}"></script>
 @endpush

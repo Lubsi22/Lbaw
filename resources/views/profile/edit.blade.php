@@ -38,10 +38,9 @@
                 <div class="image-upload-container" style="display: flex; flex-direction: column; align-items: center;">
 
                     <div id="trigger-upload" style="position: relative; cursor: pointer;">
-
                         <img id="preview_image"
-                            src="{{ $user->profilepicturepath ? Storage::url($user->profilepicturepath) : asset('images/Profile_Icon.png') }}"
-                            data-default-src="{{ asset('images/Profile_Icon.png') }}"
+                            src="{{ $user->avatar }}"
+                            data-default-src="{{ asset('images/Profile_Icon.svg') }}"
                             alt="Profile Preview"
                             class="profile-preview-img"
                             style="object-fit: cover; width: 150px; height: 150px; border-radius: 50%;">
@@ -68,28 +67,24 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="name">
-                        @if ($user->usertype === 'Employer')
-                        Company Name
-                        @else
-                        Name
-                        @endif
+                        @if ($user->usertype === 'Employer') Company Name @else Name @endif
                     </label>
-                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="@if ($user->usertype === 'Employer') Enter company name @else Enter your name @endif" required>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="Enter name" required>
                 </div>
 
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" placeholder="Enter your username" required>
+                    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $user->username) }}" placeholder="Enter username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter your email address" required>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Enter email" required>
                 </div>
 
                 <div class="form-group">
                     <label for="phonenumber">Phone Number</label>
-                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter your phone number">
+                    <input type="tel" name="phonenumber" id="phonenumber" class="form-control" value="{{ old('phonenumber', $user->phonenumber) }}" placeholder="Enter phone">
                 </div>
 
                 <x-location-input name="location" :value="$user->location" />
@@ -99,8 +94,14 @@
             <div class="form-section">
                 <div class="form-group">
                     <label for="birthdate">Date of Birth</label>
+                    @php
+                    $dob = $jobSeeker->birthdate;
+                    if($dob && $dob instanceof \Carbon\Carbon) {
+                    $dob = $dob->format('Y-m-d');
+                    }
+                    @endphp
                     <input type="date" name="birthdate" id="birthdate" class="form-control"
-                        value="{{ old('birthdate', optional($jobSeeker->birthdate)->format('Y-m-d')) }}">
+                        value="{{ old('birthdate', $dob) }}">
                 </div>
 
                 <div class="form-group">
@@ -111,42 +112,58 @@
                 <x-lang-input name="languages" :selected="$jobSeeker->languages ?? []" :options="$allLanguages" />
 
                 <div class="form-group">
-                    <label for="resume">Update Resume (PDF/Doc)</label>
-                    <input type="file" name="resume" id="resume" class="form-control" hidden>
-                    <div onclick="document.getElementById('resume').click()" style="position: relative; cursor: pointer;">
-                        <div class="upload-overlay" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; text-align: center;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                    <label for="resume">Resume (PDF, Doc, Image)</label>
+
+                    @if($jobSeeker->resume)
+                    <div class="current-resume-display" style="margin-bottom: 10px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
                             </svg>
-                            <span style="font-size:15px; margin-left: 5px;">Update Resume</span>
+                            <span style="color: #15803d; font-weight: 500; font-size: 0.9rem;">Current CV Uploaded</span>
+                        </div>
+                        <a href="{{ asset('storage/' . $jobSeeker->resume) }}" target="_blank" class="btn btn-sm btn-outline-success" style="font-size: 0.8rem; text-decoration: none; border: 1px solid #15803d; color: #15803d; padding: 4px 10px; border-radius: 4px;">
+                            View File
+                        </a>
+                    </div>
+                    @endif
+
+                    <input type="file" name="resume" id="resume" class="form-control" hidden accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+
+                    <div id="resume-upload-area" class="resume-upload-box" onclick="document.getElementById('resume').click()" style="border: 2px dashed #cbd5e1; padding: 30px; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.3s ease;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <br>
+                        <span id="resume-filename" style="color: #64748b; font-weight: 500;">
+                            Click to Upload New Resume (PDF, DOC, JPG)
+                        </span>
+                    </div>
+                </div>
+
+                @elseif ($user->usertype === 'Employer')
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="aboutus">About Us</label>
+                        <textarea name="aboutus" id="aboutus" class="form-control" rows="5" placeholder="Tell us about your company...">{{ old('aboutus', $employer->aboutus) }}</textarea>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="revenue">Revenue</label>
+                            <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}" placeholder="Enter annual revenue">
                         </div>
                     </div>
                 </div>
+                @endif
 
-            </div>
-
-            @elseif ($user->usertype === 'Employer')
-            <div class="form-section">
-                <div class="form-group">
-                    <label for="aboutus">About Us</label>
-                    <textarea name="aboutus" id="aboutus" class="form-control" rows="5" placeholder="Tell us about your company...">{{ old('aboutus', $employer->aboutus) }}</textarea>
+                <div class="form-actions">
+                    <a href="{{ route('profile.show') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="revenue">Revenue</label>
-                        <input type="number" name="revenue" id="revenue" class="form-control" step="0.01" value="{{ old('revenue', $employer->revenue) }}" placeholder="Enter annual revenue">
-                    </div>
-                </div>
-            </div>
-            @endif
-
-            <div class="form-actions">
-                <a href="{{ route('profile.show') }}" class="btn btn-secondary">Cancel</a>
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-            </div>
         </form>
 
         <div class="profile-content-card danger-zone" style="margin-top: 3rem; border: 1px solid #fee2e2; background-color: #fffafb; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2rem;">
@@ -164,7 +181,6 @@
                 <h3 style="text-align: center; width: 100%;">Delete Account</h3>
                 <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
                     Are you absolutely sure? This action is permanent and cannot be undone.
-                    All your applications and job offers will be removed.
                 </p>
 
                 <form id="delete-account-form" action="{{ route('deleteAccount') }}" method="POST" style="width: 100%;">
@@ -185,7 +201,6 @@
     </div>
 </div>
 
-{{-- script integrado diretamente para evitar problemas de cache --}}
 <script>
     function openDeleteModal() {
         const modal = document.getElementById('delete-account-modal');
@@ -238,6 +253,25 @@
                 reader.readAsDataURL(event.target.files[0]);
             }
         });
+
+        const resumeInput = document.getElementById('resume');
+        const resumeFilename = document.getElementById('resume-filename');
+        const resumeArea = document.getElementById('resume-upload-area');
+
+        if (resumeInput && resumeFilename && resumeArea) {
+            resumeInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+
+                    resumeFilename.textContent = "Selected: " + file.name;
+                    resumeFilename.style.color = "#255D8E";
+                    resumeFilename.style.fontWeight = "700";
+
+                    resumeArea.style.borderColor = "#255D8E";
+                    resumeArea.style.backgroundColor = "#f0f9ff";
+                }
+            });
+        }
 
         window.addEventListener('click', function(event) {
             const modal = document.getElementById('delete-account-modal');

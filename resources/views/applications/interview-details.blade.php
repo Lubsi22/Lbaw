@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="js-app-container">
-    
+
     <div class="js-interview-header">
         <h1 class="js-app-heading" style="margin-bottom: 0;">Interview Details</h1>
         <a href="{{ route('applications.show', ['view' => 'accepted']) }}" class="js-app-btn js-app-btn-secondary">
@@ -15,10 +15,10 @@
     </div>
 
     <div class="js-interview-card">
-        
+
         <div class="js-interview-section">
             <h2 class="js-interview-subtitle">Application Info</h2>
-            
+
             <div class="js-interview-grid">
                 <div class="js-info-item">
                     <span class="js-info-label">Job Title</span>
@@ -47,39 +47,52 @@
 
         <div class="js-interview-section">
             <h2 class="js-interview-subtitle">Schedule & Location</h2>
-            
+
             <div class="js-interview-grid">
+                @if($application->scheduledInterview)
                 <div class="js-info-item">
                     <span class="js-info-label">Date & Time</span>
                     @php
-                        $interviewDate = $application->scheduledInterview->date;
-                        if (is_string($interviewDate)) {
-                            $dateTime = \Carbon\Carbon::parse($interviewDate);
-                        } else {
-                            $dateTime = $interviewDate;
-                        }
+                    $interviewDate = $application->scheduledInterview->date;
+                    if ($interviewDate) {
+                    $dateTime = is_string($interviewDate) ? \Carbon\Carbon::parse($interviewDate) : $interviewDate;
+                    } else {
+                    $dateTime = null;
+                    }
                     @endphp
+
                     <span class="js-info-value-highlight">
-                        {{ $dateTime->format('l, F j, Y') }}
+                        {{ $dateTime ? $dateTime->format('l, F j, Y \a\t H:i') : 'Date not set' }}
                     </span>
                 </div>
 
                 <div class="js-info-item">
                     <span class="js-info-label">Location / Meeting URL</span>
                     @php
-                        $location = $application->scheduledInterview->locationurl ?? $application->scheduledInterview->locationURL;
+                    $location = $application->scheduledInterview->locationurl ?? $application->scheduledInterview->locationURL;
                     @endphp
-                    
+
                     @if($location && filter_var($location, FILTER_VALIDATE_URL))
-                        <a href="{{ $location }}" target="_blank" class="js-info-value-link js-link-external">
-                            {{ $location }}
-                        </a>
+                    <a href="{{ $location }}" target="_blank" class="js-info-value-link js-link-external">
+                        {{ $location }}
+                    </a>
                     @elseif($location)
-                        <span class="js-info-value">{{ $location }}</span>
+                    <span class="js-info-value">{{ $location }}</span>
                     @else
-                        <span class="js-info-muted">No location specified yet.</span>
+                    <span class="js-info-muted">No location specified yet.</span>
                     @endif
                 </div>
+                @else
+                <div class="js-info-item" style="grid-column: span 2;">
+                    <span class="js-info-label">Status</span>
+                    <div style="color: #d9534f; font-weight: bold; margin-top: 5px;">
+                        Error: Interview details missing from database.
+                    </div>
+                    <small style="color: #666;">
+                        This application is marked as "Accepted", but the interview record was not found.
+                    </small>
+                </div>
+                @endif
             </div>
         </div>
 

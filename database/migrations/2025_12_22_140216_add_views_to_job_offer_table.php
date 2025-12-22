@@ -5,13 +5,20 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
-    public function up() {
+    /**
+     * Run the migrations.
+     */
+    public function up(): void {
         Schema::table('job_offer', function (Blueprint $table) {
             $table->integer('views')->default(0);
         });
     }
 
-    public function down() {
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void {
         Schema::table('job_offer', function (Blueprint $table) {
             $table->dropColumn('views');
         });

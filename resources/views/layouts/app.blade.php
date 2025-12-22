@@ -77,10 +77,7 @@
                 <div class="profile">
                     <a href="{{ route('profile.show') }}">
                         <img class="avatar"
-                            src="{{ Auth::user()->profilepicturepath
-                        ? Storage::url(Auth::user()->profilepicturepath)
-                        : asset('images/Profile_Icon.png') }}">
-                    </a>
+                            src="{{ Auth::user()->avatar }}"> </a>
 
                     <img class="arrow"
                         src="{{ asset('images/keyboard_arrow_down.png') }}"
@@ -94,7 +91,7 @@
                 <a href="{{ url('/logout') }}" class="mobile-logout">
                     Logout
                 </a>
-                
+
             </nav>
             @else
             <nav class="menu" id="topbarMenu">
@@ -118,15 +115,15 @@
             @yield('content')
         </section>
 
-        <footer class="siteLicence">
-            <div id="footerLinks" class="hidden-footer">
-                <a href="{{ route('info') }}">About Us</a>
-                <a href="{{ route('info') }}#main-features">Main Features</a>
-                <a href="{{ route('info') }}#contacts">Contact Us</a>
-            </div>
-            <p> © 2025 JobLens. All rights reserved. </p>
-        </footer>
     </main>
+    <footer class="siteLicence">
+        <div id="footerLinks" class="hidden-footer">
+            <a href="{{ route('info') }}">About Us</a>
+            <a href="{{ route('info') }}#main-features">Main Features</a>
+            <a href="{{ route('info') }}#contacts">Contact Us</a>
+        </div>
+        <p> © 2025 JobLens. All rights reserved. </p>
+    </footer>
     <div id="confirmModal" class="modal-overlay hidden">
         <div class="modal-box">
             <h2 id="confirmModalTitle">Confirm Action</h2>
