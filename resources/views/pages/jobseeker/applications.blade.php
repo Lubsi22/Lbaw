@@ -204,12 +204,12 @@
             <h3 class="js-modal-title">Application Details</h3>
 
             <div class="js-modal-body">
-                <strong class="js-modal-label">Your Brief Description:</strong>
+                <label style="display:block; font-weight:600; color:#444;">Your Brief Description:</label>
                 <div id="js-view-description" class="js-modal-description-text"></div>
 
-                <strong class="js-modal-label">Submitted CV:</strong>
+                <label style="display:block; font-weight:600; color:#444; margin-top: 25px;">Submitted CV:</label>
                 <div class="js-cv-image-container">
-                    <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 40px 0;">
+                    <p id="js-view-cv-error" class="js-hidden" style="color: #dc3545; font-weight: 600; padding: 10px 0;">
                         Your CV can't be loaded.
                     </p>
 

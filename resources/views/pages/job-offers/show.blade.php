@@ -16,8 +16,8 @@
         $isFav = $isJobSeeker && $user->favorites && $user->favorites->contains($jobId);
         @endphp
     <div class="back-nav">
-        <a href="{{ url()->previous() }}">
-            <i class="fas fa-arrow-left"></i> Back
+        <a href="{{ url()->previous() }}" style="color: var(--text-light); text-decoration: none;">
+            <i class="fas fa-arrow-left"></i> Back to Jobs
         </a>
     </div>
     <div class="job-page-header-content">
@@ -25,18 +25,17 @@
         @if($isJobSeeker)
         <div class="header-actions">
             <a href="{{ route('job-offers.apply.form', ['id' => $jobId]) }}" class="btn btn-apply">Apply Now</a>
-            <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites"></button>
+            <button class="heart-btn {{ $isFav ? 'fav' : '' }}" data-id="{{ $jobId }}" onclick="toggleFavorite(this)" aria-label="Add to favorites">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button> 
         </div>
         @elseif ($isOwner)
         <div class="job-offer-actions">
             @if($job_offer->isactive)
             <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class=" btn btn-edit">
                 <span style="display: flex; justify-content: center; align-items: center; gap: 3px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
                      Edit
                 </span>
             </a>
@@ -47,7 +46,7 @@
                     onsubmit="return confirm('Are you sure you want to close this job offer?')">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="btn btn-close"><span><i class="fas fa-close"></i> Close</span></button>
+                    <button type="submit" class="btn btn-close"><span>Close</span></button>
                 </form>
             @endif
             <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
@@ -58,13 +57,13 @@
 
                 <button type="button" class="btn btn-delete"
                     onclick="openDeleteJobOfferModal('{{ $jobId }}')">
-                    <span><i class="fas fa-trash"></i> Delete</span>
+                    <span>Delete</span>
                 </button>
             </form>
         </div>
         @endif
     </div>
-    <span style="font-size: 12px;">Applications accepted from {{ \Carbon\Carbon::parse($job_offer->startdate)->format('d M Y') }} to {{ \Carbon\Carbon::parse($job_offer->enddate)->format('d M Y') }}</span>
+    
     <div class="detail-grid">
         <div class="job-main-content">
             <section class="detail-card">
@@ -103,6 +102,30 @@
         </div>
 
         <aside class="job-sidebar">
+            @php
+                $endDate = \Carbon\Carbon::parse($job_offer->enddate);
+                $now = \Carbon\Carbon::now()->startOfDay(); 
+                $daysLeft = $now->greaterThan($endDate) ? 0 : $now->diffInDays($endDate);
+                $daysLeft = $daysLeft < 0 ? 0 : ceil($daysLeft); 
+            @endphp
+            <div class="detail-card countdown-card {{ $daysLeft <= 3 && $daysLeft > 0 ? 'urgent' : '' }} {{ $daysLeft == 0 ? 'expired' : '' }}">
+                <h3>Application Status</h3>
+                
+                <div class="countdown-value">
+                    @if($daysLeft > 0)
+                        <i class="fas fa-hourglass"></i>
+                        <span>Closing in <strong>{{ $daysLeft }} days</strong></span>
+                    @else
+                        <i class="fas fa-calendar-time" style="color: #dc3545;"></i>
+                        <span style="color: #dc3545;">Applications <strong>Closed</strong> (0 days left)</span>
+                    @endif
+                </div>
+
+                <p class="date-range-text">
+                    <i class="fas fa-calendar-check"></i>
+                    Deadline: {{ $endDate->format('d M Y') }}
+                </p>
+            </div>
             <div class="detail-card">
                 <h3>Employer Involved</h3>
 
@@ -128,8 +151,8 @@
                     <div class="descriptive-text">Viseu, Portugal</div>
                 </div>
 
-                <div style="margin-top: 1.5rem;">
-                    <a href="{{ url('/profile/' . $job_offer->employer->user->id) }}" class="btn-view-profile">
+                <div style="margin-top: 1.9rem; display: flex; align-items: center; justify-content: center;">
+                    <a href="{{ url('/profile/' . $job_offer->employer->user->id) }}" class=" btn btn-view-profile">
                         View Employer Profile
                     </a>
                 </div>
