@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/profileUser.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Profile.css') }}">
 @endpush
 
 @section('content')

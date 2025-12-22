@@ -1,18 +1,24 @@
 .job-page-wrapper {
     --primary-hover-local: #5e6f7e;
-    --card-bg: #e5ecf2;
+    --primary-color: #6E8498;
+    --primary-hover: #5a6d7e;
+    --card-bg: #ffffff; 
     --text-main: #222222;
     --border-color: #dce0e8;
     
     --font-size-base: 1.1rem;       
     --font-size-card-title: 1.3rem; 
     --font-size-page-title: 1.5rem;
-    */
 
     font-family: var(--font-main);
     font-size: var(--font-size-base);
+    --text-muted: #666666;
+    --border-color: rgba(0, 0, 0, 0.05); 
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.05); 
+    --radius: 8px; 
+
     color: var(--text-main);
-    background-color: #f3f4f6;
+    background-color: var(--bg-color); 
 
     width: 100%;
     max-width: 1100px;
@@ -23,15 +29,40 @@
 
 .job-page-header-content {
     display: flex;
-    flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #d1d5db;
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+}
+
+.job-page-header-content h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.data-row-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr; 
+    gap: 1.5rem;
+    margin-top: 1.5rem; 
+    margin-bottom: 1.5rem;
+}
+
+.detail-card.mini {
+    margin-bottom: 0; 
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
 }
 
 .detail-grid {
     display: grid;
     grid-template-columns: 1fr 350px;
-    gap: 2rem;
+    gap: 2.5rem;
     align-items: start;
 }
 
@@ -41,18 +72,16 @@
     box-shadow: var(--shadow-sm);
     padding: 2rem;
     border: 1px solid var(--border-color);
-    height: 100%;
     box-sizing: border-box;
-    margin-top: 1.5rem;
     margin-bottom: 1.5rem;
 }
 
 .detail-card h3 {
-    font-size: var(--font-size-card-title);
+    font-size: 1.3rem;
     font-weight: 600;
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #eee;
     color: var(--text-main);
     margin-top: 0;
 }
@@ -63,16 +92,18 @@
 
 .side-field-group label {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     text-transform: uppercase;
-    color: #111;
-    font-weight: 1000;
-    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
 }
 
 .field-value {
-    font-weight: 600;
-    color: #111;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #222;
 }
 
 .tag-labels {
@@ -82,153 +113,71 @@
 }
 
 .tag-label {
-    background-color: #f3f4f6;
-    color: #4b5563;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    font-size: 1rem;
-    font-weight: 600;
-    text-transform: capitalize;
-}
-
-.data-row-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-top: -1.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.btn-view-profile {
-    display: block;
-    text-align: center;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    padding: 10px;
+    background-color: rgba(110, 132, 152, 0.1);
+    color: #4a6fa5;
+    padding: 0.35rem 0.85rem;
     border-radius: 6px;
-    text-decoration: none;
-    color: #334155;
-    font-weight: 600;
+    font-size: 0.9rem;
+    font-weight: 500;
 }
 
-.btn-view-profile:hover {
-    background-color: #E5E5E5;
-}
-
-.header-actions {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 20px;
-}
-
+.header-actions,
 .job-offer-actions {
     display: flex;
     flex-direction: row;
+    justify-content: center;
     align-items: center;
-    gap: 10px;
-    margin-right: 20px;
+    gap: 15px;
 }
 
 .heart-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    margin-right: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: transform 0.2s;
+}
+
+.heart-btn svg {
     width: 30px;
     height: 30px;
-    margin-right: 20px;
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
-    
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    
-    background-image: url('/images/heartOutline.png');
-    
-    transition: transform 0.1s;
+    stroke: #999;
+    fill: transparent;
+    transition: all 0.3s ease;
 }
 
 .heart-btn:hover {
-    transform: scale(1.1); 
+    transform: scale(1.15);
 }
 
-.heart-btn:active {
-    transform: scale(0.9); 
+.heart-btn:hover svg {
+    stroke: #666;
 }
 
-.heart-btn.fav {
-    background-image: url('/images/heartFilled.png');
+.heart-btn.fav svg {
+    stroke: #e74c3c; 
+    fill: #e74c3c;   
 }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 3.5rem;
-    padding: 0 2rem;
-    font-size: 1.08rem;
-    font-weight: 700;
-    letter-spacing: 0.1rem;
-    text-transform: uppercase;
-    border-radius: 4px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.2s ease-in-out;
-    border: none;
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .data-row-cards {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
 }
 
-.btn-apply, 
-.btn-edit,
-.btn-close {
-    background-color: var(--primary-color);
-    color: var(--white);
-}
-
-.btn-apply:hover,
-.btn-edit:hover,
-.btn-close:hover {
-    background-color: var(--primary-hover);
-}
-
-.btn-delete {
-    background-color: var(--danger-hover); 
-    color: var(--white);
-}
-
-.btn-delete:hover {
-    background-color: #b91c1c;
-}
-
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
-    transition: all 0.2s ease;
-}
-
-.back-link svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.back-link:hover {
-    color: var(--primary-color);
-    transform: translateX(-5px);
-}
-
-
-
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .detail-grid {
-        grid-template-columns: 1fr; 
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
     }
 }

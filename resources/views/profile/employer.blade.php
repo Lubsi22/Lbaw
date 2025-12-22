@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/profileUser.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/Profile.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ApplicationsTableJS.css') }}">
 @endpush
 
@@ -82,52 +82,57 @@
             <p>{{ $employer->revenue ?? 'N/A' }}€</p>
         </section>
 
-        <section class="profile-content-card">
-            <h3>Active Job Offers</h3>
-            @if($job_offers->count() > 0)
-            <ul class="profile-bullet-list">
-                @foreach($job_offers as $job_offer)
-                <li class="job-offer-item">
-                    <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="profile-external-link">
-                        {{ $job_offer->title }} - {{ $job_offer->salary }}€
-                    </a>
-                    @if ($isOwner)
-                    <div class="job-offer-actions">
-                        <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="edit-btn">Edit</a>
-                        @if($job_offer->isactive)
-                        <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
-                            style="display:inline;"
-                            onsubmit="return confirm('Are you sure you want to close this job offer?')">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="close-btn">Close</button>
-                        </form>
-                        @endif
-                        <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
-                            action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST"
-                            style="display:inline;">
-                            @csrf
-                            @method('DELETE')
+            <section class="profile-content-card">
+                <h3>Active Job Offers</h3>
+                @if($job_offers->count() > 0)
+                    <ul class="profile-bullet-list">
+                        @foreach($job_offers as $job_offer)
+                            <li class="job-offer-item">
+                                <div class="name-badge" style="display: flex; flex-direction: row; gap: 5px; align-items: center;">
+                                    <a href="{{ route('job-offers.show', $job_offer->idoffer) }}" class="profile-external-link">
+                                        {{ $job_offer->title }} - {{ $job_offer->salary }}€
+                                    </a>
+                                    @if($isOwner)
+                                    <div class="profile-badge"> {{ $job_offer->jobofferstatus }} </div>
+                                    @endif
+                                </div>
+                                @if ($isOwner)
+                                    <div class="job-offer-actions">
+                                        <a href="{{ route('job-offers.edit', $job_offer->idoffer) }}" class="js-app-btn js-app-btn-primary">Edit</a>
+                                        @if($job_offer->isactive)
+                                            <form action="{{ route('job-offers.close', $job_offer->idoffer) }}" method="POST"
+                                                style="display:inline;"
+                                                onsubmit="return confirm('Are you sure you want to close this job offer?')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="js-app-btn js-app-btn-close">Close</button>
+                                            </form>
+                                        @endif
+                                        <form id="delete-job-offer-form-{{ $job_offer->idoffer }}"
+                                            action="{{ route('job-offers.destroy', $job_offer->idoffer) }}" method="POST"
+                                            style="display:inline;">
+                                            @csrf
+                                            @method('DELETE')
 
-                            <button type="button" class="delete-btn"
-                                onclick="openDeleteJobOfferModal('{{ $job_offer->idoffer }}')">
-                                Delete
-                            </button>
-                        </form>
-                    </div>
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-            @else
-            <p class="text-muted">No active job offers.</p>
-            @endif
-            @if ($isOwner)
-            <a href="{{ route('job-offers.create') }}" class="profile-edit-btn employer-action-btn"
-                style="margin-top: 1rem;">
-                Create New Job Offer
-            </a>
-            @endif
+                                            <button type="button" class="js-app-btn js-app-btn-delete"
+                                                onclick="openDeleteJobOfferModal('{{ $job_offer->idoffer }}')">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-muted">No active job offers.</p>
+                @endif
+                @if ($isOwner)
+                    <a href="{{ route('job-offers.create') }}" class="profile-edit-btn employer-action-btn"
+                        style="margin-top: 1rem;">
+                        Create New Job Offer
+                    </a>
+                @endif
 
 
         </section>

@@ -26,6 +26,7 @@ class EmployerDashboardController extends Controller {
 
             'pending_applications' => Application::where('idemployer', $employerId)
                 ->where('status', 'Sent')
+                ->whereHas('jobOffer')
                 ->count(),
 
             'total_views' => JobOffer::where('idemployer', $employerId)

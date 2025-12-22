@@ -28,19 +28,37 @@ class ApplicationController extends Controller {
         $employer = Auth::id(); 
         $view = $request->get('view', 'pending');
 
-        $applications = Application::with(['jobseeker.user', 'jobOffer'])
-            ->where('idemployer', $employer)
-            ->when($view === 'pending', function ($q) {
-                $q->whereNotIn('status', ['Accepted', 'Rejected']);
-            })
-            ->when($view === 'accepted', function ($q) {
-                $q->where('status', 'Accepted');
-            })
-            ->when($view === 'rejected', function ($q) {
-                $q->where('status', 'Rejected');
-            })
-            ->orderByDesc('timestamp')
-            ->get();
+        $applicationsQuery = Application::with(['jobseeker.user', 'jobOffer'])
+            ->where('idemployer', $employer);
+
+        if ($view === 'pending') {
+            $applicationsQuery->whereNotIn('status', ['Accepted', 'Rejected'])
+                ->whereHas('jobOffer', function ($q) {
+                    $q->where('isactive', true); 
+                });
+
+        } elseif ($view === 'accepted') {
+            $applicationsQuery->where('status', 'Accepted')
+                ->whereHas('jobOffer', function ($q) {
+                    $q->where('isactive', true);
+                });
+
+        } elseif ($view === 'rejected') {
+            $applicationsQuery->where('status', 'Rejected')
+                ->whereHas('jobOffer', function ($q) {
+                    $q->where('isactive', true);
+                });
+
+        } elseif ($view === 'archived') {
+            $applicationsQuery->where(function ($q) {
+                $q->whereDoesntHave('jobOffer')
+                ->orWhereHas('jobOffer', function ($q2) {
+                    $q2->where('isactive', false); 
+                });
+            });
+        }
+
+        $applications = $applicationsQuery->orderByDesc('timestamp')->get();
 
         return view('applications.applications', [
             'applications' => $applications,
