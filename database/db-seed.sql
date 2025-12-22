@@ -1325,7 +1325,7 @@ VALUES (
 -- 3. JOB SEEKERS
 INSERT INTO job_seeker (idJobSeeker, birthDate, aboutMe, personalLinks, "resume", experience, education, certifications, languages) 
 VALUES
-(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], 'cv/joao_cv.pdf', ARRAY['Senior Developer at TechCompany (2018-2023)'], ARRAY['MSc Computer Engineering, University of Porto'], ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
+(1, '1990-05-15', 'Software developer with 5+ years of experience in web development', ARRAY['https://github.com/joaosilva', 'https://linkedin.com/in/joaosilva'], 'cvs/defaultCV.png', ARRAY['Senior Developer at TechCompany (2018-2023)'], ARRAY['MSc Computer Engineering, University of Porto'], ARRAY['AWS Certified', 'Scrum Master'], ARRAY['Portuguese', 'English']),
 (2, '1992-08-22', 'Data scientist passionate about machine learning and AI', ARRAY['https://github.com/mariasantos', 'https://linkedin.com/in/mariasantos'], 'cv/maria_cv.pdf', ARRAY['Data Analyst at DataCorp (2019-2023)'], ARRAY['PhD in Data Science, University of Lisbon'], ARRAY['TensorFlow Developer', 'Data Science Specialist'], ARRAY['Portuguese', 'English', 'French']),
 (3, '2004-12-10', 'Full-stack developer specialized in React and Node.js', ARRAY['https://github.com/pedrocosta'], '/cv/pedro_cv.pdf', NULL, ARRAY['BSc Software Engineering, University of Minho'], NULL, ARRAY['Portuguese', 'English']),
 (4, '1995-03-30', 'Recent graduate looking for first opportunity in software development', ARRAY['https://linkedin.com/in/anaoliveira'], 'cv/ana_cv.pdf', ARRAY['Internship at SoftwareHouse (2022)'], ARRAY['BSc Computer Science, University of Coimbra'], ARRAY['Java Certification'], ARRAY['Portuguese', 'English', 'Spanish']),
@@ -1595,7 +1595,7 @@ INSERT INTO
     )
 VALUES (
         'Application for Full-Stack Developer with React and Node.js experience',
-        '/applications/joao_fullstack.pdf',
+        'cvs/defaultCV.png',
         '2024-01-22 10:00:00+00',
         'Sent',
         1,
@@ -1676,7 +1676,7 @@ VALUES (
     ),
     (
         'Application for Low-Code Developer (Outsystems)',
-        '/applications/joao_outsystems.pdf',
+        'cvs/defaultCV.png',
         '2024-02-03 10:00:00+00',
         'Rejected',
         11,
@@ -1685,7 +1685,7 @@ VALUES (
     ),
     (
         'Applying for QA Automation Engineer',
-        '/applications/diogo_qa.pdf',
+        '/cvs/diogoCV.png',
         '2024-02-04 14:00:00+00',
         'Sent',
         12,
@@ -1847,7 +1847,7 @@ VALUES (
     ),
     (
         'Application for Solution Architect (Outsystems)',
-        '/applications/joao_architect.pdf',
+        '/cvs/defaultCV.png',
         '2024-02-13 10:00:00+00',
         'Sent',
         30,
@@ -1892,7 +1892,7 @@ VALUES (
     ),
     (
         'Application for Junior Backend (Node.js)',
-        '/applications/ricardo_node.pdf',
+        '/cvs/ricardoCV.png',
         '2024-02-15 14:00:00+00',
         'Sent',
         1,
@@ -1919,7 +1919,7 @@ VALUES (
     ),
     (
         'Application for QA Manual Tester',
-        '/applications/daniela_qa.pdf',
+        '/cvs/danielaCV.png',
         '2024-02-17 10:00:00+00',
         'Sent',
         12,

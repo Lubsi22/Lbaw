@@ -100,4 +100,5 @@ class User extends Authenticatable {
 
         return asset('images/Profile_Icon.svg');
     }
+
 }

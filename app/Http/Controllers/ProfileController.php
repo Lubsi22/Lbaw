@@ -128,8 +128,8 @@ class ProfileController extends Controller {
             'email' => 'required|string|email|regex:/^.+@.+\..+$/|max:255|unique:users,email,' . $user->id,
             'phonenumber' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:120',
-            'profile_picture' => 'nullable|image|max:5120', // 5MB
-            'resume' => 'nullable|file|mimes:pdf,doc,docx|max:5120', // ADICIONADO: Validação do Resume
+            'profile_picture' => 'nullable|image|max:5120',
+            'resume' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
             'birthdate' => 'nullable',
             'aboutme' => 'nullable',
             'aboutus' => 'nullable|string',

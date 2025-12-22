@@ -112,26 +112,34 @@
                 <x-lang-input name="languages" :selected="$jobSeeker->languages ?? []" :options="$allLanguages" />
 
                 <div class="form-group">
-                    <label for="resume">Resume (PDF/Doc)</label>
+                    <label for="resume">Resume (PDF, Doc, Image)</label>
 
                     @if($jobSeeker->resume)
-                    <div class="mb-2">
-                        <small class="text-success" style="color: #10b981; font-weight: 500;">
-                            ✓ Current file: <a href="{{ Storage::url($jobSeeker->resume) }}" target="_blank" style="color: #859bae; text-decoration: underline;">View Resume</a>
-                        </small>
+                    <div class="current-resume-display" style="margin-bottom: 10px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span style="color: #15803d; font-weight: 500; font-size: 0.9rem;">Current CV Uploaded</span>
+                        </div>
+                        <a href="{{ asset('storage/' . $jobSeeker->resume) }}" target="_blank" class="btn btn-sm btn-outline-success" style="font-size: 0.8rem; text-decoration: none; border: 1px solid #15803d; color: #15803d; padding: 4px 10px; border-radius: 4px;">
+                            View File
+                        </a>
                     </div>
                     @endif
 
-                    <input type="file" name="resume" id="resume" class="form-control" hidden accept=".pdf,.doc,.docx">
+                    <input type="file" name="resume" id="resume" class="form-control" hidden accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
 
-                    <div id="resume-upload-area" class="resume-upload-box" onclick="document.getElementById('resume').click()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div id="resume-upload-area" class="resume-upload-box" onclick="document.getElementById('resume').click()" style="border: 2px dashed #cbd5e1; padding: 30px; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.3s ease;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
-                        <span>
-                            {{ $jobSeeker->resume ? 'Click to Upload New Resume' : 'Click to Upload Resume' }}
+                        <br>
+                        <span id="resume-filename" style="color: #64748b; font-weight: 500;">
+                            Click to Upload New Resume (PDF, DOC, JPG)
                         </span>
                     </div>
                 </div>
@@ -245,6 +253,25 @@
                 reader.readAsDataURL(event.target.files[0]);
             }
         });
+
+        const resumeInput = document.getElementById('resume');
+        const resumeFilename = document.getElementById('resume-filename');
+        const resumeArea = document.getElementById('resume-upload-area');
+
+        if (resumeInput && resumeFilename && resumeArea) {
+            resumeInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+
+                    resumeFilename.textContent = "Selected: " + file.name;
+                    resumeFilename.style.color = "#255D8E";
+                    resumeFilename.style.fontWeight = "700";
+
+                    resumeArea.style.borderColor = "#255D8E";
+                    resumeArea.style.backgroundColor = "#f0f9ff";
+                }
+            });
+        }
 
         window.addEventListener('click', function(event) {
             const modal = document.getElementById('delete-account-modal');
