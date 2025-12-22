@@ -493,31 +493,6 @@ AFTER UPDATE OF endDate ON job_offer
 FOR EACH ROW
 EXECUTE FUNCTION notify_job_seeker_offer_expired();
 
---* TR07: Toggle Favorite Job Offer
-CREATE OR REPLACE FUNCTION toggle_favorite()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM lbaw2524.favorite
-        WHERE idJobSeeker = NEW.idJobSeeker
-          AND idOffer = NEW.idOffer
-    ) THEN
-        DELETE FROM lbaw2524.favorite
-        WHERE idJobSeeker = NEW.idJobSeeker
-          AND idOffer = NEW.idOffer;
-
-        RETURN NULL;  
-    ELSE
-        RETURN NEW;
-    END IF;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_toggle_favorite
-BEFORE INSERT ON favorite
-FOR EACH ROW
-EXECUTE FUNCTION toggle_favorite();
 
 --* TR08: Notify User on Report, Warn and Auto-Block
 CREATE OR REPLACE FUNCTION notify_report_and_handle_block()

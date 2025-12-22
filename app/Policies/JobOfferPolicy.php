@@ -67,7 +67,7 @@ class JobOfferPolicy {
      */
     public function update(User $user, JobOffer $jobOffer) {
         return $user->usertype === 'Employer' &&
-               $user->id === $jobOffer->idemployer;
+            $user->id === $jobOffer->idemployer;
     }
 
     /**
@@ -75,7 +75,7 @@ class JobOfferPolicy {
      */
     public function close(User $user, JobOffer $jobOffer) {
         return $user->usertype === 'Employer' &&
-               $user->id === $jobOffer->idemployer;
+            $user->id === $jobOffer->idemployer;
     }
 
     /**
@@ -83,7 +83,7 @@ class JobOfferPolicy {
      */
     public function delete(User $user, JobOffer $jobOffer) {
         return $user->usertype === 'Employer' &&
-               $user->id === $jobOffer->idemployer;
+            $user->id === $jobOffer->idemployer;
     }
 
     /**
@@ -91,6 +91,15 @@ class JobOfferPolicy {
      * Only Admins can do this (handled by 'before' method).
      */
     public function updateStatus(User $user, JobOffer $jobOffer) {
-        return false; 
+        return false;
+    }
+
+    /**
+     * Job Seekers can add to favorites
+     */
+    public function toggleFavorite(User $user, JobOffer $jobOffer) {
+        return $user->usertype === 'Job Seeker' &&
+            $jobOffer->isactive &&
+            $jobOffer->jobofferstatus === 'Approved';
     }
 }

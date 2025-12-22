@@ -50,6 +50,13 @@ Route::middleware('auth')->controller(ProfileController::class)->group(function 
 });
 
 // Job Offers (User Side)
+Route::middleware('auth')->controller(FavoriteController::class)->group(function () {
+    Route::get('/job-offers/favorites', 'index')->name('job-offers.favorites');
+    Route::post('/job-offers/{id}/favorite', 'toggle')
+        ->name('favorites.toggle')
+        ->whereNumber('id');
+});
+
 Route::middleware('auth')->controller(JobOfferController::class)->group(function () {
     Route::get('job-offers/index', 'index')->name('job-offers.index');
     Route::get('/job-offers/create', 'create')->name('job-offers.create');
@@ -58,7 +65,6 @@ Route::middleware('auth')->controller(JobOfferController::class)->group(function
     Route::patch('/job-offers/{id}', 'update')->name('job-offers.update')->whereNumber('id');
     Route::patch('/job-offers/{id}/close', 'close')->name('job-offers.close')->whereNumber('id');
     Route::delete('/job-offers/{id}', 'destroy')->name('job-offers.destroy')->whereNumber('id');
-    Route::get('/job-offers/favorites', 'favorites')->name('job-offers.favorites');
 });
 
 Route::controller(JobOfferController::class)->group(function () {
@@ -68,9 +74,6 @@ Route::controller(JobOfferController::class)->group(function () {
     Route::get('/job-offers/{id}/apply', 'showApply')->name('job-offers.apply.form');
 });
 
-Route::middleware('auth')->controller(FavoriteController::class)->group(function () {
-    Route::post('/job-offers/{id}/favorite', 'toggle')->name('favorites.toggle');
-});
 
 // Applications
 Route::middleware('auth')->controller(ApplicationController::class)->group(function () {
@@ -161,7 +164,7 @@ Route::middleware(AdminAuth::class)->prefix('admin')->group(function () {
         Route::delete('/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
         Route::patch('/{id}', [AdminController::class, 'claimReport'])->name('reports.claim');
         Route::get('/{id}', [AdminController::class, 'showReport'])->name('reports.show')->whereNumber('id');
-        
+
         Route::get('/fix-sequence', function () {
             try {
                 $max = Report::max('idreport') ?: 0;
