@@ -9,6 +9,7 @@
     --js-app-page-title: #255d8e;
 }
 
+
 /* Layout Principal */
 .js-interview-content {
     display: flex;
@@ -200,6 +201,11 @@
     gap: 8px;
 }
 
+#change-requests{
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
 .js-app-btn {
     font-size: 0.9rem;
     padding: 10px 16px;
@@ -233,6 +239,7 @@
 
 .js-app-btn-delete { background-color: #dc3545; color: #fff !important; }
 .js-app-btn-delete:hover { background-color: #c82333; box-shadow: 0 2px 8px rgba(37, 93, 142, 0.3); }
+
 
 .js-app-badge {
     padding: 6px 12px;
@@ -377,6 +384,21 @@ textarea.js-form-control {
     border: 2px dashed #d1d5db;
 }
 
+.js-interview-full-width {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.js-interview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 30px auto;
+    padding: 0;
+}
+
 @media screen and (max-width: 900px) {
     .js-app-table thead { display: none; }
     .js-app-table, .js-app-table tbody, .js-app-table tr, .js-app-table td {
@@ -405,5 +427,17 @@ textarea.js-form-control {
     .js-app-table td:last-child {
         flex-direction: column;
         border-bottom: none;
+    }
+
+    .js-interview-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .js-interview-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
     }
 }

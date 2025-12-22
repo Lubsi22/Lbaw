@@ -187,7 +187,7 @@ CREATE TABLE application (
 --* Scheduled interviews
 CREATE TABLE scheduled_interview (
     idSchedule INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "date" DATE NOT NULL,
+    "date" TIMESTAMP NOT NULL,
     locationURL TEXT NOT NULL,
     idApplication INTEGER REFERENCES application (idApplication) ON UPDATE CASCADE ON DELETE CASCADE
 );
@@ -2348,7 +2348,7 @@ INSERT INTO
         idApplication
     )
 VALUES (
-        '2025-12-05',
+        '2025-12-05 14:30:00',
         'https://meet.google.com/sonae-interview-joao',
         1
     ),
