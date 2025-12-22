@@ -225,4 +225,5 @@
 
 @push('scripts')
     <script src="{{ asset('js/favorites.js') }}"></script>
+    <script src="{{ asset('js/applicationActions.js') }}"></script>
 @endpush
