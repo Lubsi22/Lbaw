@@ -82,7 +82,7 @@
 
                     <td data-label="Status">
                         @php
-                        $currentStatus = !$application->jobOffer ? 'Archived' : $application->status;
+                        $currentStatus = (!$application->jobOffer || $application->jobOffer->jobofferstatus === 'Closed') ? 'Archived' : $application->status;
 
                         $badgeClass = match ($currentStatus) {
                         'Accepted' => 'js-app-badge-success',
@@ -93,7 +93,7 @@
                         @endphp
 
                         <span class="js-app-badge {{ $badgeClass }}">
-                            @if(!$application->jobOffer)
+                            @if(!$application->jobOffer || $application->jobOffer->jobofferstatus === 'Closed')
                             Archived
                             @elseif ( $application->status === "Sent")
                             Waiting Approval
@@ -128,7 +128,8 @@
                             onclick="openViewModal(this)">
                             View
                         </button>
-                        @elseif (!$application->jobOffer)
+
+                        @elseif (!$application->jobOffer || $currentStatus === 'Archived')
                         <button type="button"
                             class="js-app-btn js-app-btn-secondary"
                             data-description="{{ $application->briefdescription }}"
