@@ -121,7 +121,7 @@
                         </td>
 
                     <td data-label="Actions">
-                        @if ($application->status === 'Accepted')
+                        @if ($application->status === 'Accepted' && !$application->status === 'Archived')
                         <button type="button"
                             class="js-app-btn js-app-btn-secondary"
                             data-description="{{ $application->briefdescription }}"

@@ -12,34 +12,41 @@ class JobSeekerApplicationController extends Controller {
 
     public function applications(Request $request) {
         $user = Auth::user();
-        $view = $request->get('view', 'active'); // Default to active
+        $view = $request->get('view', 'active');
 
         $query = Application::where('idjobseeker', $user->id)
             ->with('jobOffer.employer.user');
+            
+        $activeJobCondition = function ($q) {
+            $q->whereHas('jobOffer', function ($job) {
+                $job->where('isactive', true)
+                    ->where('jobofferstatus', '!=', 'Closed');
+            });
+        };
 
         if ($view === 'active') {
             $query->whereNotIn('status', ['Accepted', 'Rejected'])
                 ->where('is_hidden', false)
-                ->has('jobOffer'); 
+                ->where($activeJobCondition);
 
         } elseif ($view === 'rejected') {
             $query->where('status', 'Rejected')
                 ->where('is_hidden', false)
-                ->has('jobOffer');
+                ->where($activeJobCondition);
 
         } elseif ($view === 'accepted') {
             $query->where('status', 'Accepted')
                 ->where('is_hidden', false)
-                ->has('jobOffer')
+                ->where($activeJobCondition) 
                 ->with('scheduledInterview.changeRequests');
 
         } elseif ($view === 'archived') {
             $query->where(function ($q) {
                 $q->whereDoesntHave('jobOffer')
-                  ->orWhereHas('jobOffer', function ($q2) {
-                      $q2->where('jobofferstatus', 'Closed')
-                         ->orWhere('isactive', false);
-                  });
+                ->orWhereHas('jobOffer', function ($job) {
+                    $job->where('jobofferstatus', 'Closed')
+                        ->orWhere('isactive', false);
+                });
             });
         }
 
