@@ -94,6 +94,7 @@ Route::middleware('auth')->controller(JobSeekerApplicationController::class)->gr
     Route::patch('/jobseeker/applications/{id}/hide', 'hide')->name('jobseeker.applications.hide');
     Route::patch('/jobseeker/applications/{id}/unhide', 'unhide')->name('jobseeker.applications.unhide');
     Route::patch('/jobseeker/applications/{id}', 'update')->name('jobseeker.applications.update');
+    Route::get('/jobseeker/{id}/interview', 'showInterviewDetails')->name('jobseeker.interview');
 });
 
 // Interview Change Requests

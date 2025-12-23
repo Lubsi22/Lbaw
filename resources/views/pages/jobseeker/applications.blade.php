@@ -123,7 +123,7 @@
                             </form>
 
                             @elseif($application->status === 'Accepted')
-                                <a href="{{ route('applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">View Interview</a>
+                                <a href="{{ route('jobseeker.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-primary">View Interview</a>
 
                         @else
                         <form action="{{ route('jobseeker.applications.hide', $application->idapplication) }}" method="POST">
