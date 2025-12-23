@@ -10,8 +10,7 @@
 
     <div class="js-interview-header">
         <h1 class="js-app-heading" style="margin-bottom: 0;">Request Interview Change</h1>
-        <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Interview Details
+        <a href="{{ route('applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-secondary"> <i class="fas fa-arrow-left"></i> Back to Interview Details
         </a>
     </div>
 
@@ -104,7 +103,7 @@
 
                     <div class="js-form-actions" style="margin-top: 20px; display: flex; gap: 10px;">
                         <button type="submit" class="js-app-btn js-app-btn-primary">Submit Request</button>
-                        <a href="{{ route('jobseeker.applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-secondary" style="text-decoration: none;">Cancel</a>
+                        <a href="{{ route('applications.interview', $application->idapplication) }}" class="js-app-btn js-app-btn-secondary" style="text-decoration: none;">Cancel</a>
                     </div>
                 </form>
             </div>
