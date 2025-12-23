@@ -98,7 +98,7 @@ Follow these steps to set up your development environment:
 ```bash
 # Clone your group repository
 # Replace YYYY with the year (e.g., 2024) and XX with your group number
-git clone https://gitlab.up.pt/lbaw/lbawYYYY/lbawYYXX.git
+git clone https://gitlab.up.pt/lbaw/lbaw2526/lbaw2524.git
 
 # Clone the LBAW project skeleton
 git clone https://gitlab.up.pt/lbaw/template-laravel.git
@@ -110,7 +110,7 @@ rm -rf template-laravel/.git
 mv template-laravel/README.md template-laravel/README_lbaw.md
 
 # Go to your repository
-cd lbawYYXX
+cd lbaw2524
 
 # Switch to main branch
 git checkout main
@@ -135,7 +135,7 @@ For team collaboration:
 2. Other group members should then clone the updated repository:
 
 ```bash
-git clone https://gitlab.up.pt/lbaw/lbawYYYY/lbawYYXX.git
+git clone https://gitlab.up.pt/lbaw/lbaw2526/lbaw2524.git
 ```
 
 3. Each group member must create their own `.env` file:
@@ -537,10 +537,10 @@ Before building your Docker image, configure your `.env.production` file with yo
 DB_CONNECTION=pgsql
 DB_HOST=db.fe.up.pt
 DB_PORT=5432
-DB_SCHEMA=lbawYYXX
-DB_DATABASE=lbawYYXX
-DB_USERNAME=lbawYYXX
-DB_PASSWORD=password
+DB_SCHEMA=lbaw2524
+DB_DATABASE=lbaw2524
+DB_USERNAME=lbaw2524
+DB_PASSWORD=Lymyr0FiKplL
 ```
 
 **Important**: `.env.production` will be copied inside the Docker image — it must be correct for your container to connect to the database.
@@ -558,7 +558,7 @@ docker login gitlab.up.pt:5050
 2. Edit `upload_image.sh` and set your group’s image name:
 
 ```bash
-IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbawYYYY/lbawYYXX # Replace with your group's image name
+IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw2526/lbaw2524 # Replace with your group's image name
 ```
 
 3. Build and upload from the project's root:
@@ -575,12 +575,12 @@ Only **one image per group** should exist. Any member can update it after loggin
 After publishing, you can run your image locally to test it:
 
 ```bash
-docker run -d --name lbawYYXX -p 8001:80 gitlab.up.pt:5050/lbaw/lbawYYYY/lbawYYXX
+docker run -d --name lbaw2524 -p 8001:80 gitlab.up.pt:5050/lbaw/lbaw2526/lbaw2524
 ```
 
 This command:
 
-* Starts a container named `lbawYYXX` from your published image
+* Starts a container named `lbaw2524` from your published image
 * Runs it in the background (`-d`)
 * Maps **port 8001** on your machine to **port 80** inside the container
 * Makes the app available at: `http://localhost:8001`
@@ -591,7 +591,7 @@ This command:
 While running your container, you can use another terminal to run a shell inside the container:
 
 ```bash
-docker exec -it lbawYYXX bash
+docker exec -it lbaw2524 bash
 ```
 
 Inside the container you may, for example, see the content of the web server logs:
@@ -610,8 +610,8 @@ root@2804d54698c0:/# tail -f /var/log/nginx/access.log
 To stop and remove the container:
 
 ```bash
-docker stop lbawYYXX
-docker rm lbawYYXX
+docker stop lbaw2524
+docker rm lbaw2524
 ```
 
 
